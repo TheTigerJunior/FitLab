@@ -348,6 +348,7 @@
             <label class="text-xs font-medium text-zinc-300">Photo (auto-compressed)</label>
             <div class="flex items-center gap-2">
               <button type="button" id="btn-paste-photo" class="rounded-lg bg-zinc-800 px-2 py-0.5 text-[11px] font-medium text-zinc-100 hover:bg-zinc-700" title="Paste image copied from iPhone Photos or clipboard">📋 Paste</button>
+              <button type="button" id="btn-remove-photo" class="hidden rounded-lg bg-rose-500/15 px-2 py-0.5 text-[11px] font-medium text-rose-300 hover:bg-rose-500/25">Remove Photo</button>
               <button type="button" id="btn-strip-bg-photo" class="hidden rounded-lg bg-zinc-800 px-2 py-0.5 text-[11px] font-medium text-zinc-200 hover:bg-zinc-700">✂️ AI Remove BG</button>
               <button type="button" id="btn-auto-tag-photo" class="hidden rounded-lg bg-zinc-800 px-2 py-0.5 text-[11px] font-medium text-zinc-100 hover:bg-zinc-700">✨ Smart Auto-Tag</button>
               <label class="flex items-center gap-1.5 text-[11px] text-zinc-400 cursor-pointer select-none">
@@ -1021,10 +1022,13 @@
       }
     }
 
-    async function upsertClosetItemToCloud(item) {
+    async function upsertClosetItemToCloud(item, removedPhotoPath = null) {
       if (!supabaseClient || !state.user) return;
       setCloudStatus('Syncing...');
       try {
+        if (!item.photo && removedPhotoPath && !removedPhotoPath.startsWith('http')) {
+          await supabaseClient.storage.from('closet-photos').remove([removedPhotoPath]);
+        }
         const photoPath = await uploadItemPhotoIfNeeded(item);
         item.photoPath = photoPath;
         const { error } = await supabaseClient.from('closet_items').upsert({
@@ -2470,6 +2474,7 @@
       state.editingId = null;
       state.pendingPhotoDataUrl = null;
       state.pendingPhotoPath = null;
+      state.removedPhotoPath = null;
       state.pendingSourceUrl = null;
       state.pendingHex = null;
       showDetectedHex(null);
@@ -2482,6 +2487,7 @@
       document.getElementById('input-piece-weight').value = 'mid';
       document.getElementById('smart-predict-badge').classList.add('hidden');
       document.getElementById('preview-piece-photo').classList.add('hidden');
+      document.getElementById('btn-remove-photo').classList.add('hidden');
       document.getElementById('btn-auto-tag-photo').classList.add('hidden');
       document.getElementById('btn-strip-bg-photo').classList.add('hidden');
       document.getElementById('photo-upload-hint').textContent = 'Click to pick a photo from your device';
@@ -2493,6 +2499,7 @@
       state.editingId = item.id;
       state.pendingPhotoDataUrl = item.photo || null;
       state.pendingPhotoPath = item.photoPath || null;
+      state.removedPhotoPath = null;
       state.pendingSourceUrl = item.sourceUrl || null;
       state.pendingHex = item.hex || null;
       showDetectedHex(item.hex || null);
@@ -2519,11 +2526,13 @@
         const isLocalData = item.photo.startsWith('data:');
         preview.src = item.photo;
         preview.classList.remove('hidden');
+        document.getElementById('btn-remove-photo').classList.remove('hidden');
         document.getElementById('btn-auto-tag-photo').classList.toggle('hidden', !isLocalData);
         document.getElementById('btn-strip-bg-photo').classList.toggle('hidden', !isLocalData);
         document.getElementById('photo-upload-hint').textContent = isLocalData ? 'Photo saved — click to replace' : 'Cloud photo saved — click to upload new file';
       } else {
         preview.classList.add('hidden');
+        document.getElementById('btn-remove-photo').classList.add('hidden');
         document.getElementById('btn-auto-tag-photo').classList.add('hidden');
         document.getElementById('btn-strip-bg-photo').classList.add('hidden');
         document.getElementById('photo-upload-hint').textContent = 'Click to pick a photo from your device';
@@ -2772,6 +2781,7 @@
             state.pendingPhotoDataUrl = compressed;
             img.src = compressed;
             img.classList.remove('hidden');
+            document.getElementById('btn-remove-photo').classList.remove('hidden');
             document.getElementById('btn-auto-tag-photo').classList.remove('hidden');
             document.getElementById('btn-strip-bg-photo').classList.remove('hidden');
             const usedAi = await autoTagPhotoSmart(compressed, msg => { hintEl.textContent = msg; });
@@ -2828,6 +2838,7 @@
           state.pendingPhotoDataUrl = dataUrl;
           img.src = dataUrl;
           img.classList.remove('hidden');
+          document.getElementById('btn-remove-photo').classList.remove('hidden');
           document.getElementById('btn-auto-tag-photo').classList.remove('hidden');
           document.getElementById('btn-strip-bg-photo').classList.remove('hidden');
           if (!state.editingId) {
@@ -2844,6 +2855,19 @@
         } finally {
           e.target.value = '';
         }
+      });
+
+      document.getElementById('btn-remove-photo').addEventListener('click', () => {
+        if (state.pendingPhotoPath) state.removedPhotoPath = state.pendingPhotoPath;
+        state.pendingPhotoDataUrl = null;
+        state.pendingPhotoPath = null;
+        const img = document.getElementById('preview-piece-photo');
+        img.src = '';
+        img.classList.add('hidden');
+        document.getElementById('btn-remove-photo').classList.add('hidden');
+        document.getElementById('btn-auto-tag-photo').classList.add('hidden');
+        document.getElementById('btn-strip-bg-photo').classList.add('hidden');
+        document.getElementById('photo-upload-hint').textContent = 'Photo removed — click to pick a new photo or save without one';
       });
 
       document.getElementById('btn-strip-bg-photo').addEventListener('click', async () => {
@@ -2886,6 +2910,7 @@
           state.pendingPhotoDataUrl = dataUrl;
           img.src = dataUrl;
           img.classList.remove('hidden');
+          document.getElementById('btn-remove-photo').classList.remove('hidden');
           document.getElementById('btn-auto-tag-photo').classList.remove('hidden');
           document.getElementById('btn-strip-bg-photo').classList.remove('hidden');
           if (!state.editingId) {
@@ -2994,7 +3019,7 @@
             renderOutfitGrid(state.currentFit);
           }
           safeSave(STORAGE_KEYS.closet, state.closet);
-          if (updatedPiece) upsertClosetItemToCloud(updatedPiece);
+          if (updatedPiece) upsertClosetItemToCloud(updatedPiece, state.removedPhotoPath);
           renderTripCapsuleBar();
           renderClosetGrid();
           renderAnchorDropdown();
