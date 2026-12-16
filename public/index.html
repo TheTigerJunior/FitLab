@@ -169,9 +169,14 @@
               <div id="palette-strip" class="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-zinc-400"></div>
               <div id="silhouette-strip" class="mt-1 text-[11px] text-zinc-500 capitalize"></div>
             </div>
-            <button id="btn-save-fit" class="rounded-lg border border-white/10 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:border-white/25 hover:text-white">
-              Save Fit
-            </button>
+            <div class="flex items-center gap-2">
+              <button id="btn-mark-worn" class="rounded-lg border border-white/10 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-white/25 hover:text-white" title="Log these pieces as worn today so FitLab rotates your wardrobe">
+                Worn Today
+              </button>
+              <button id="btn-save-fit" class="rounded-lg border border-white/10 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:border-white/25 hover:text-white">
+                Save Fit
+              </button>
+            </div>
           </div>
 
           <div id="outfit-pieces-grid" class="grid grid-cols-2 gap-3 sm:grid-cols-3"></div>
@@ -739,8 +744,24 @@
       apiKey: 'fitlab_gemini_key_v1',
       supaUrl: 'fitlab_supa_url_v1',
       supaKey: 'fitlab_supa_key_v1',
+      wornLog: 'fitlab_worn_log_v1',
       updatedAt: 'fitlab_updated_at_v1'
     };
+
+    const SAMPLE_CLOSET = [
+      { id: 'sample_top_1', name: 'White Heavyweight Boxy Tee', category: 'top', color: 'white', fit: 'relaxed', weight: 'mid', climate: 'all', detail: 'solid', collar: 'crew', vibes: ['basics', 'street'] },
+      { id: 'sample_top_2', name: 'Navy Knit Polo', category: 'top', color: 'navy', fit: 'regular', weight: 'mid', climate: 'all', detail: 'textured', collar: 'polo', vibes: ['smart', 'heritage'] },
+      { id: 'sample_top_3', name: 'Olive Technical Overshirt', category: 'outerwear', color: 'olive', fit: 'relaxed', weight: 'light', climate: 'all', detail: 'solid', collar: 'button', vibes: ['gorpcore', 'street', 'basics'] },
+      { id: 'sample_outer_2', name: 'Charcoal Wool Work Jacket', category: 'outerwear', color: 'charcoal', fit: 'structured', weight: 'heavy', climate: 'cool', detail: 'textured', collar: 'button', vibes: ['heritage', 'smart'] },
+      { id: 'sample_bot_1', name: 'Black Pleated Wide Trousers', category: 'bottom', color: 'black', fit: 'wide', weight: 'light', climate: 'hot', detail: 'solid', collar: 'none', vibes: ['smart', 'basics', 'street'] },
+      { id: 'sample_bot_2', name: 'Indigo Straight Selvedge Denim', category: 'bottom', color: 'indigo', fit: 'straight', weight: 'heavy', climate: 'all', detail: 'solid', collar: 'none', vibes: ['heritage', 'basics'] },
+      { id: 'sample_shoe_1', name: 'Black Leather Derby', category: 'footwear', color: 'black', fit: 'structured', weight: 'mid', climate: 'all', detail: 'solid', collar: 'none', vibes: ['smart', 'heritage'] },
+      { id: 'sample_shoe_2', name: 'Grey Technical Trail Runner', category: 'footwear', color: 'grey', fit: 'chunky', weight: 'mid', climate: 'all', detail: 'textured', collar: 'none', vibes: ['gorpcore', 'street', 'basics'] },
+      { id: 'sample_acc_1', name: 'Silver Steel Field Watch', category: 'accessory', color: 'grey', fit: 'regular', weight: 'mid', climate: 'all', detail: 'solid', collar: 'none', vibes: ['basics', 'heritage', 'smart'] },
+      { id: 'sample_belt_1', name: 'Black Minimal Leather Belt', category: 'belt', color: 'black', fit: 'regular', weight: 'mid', climate: 'all', detail: 'solid', collar: 'none', vibes: ['smart', 'heritage', 'basics'] },
+      { id: 'sample_bag_1', name: 'Black Ripstop Crossbody Sling', category: 'bag', color: 'black', fit: 'regular', weight: 'light', climate: 'all', detail: 'solid', collar: 'none', vibes: ['gorpcore', 'street', 'basics'] },
+      { id: 'sample_scent_1', name: 'Bergamot & Vetiver EDP', category: 'fragrance', color: 'white', fit: 'regular', weight: 'light', climate: 'hot', detail: 'solid', collar: 'none', vibes: ['basics', 'smart'] }
+    ];
 
     const SUPPORTS_WEBP_ENCODE = (() => {
       try {
@@ -760,6 +781,7 @@
         days: 7,
         packedIds: []
       },
+      wornLog: {},
       geminiKey: '',
       supaUrl: DEFAULT_SUPA_URL,
       supaKey: DEFAULT_SUPA_KEY,
@@ -913,6 +935,7 @@
           : []
       };
       try {
+        state.wornLog = safeLoad(STORAGE_KEYS.wornLog, {});
         state.geminiKey = localStorage.getItem(STORAGE_KEYS.apiKey) || '';
         state.supaUrl = (localStorage.getItem(STORAGE_KEYS.supaUrl) || DEFAULT_SUPA_URL).replace(/\/+$/, '');
         state.supaKey = localStorage.getItem(STORAGE_KEYS.supaKey) || DEFAULT_SUPA_KEY;
@@ -1625,6 +1648,29 @@
     }
 
     // ==================== SMART STYLIST ENGINE ====================
+    const NEUTRAL_COLORS = new Set(['black', 'white', 'ecru', 'grey', 'charcoal', 'navy', 'indigo', 'denim', 'brown', 'tan', 'khaki', 'olive', 'cream']);
+
+    function getColorPairScore(itemA, itemB) {
+      if (!itemA || !itemB) return 0;
+      const cA = (itemA.color || '').toLowerCase();
+      const cB = (itemB.color || '').toLowerCase();
+      if (!cA || !cB) return 0;
+      if (cA === cB) return 2;
+      const aNeutral = NEUTRAL_COLORS.has(cA);
+      const bNeutral = NEUTRAL_COLORS.has(cB);
+      if ((cA === 'black' && cB === 'navy') || (cA === 'navy' && cB === 'black')) return -4;
+      if (aNeutral || bNeutral) return 4;
+
+      const hslA = hexToHsl(itemA.hex || COLOR_HEX[cA] || '#3f3f46');
+      const hslB = hexToHsl(itemB.hex || COLOR_HEX[cB] || '#3f3f46');
+      if (hslA.s < 22 || hslB.s < 22) return 3;
+      const dHue = Math.min(Math.abs(hslA.h - hslB.h), 360 - Math.abs(hslA.h - hslB.h));
+      if (dHue <= 28) return 4;
+      if (dHue >= 55 && dHue <= 155) return -16;
+      if (dHue > 155) return -10;
+      return 0;
+    }
+
     function scoreItem(item, occasion, weather, anchorItem, targetVibes, context = {}) {
       let score = 0;
       const sharedVibes = (item.vibes || []).filter(v => targetVibes.includes(v));
@@ -1654,12 +1700,13 @@
       }
 
       if (context.bottom) {
-        if (item.category === 'top') {
+        if (item.category === 'top' || item.category === 'outerwear') {
           const tL = hexToHsl(item.hex || COLOR_HEX[item.color] || '#3f3f46').l;
           const bL = hexToHsl(context.bottom.hex || COLOR_HEX[context.bottom.color] || '#3f3f46').l;
           const diffL = Math.abs(tL - bL);
           if (diffL >= 35) score += 8;
           else if (diffL <= 8) score += 4;
+          score += getColorPairScore(item, context.bottom);
         }
         if (context.bottom.weight === 'light' && item.category === 'footwear' && item.weight === 'heavy') score -= 10;
         if (context.bottom.weight === 'heavy' && item.category === 'footwear' && item.fit === 'structured') score += 14;
@@ -1668,6 +1715,22 @@
         const itemLoud = item.detail === 'patterned' || item.detail === 'distressed';
         if (bottomLoud && itemLoud) score -= 16;
         else if (bottomLoud && item.detail === 'solid') score += 8;
+      }
+
+      if (context.top && item.category === 'outerwear') {
+        score += getColorPairScore(item, context.top);
+        const topLoud = context.top.detail === 'patterned' || context.top.detail === 'distressed';
+        const outerLoud = item.detail === 'patterned' || item.detail === 'distressed';
+        if (topLoud && outerLoud) score -= 18;
+        else if (topLoud && item.detail === 'solid') score += 8;
+        if (context.top.weight === 'heavy' && item.weight === 'heavy' && weather !== 'cool') score -= 10;
+      }
+
+      const lastWornAt = state.wornLog?.[item.id];
+      if (lastWornAt && (!anchorItem || item.id !== anchorItem.id)) {
+        const hoursAgo = (Date.now() - lastWornAt) / (1000 * 60 * 60);
+        if (hoursAgo < 24) score -= 18;
+        else if (hoursAgo < 72) score -= 8;
       }
 
       if (item.category === 'belt' && context.footwear) {
@@ -1879,26 +1942,29 @@
         return pickRanked(cat, occasion, weather, anchorItem, targetVibes, defaultOff, ctx);
       };
 
-      const bottom = pickSlot('bottom', offset);
-      const top = pickSlot('top', offset, { bottom });
-      const footwear = pickSlot('footwear', offset, { bottom });
+      const slotOff = (stepDiv = 0, add = 0) => offset === 0 ? 0 : (offset + add + (stepDiv > 0 ? Math.floor(offset / stepDiv) : 0));
 
-      const needsLayer = weather === 'cool' || occasion === 'smart' || (anchorItem?.category === 'outerwear') || (state.lockedSlots.outerwear && state.currentFit?.outerwear);
-      const outerwear = needsLayer ? pickSlot('outerwear', offset, { bottom }) : null;
+      const bottom = pickSlot('bottom', slotOff(0, 0));
+      const top = pickSlot('top', slotOff(2, 0), { bottom });
+      const footwear = pickSlot('footwear', slotOff(3, 1), { bottom });
+
+      const hasBreezyLayer = weather === 'breezy' && activePool.some(i => i.category === 'outerwear' && !state.mutedIds.has(i.id) && i.weight !== 'heavy' && i.climate !== 'cool');
+      const needsLayer = weather === 'cool' || occasion === 'smart' || hasBreezyLayer || (anchorItem?.category === 'outerwear') || (state.lockedSlots.outerwear && state.currentFit?.outerwear);
+      const outerwear = needsLayer ? pickSlot('outerwear', slotOff(3, 0), { bottom, top }) : null;
 
       const showAcc = state.includeAccessories;
-      const accessory = (showAcc || anchorItem?.category === 'accessory') ? pickSlot('accessory', 0) : null;
-      const bag = (showAcc || anchorItem?.category === 'bag') ? pickSlot('bag', offset) : null;
+      const accessory = (showAcc || anchorItem?.category === 'accessory') ? pickSlot('accessory', slotOff(0, 0)) : null;
+      const bag = (showAcc || anchorItem?.category === 'bag') ? pickSlot('bag', slotOff(2, 0)) : null;
 
       const skipBeltForElastic = isElasticOrDrawstringBottom(bottom) && anchorItem?.category !== 'belt' && !state.lockedSlots.belt;
       const belt = ((showAcc && !skipBeltForElastic) || anchorItem?.category === 'belt')
-        ? pickSlot('belt', offset, { bottom, footwear })
+        ? pickSlot('belt', slotOff(0, 0), { bottom, footwear })
         : null;
 
       const skipEyewearForContext = weather === 'cool' && anchorItem?.category !== 'eyewear' && !state.lockedSlots.eyewear;
-      const eyewear = ((state.includeEyewear && !skipEyewearForContext) || anchorItem?.category === 'eyewear') ? pickSlot('eyewear', offset) : null;
+      const eyewear = ((state.includeEyewear && !skipEyewearForContext) || anchorItem?.category === 'eyewear') ? pickSlot('eyewear', slotOff(2, 1)) : null;
 
-      const fragrance = pickSlot('fragrance', offset);
+      const fragrance = pickSlot('fragrance', slotOff(0, 0));
 
       const fit = { id: 'fit_' + Date.now(), occasion, weather, top, outerwear, bottom, footwear, accessory, belt, bag, eyewear, fragrance };
       state.currentFit = fit;
@@ -1983,12 +2049,17 @@
       contentEl.classList.remove('hidden');
       badgeEl.textContent = state.tripCapsule.active ? 'Smart Engine · Trip Bag' : 'Smart Engine';
       const hasAny = [fit.top, fit.outerwear, fit.bottom, fit.footwear, fit.accessory, fit.belt, fit.bag, fit.eyewear, fit.fragrance].some(Boolean);
+      const gapPanel = document.getElementById('gap-panel');
+      const altPanel = document.getElementById('alternatives-panel');
       if (!hasAny) {
+        if (gapPanel) gapPanel.classList.add('hidden');
+        if (altPanel) altPanel.classList.add('hidden');
         contentEl.innerHTML = state.tripCapsule.active
           ? `<div class="rounded-xl bg-zinc-900/70 p-3 border border-white/5 text-xs text-zinc-400">Your Trip Capsule is empty or doesn't match this filter. Click <strong>Auto-Pack (5-3-2-1)</strong> or tap <strong>Pack</strong> on items in your <strong>Closet</strong>.</div>`
-          : `<div class="rounded-xl bg-zinc-900/70 p-3 border border-white/5 text-xs text-zinc-400">Add a few pieces in the <strong>Closet</strong> tab (or sign in to sync your cloud closet) to start styling outfits.</div>`;
+          : `<div class="rounded-xl bg-zinc-900/70 p-3 border border-white/5 text-xs text-zinc-400">Add a few pieces in the <strong>Closet</strong> tab (or load the sample closet to test FitLab right away).</div>`;
         return;
       }
+      if (gapPanel) gapPanel.classList.remove('hidden');
       const ruleLines = buildRuleReasoning(fit, occasion, weather);
       contentEl.innerHTML = ruleLines.map(l => `
         <div class="rounded-xl bg-zinc-900/70 p-3 border border-white/5">
@@ -2027,7 +2098,7 @@
       if (slots.length === 0) {
         grid.innerHTML = state.tripCapsule.active
           ? `<div class="col-span-full rounded-2xl border border-dashed border-white/10 p-8 text-center text-sm text-zinc-400">No packed items match this filter. Click <strong>Auto-Pack (5-3-2-1)</strong> above or switch <strong>Trip Mode: Off</strong>.</div>`
-          : `<div class="col-span-full rounded-2xl border border-dashed border-white/10 p-8 text-center text-sm text-zinc-400">Your closet is empty (or all matching pieces are skipped). Add pieces in Closet or restore skipped items!</div>`;
+          : `<div class="col-span-full rounded-2xl border border-dashed border-white/10 p-8 text-center text-sm text-zinc-400 space-y-3"><p>Your closet is empty (or all matching pieces are skipped). Add pieces in Closet, sign in, or try the sample wardrobe.</p>${state.closet.length === 0 ? `<button type="button" class="btn-load-sample rounded-lg bg-zinc-100 px-3.5 py-2 text-xs font-semibold text-zinc-950 transition hover:bg-white">Load Sample Closet (12 pieces)</button>` : ''}</div>`;
         return;
       }
 
@@ -2082,7 +2153,9 @@
       document.getElementById('closet-count-badge').textContent = state.closet.length;
 
       if (items.length === 0) {
-        grid.innerHTML = `<div class="col-span-full rounded-2xl border border-dashed border-white/10 p-10 text-center text-sm text-zinc-500">No items match this filter.</div>`;
+        grid.innerHTML = state.closet.length === 0
+          ? `<div class="col-span-full rounded-2xl border border-dashed border-white/10 p-10 text-center text-sm text-zinc-400 space-y-3"><p>Your closet is empty. Upload a piece, import from URL, or test with a sample wardrobe.</p><button type="button" class="btn-load-sample rounded-lg bg-zinc-100 px-3.5 py-2 text-xs font-semibold text-zinc-950 transition hover:bg-white">Load Sample Closet (12 pieces)</button></div>`
+          : `<div class="col-span-full rounded-2xl border border-dashed border-white/10 p-10 text-center text-sm text-zinc-500">No items match this filter.</div>`;
         return;
       }
 
@@ -2735,6 +2808,27 @@
         if (swapBtn) { rerollSingleSlot(swapBtn.dataset.cat); return; }
         const dismissBtn = e.target.closest('.btn-dismiss-slot');
         if (dismissBtn) dismissSlotItem(dismissBtn.dataset.cat);
+      });
+
+      document.addEventListener('click', e => {
+        const sampleBtn = e.target.closest('.btn-load-sample');
+        if (!sampleBtn || state.closet.length > 0) return;
+        state.closet = SAMPLE_CLOSET.map((item, idx) => normalizeItem(item, idx));
+        safeSave(STORAGE_KEYS.closet, state.closet);
+        renderClosetGrid();
+        renderAnchorDropdown();
+        generateOutfit(false);
+        showToast('Loaded 12 sample pieces — try Shuffle, Vibes & Weather!');
+      });
+
+      document.getElementById('btn-mark-worn').addEventListener('click', () => {
+        if (!state.currentFit) return;
+        const now = Date.now();
+        const wornPieces = [state.currentFit.top, state.currentFit.outerwear, state.currentFit.bottom, state.currentFit.footwear, state.currentFit.accessory, state.currentFit.belt, state.currentFit.bag].filter(Boolean);
+        if (wornPieces.length === 0) return;
+        wornPieces.forEach(piece => { state.wornLog[piece.id] = now; });
+        safeSave(STORAGE_KEYS.wornLog, state.wornLog);
+        showToast('Logged today\'s fit — pieces will rotate naturally!');
       });
 
       document.getElementById('btn-save-fit').addEventListener('click', () => {
