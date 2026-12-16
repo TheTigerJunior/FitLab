@@ -169,14 +169,9 @@
               <div id="palette-strip" class="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-zinc-400"></div>
               <div id="silhouette-strip" class="mt-1 text-[11px] text-zinc-500 capitalize"></div>
             </div>
-            <div class="flex items-center gap-2">
-              <button id="btn-mark-worn" class="rounded-lg border border-white/10 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-white/25 hover:text-white" title="Log these pieces as worn today so FitLab rotates your wardrobe">
-                Worn Today
-              </button>
-              <button id="btn-save-fit" class="rounded-lg border border-white/10 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:border-white/25 hover:text-white">
-                Save Fit
-              </button>
-            </div>
+            <button id="btn-save-fit" class="rounded-lg border border-white/10 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:border-white/25 hover:text-white">
+              Save Fit
+            </button>
           </div>
 
           <div id="outfit-pieces-grid" class="grid grid-cols-2 gap-3 sm:grid-cols-3"></div>
@@ -744,7 +739,6 @@
       apiKey: 'fitlab_gemini_key_v1',
       supaUrl: 'fitlab_supa_url_v1',
       supaKey: 'fitlab_supa_key_v1',
-      wornLog: 'fitlab_worn_log_v1',
       updatedAt: 'fitlab_updated_at_v1'
     };
 
@@ -781,7 +775,6 @@
         days: 7,
         packedIds: []
       },
-      wornLog: {},
       geminiKey: '',
       supaUrl: DEFAULT_SUPA_URL,
       supaKey: DEFAULT_SUPA_KEY,
@@ -935,8 +928,7 @@
           : []
       };
       try {
-        state.wornLog = safeLoad(STORAGE_KEYS.wornLog, {});
-        state.geminiKey = localStorage.getItem(STORAGE_KEYS.apiKey) || '';
+  state.geminiKey = localStorage.getItem(STORAGE_KEYS.apiKey) || '';
         state.supaUrl = (localStorage.getItem(STORAGE_KEYS.supaUrl) || DEFAULT_SUPA_URL).replace(/\/+$/, '');
         state.supaKey = localStorage.getItem(STORAGE_KEYS.supaKey) || DEFAULT_SUPA_KEY;
       } catch (e) { state.geminiKey = ''; }
@@ -1726,12 +1718,6 @@
         if (context.top.weight === 'heavy' && item.weight === 'heavy' && weather !== 'cool') score -= 10;
       }
 
-      const lastWornAt = state.wornLog?.[item.id];
-      if (lastWornAt && (!anchorItem || item.id !== anchorItem.id)) {
-        const hoursAgo = (Date.now() - lastWornAt) / (1000 * 60 * 60);
-        if (hoursAgo < 24) score -= 18;
-        else if (hoursAgo < 72) score -= 8;
-      }
 
       if (item.category === 'belt' && context.footwear) {
         if (item.color === context.footwear.color) score += 28;
@@ -2819,16 +2805,6 @@
         renderAnchorDropdown();
         generateOutfit(false);
         showToast('Loaded 12 sample pieces — try Shuffle, Vibes & Weather!');
-      });
-
-      document.getElementById('btn-mark-worn').addEventListener('click', () => {
-        if (!state.currentFit) return;
-        const now = Date.now();
-        const wornPieces = [state.currentFit.top, state.currentFit.outerwear, state.currentFit.bottom, state.currentFit.footwear, state.currentFit.accessory, state.currentFit.belt, state.currentFit.bag].filter(Boolean);
-        if (wornPieces.length === 0) return;
-        wornPieces.forEach(piece => { state.wornLog[piece.id] = now; });
-        safeSave(STORAGE_KEYS.wornLog, state.wornLog);
-        showToast('Logged today\'s fit — pieces will rotate naturally!');
       });
 
       document.getElementById('btn-save-fit').addEventListener('click', () => {
