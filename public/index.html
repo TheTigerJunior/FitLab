@@ -1,0 +1,3181 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FitLab — Minimalist Closet &amp; Outfit Studio</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #09090b;
+      color: #f4f4f5;
+    }
+    .glass-card {
+      background: #121215;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #09090b; }
+    ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 9999px; }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-zinc-200 selection:text-zinc-950">
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-30 border-b border-white/10 bg-[#09090b]/90 backdrop-blur-md">
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
+      <div class="flex items-center gap-2.5">
+        <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-100 text-zinc-950">
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V8l7 4.5a1.5 1.5 0 0 1-.82 2.75H4.82A1.5 1.5 0 0 1 4 12.5L11 8V6.73A2 2 0 0 1 12 3z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-sm font-semibold tracking-tight text-zinc-100 sm:text-base">FitLab</h1>
+          <p class="hidden text-[11px] text-zinc-500 sm:block">Minimalist Closet &amp; Stylist</p>
+        </div>
+      </div>
+
+      <nav class="flex items-center gap-1 rounded-xl bg-zinc-900 p-1 border border-white/5" aria-label="Primary">
+        <button id="tab-studio" class="nav-tab rounded-lg px-2 py-1 text-[11px] font-medium transition sm:px-3 sm:py-1.5 sm:text-sm bg-zinc-800 text-zinc-100" data-tab="studio">
+          Studio
+        </button>
+        <button id="tab-closet" class="nav-tab rounded-lg px-2 py-1 text-[11px] font-medium transition sm:px-3 sm:py-1.5 sm:text-sm text-zinc-400 hover:text-zinc-100" data-tab="closet">
+          Closet <span id="closet-count-badge" class="ml-1 rounded-full bg-zinc-800 px-1.5 py-0.5 text-[10px] text-zinc-300">0</span>
+        </button>
+        <button id="tab-saved" class="nav-tab rounded-lg px-2 py-1 text-[11px] font-medium transition sm:px-3 sm:py-1.5 sm:text-sm text-zinc-400 hover:text-zinc-100" data-tab="saved">
+          Saved <span id="saved-count-badge" class="ml-1 rounded-full bg-zinc-800 px-1.5 py-0.5 text-[10px] text-zinc-300">0</span>
+        </button>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button id="btn-open-ai-settings" class="flex items-center gap-1.5 rounded-lg border border-white/10 bg-zinc-900 px-2.5 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-white/25 hover:text-zinc-100" title="AI &amp; Cloud Settings">
+          <span id="ai-status-dot" class="h-1.5 w-1.5 rounded-full bg-zinc-400"></span>
+          <span class="hidden sm:inline" id="ai-mode-label">Settings</span>
+        </button>
+        <button id="btn-quick-add" class="flex items-center gap-1 rounded-lg bg-zinc-100 px-3 py-1.5 text-xs font-semibold text-zinc-950 transition hover:bg-white">
+          <span>+ Add</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-6xl px-4 py-6">
+    <!-- ==================== VIEW 1: OUTFIT STUDIO ==================== -->
+    <section id="view-studio" class="space-y-6">
+      <!-- 1-Click Pills & Anchor Bar -->
+      <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <!-- Vibe Pills -->
+          <div class="space-y-1.5">
+            <span class="block text-[10px] font-medium uppercase tracking-widest text-zinc-500">Vibe</span>
+            <div id="vibe-pills" class="flex flex-wrap gap-1.5">
+              <button type="button" class="vibe-pill rounded-lg px-3 py-1.5 text-xs font-medium transition bg-zinc-100 text-zinc-950" data-occasion="basics">Basics</button>
+              <button type="button" class="vibe-pill rounded-lg px-3 py-1.5 text-xs font-medium transition bg-zinc-900 text-zinc-400 border border-white/5 hover:text-zinc-100" data-occasion="heritage">Heritage</button>
+              <button type="button" class="vibe-pill rounded-lg px-3 py-1.5 text-xs font-medium transition bg-zinc-900 text-zinc-400 border border-white/5 hover:text-zinc-100" data-occasion="street">Streetwear</button>
+              <button type="button" class="vibe-pill rounded-lg px-3 py-1.5 text-xs font-medium transition bg-zinc-900 text-zinc-400 border border-white/5 hover:text-zinc-100" data-occasion="gorpcore">Gorpcore</button>
+              <button type="button" class="vibe-pill rounded-lg px-3 py-1.5 text-xs font-medium transition bg-zinc-900 text-zinc-400 border border-white/5 hover:text-zinc-100" data-occasion="smart">Smart Casual</button>
+            </div>
+          </div>
+
+          <!-- Temp / Layering Pills -->
+          <div class="space-y-1.5">
+            <span class="block text-[10px] font-medium uppercase tracking-widest text-zinc-500">Weather / Layering</span>
+            <div id="weather-pills" class="flex flex-wrap gap-1.5">
+              <button type="button" class="weather-pill rounded-lg px-3 py-1.5 text-xs font-medium transition bg-zinc-100 text-zinc-950" data-weather="hot">Warm / Humid</button>
+              <button type="button" class="weather-pill rounded-lg px-3 py-1.5 text-xs font-medium transition bg-zinc-900 text-zinc-400 border border-white/5 hover:text-zinc-100" data-weather="breezy">Mild / Breezy</button>
+              <button type="button" class="weather-pill rounded-lg px-3 py-1.5 text-xs font-medium transition bg-zinc-900 text-zinc-400 border border-white/5 hover:text-zinc-100" data-weather="cool">Cool / Heavy AC</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-3 border-t border-white/5 pt-3.5 lg:flex-row lg:items-center lg:justify-between">
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="flex items-center gap-2 sm:w-64">
+              <label for="select-anchor" class="text-[11px] font-medium text-zinc-500 shrink-0">Anchor:</label>
+              <select id="select-anchor" class="w-full rounded-lg border border-white/10 bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-200 focus:border-zinc-400 focus:outline-none">
+                <option value="auto">Auto-Pick Best Combo</option>
+              </select>
+            </div>
+
+            <!-- Optional Finishing Layers -->
+            <button type="button" id="btn-toggle-accessories" class="rounded-lg border border-white/10 bg-zinc-800 px-2.5 py-1.5 text-[11px] font-medium text-zinc-100 transition hover:border-white/25" title="Toggle watch, belt &amp; bag slots">
+              Accessories: On
+            </button>
+            <button type="button" id="btn-toggle-eyewear" class="rounded-lg border border-white/5 bg-zinc-900 px-2.5 py-1.5 text-[11px] font-medium text-zinc-400 transition hover:border-white/20 hover:text-zinc-200" title="Toggle eyewear/shades slot (auto-skipped at night/AC)">
+              Eyewear: Off
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button id="btn-shuffle-fit" class="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-zinc-100 px-4 py-2 text-xs font-semibold text-zinc-950 transition hover:bg-white sm:flex-none">
+              <span>Shuffle Fit</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Trip Capsule Bar -->
+        <div class="border-t border-white/5 pt-3.5 space-y-2.5">
+          <div class="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="btn-toggle-trip-mode" class="rounded-lg border border-white/5 bg-zinc-900 px-2.5 py-1.5 text-[11px] font-medium text-zinc-400 transition hover:border-white/20 hover:text-zinc-200" title="Restrict outfit generation to items packed in your Trip Capsule">
+                Trip Mode: Off
+              </button>
+              <span id="trip-bag-count" class="text-[11px] text-zinc-500">0 items packed</span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5">
+              <select id="select-trip-days" aria-label="Trip duration" class="rounded-lg border border-white/10 bg-zinc-900 px-2.5 py-1.5 text-[11px] text-zinc-200 focus:border-zinc-400 focus:outline-none">
+                <option value="3">3–4 Days (Weekend)</option>
+                <option value="7" selected>7 Days (1 Week)</option>
+                <option value="10">10 Days (Extended)</option>
+              </select>
+              <button type="button" id="btn-auto-pack" class="rounded-lg border border-white/15 bg-zinc-800 px-2.5 py-1.5 text-[11px] font-medium text-zinc-100 transition hover:bg-zinc-700">
+                Auto-Pack (5-3-2-1)
+              </button>
+              <button type="button" id="btn-edit-bag" class="rounded-lg border border-white/10 bg-zinc-900 px-2.5 py-1.5 text-[11px] font-medium text-zinc-300 transition hover:border-white/25 hover:text-white">
+                Edit Bag
+              </button>
+              <button type="button" id="btn-clear-bag" class="hidden rounded-lg px-2 py-1.5 text-[11px] text-zinc-500 transition hover:text-zinc-200">
+                Clear
+              </button>
+            </div>
+          </div>
+
+          <div id="trip-capsule-summary" class="hidden rounded-xl border border-white/5 bg-zinc-950/70 px-3 py-2 text-[11px] text-zinc-400 space-y-1"></div>
+        </div>
+
+        <!-- Session Muted Chips Bar -->
+        <div id="muted-items-bar" class="hidden flex-wrap items-center gap-1.5 border-t border-white/5 pt-3 text-[11px]">
+          <span class="text-zinc-500 mr-1">Skipped this session:</span>
+          <div id="muted-items-list" class="flex flex-wrap items-center gap-1.5"></div>
+          <button type="button" id="btn-clear-mutes" class="ml-auto text-[11px] text-zinc-400 hover:text-zinc-100 underline">Restore All</button>
+        </div>
+      </div>
+
+      <!-- Outfit Result Grid -->
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <!-- Left: Piece Cards -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 id="fit-headline" class="text-base font-semibold text-zinc-100">Your Styled Fit</h2>
+                <span id="fit-trip-badge" class="hidden rounded-full border border-emerald-400/25 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-300">Trip Capsule</span>
+              </div>
+              <div id="palette-strip" class="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-zinc-400"></div>
+              <div id="silhouette-strip" class="mt-1 text-[11px] text-zinc-500 capitalize"></div>
+            </div>
+            <button id="btn-save-fit" class="rounded-lg border border-white/10 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:border-white/25 hover:text-white">
+              Save Fit
+            </button>
+          </div>
+
+          <div id="outfit-pieces-grid" class="grid grid-cols-2 gap-3 sm:grid-cols-3"></div>
+        </div>
+
+        <!-- Right: Stylist Reasoning Panel -->
+        <div class="lg:col-span-5">
+          <div class="glass-card rounded-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between border-b border-white/10 pb-3">
+              <h3 class="text-sm font-semibold text-zinc-100">Why This Works</h3>
+              <span id="reasoning-badge" class="rounded-full bg-zinc-800 px-2.5 py-0.5 text-[10px] font-medium text-zinc-400">Smart Engine</span>
+            </div>
+
+            <div id="reasoning-loading" class="hidden py-8 text-center text-xs text-zinc-400">
+              <div class="mx-auto mb-2 h-5 w-5 animate-spin rounded-full border-2 border-zinc-300 border-t-transparent"></div>
+              Analyzing...
+            </div>
+
+            <div id="reasoning-content" class="space-y-3 text-sm leading-relaxed text-zinc-300"></div>
+          </div>
+
+          <!-- Second-Best Alternatives (In-Closet) -->
+          <div id="alternatives-panel" class="glass-card rounded-2xl p-5 space-y-3 mt-4 hidden">
+            <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
+              <h3 class="text-sm font-semibold text-zinc-100">Second-Best Alternatives</h3>
+              <span class="rounded-full bg-zinc-800 px-2 py-0.5 text-[10px] font-medium text-zinc-400">In-Closet</span>
+            </div>
+            <div id="alternatives-list" class="space-y-2 text-xs"></div>
+          </div>
+
+          <!-- Wardrobe Gap / Missing Piece -->
+          <div id="gap-panel" class="glass-card rounded-2xl p-5 space-y-3 mt-4">
+            <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
+              <h3 class="text-sm font-semibold text-zinc-100">Missing Piece Idea</h3>
+              <span class="rounded-full bg-zinc-800 px-2 py-0.5 text-[10px] font-medium text-zinc-400">Gap Finder</span>
+            </div>
+            <div id="gap-content" class="space-y-2 text-xs text-zinc-300"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: MY CLOSET ==================== -->
+    <section id="view-closet" class="hidden space-y-5">
+      <div class="space-y-3">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div class="flex flex-wrap gap-1.5" id="closet-filter-bar">
+            <button class="closet-filter rounded-lg px-3 py-1.5 text-xs font-medium bg-zinc-100 text-zinc-950" data-cat="all">All</button>
+            <button class="closet-filter rounded-lg px-3 py-1.5 text-xs font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-100" data-cat="top">Tops</button>
+            <button class="closet-filter rounded-lg px-3 py-1.5 text-xs font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-100" data-cat="outerwear">Layers</button>
+            <button class="closet-filter rounded-lg px-3 py-1.5 text-xs font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-100" data-cat="bottom">Bottoms</button>
+            <button class="closet-filter rounded-lg px-3 py-1.5 text-xs font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-100" data-cat="footwear">Footwear</button>
+            <button class="closet-filter rounded-lg px-3 py-1.5 text-xs font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-100" data-cat="accessory">Watches</button>
+            <button class="closet-filter rounded-lg px-3 py-1.5 text-xs font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-100" data-cat="belt">Belts</button>
+            <button class="closet-filter rounded-lg px-3 py-1.5 text-xs font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-100" data-cat="bag">Bags &amp; Caps</button>
+            <button class="closet-filter rounded-lg px-3 py-1.5 text-xs font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-100" data-cat="eyewear">Eyewear</button>
+            <button class="closet-filter rounded-lg px-3 py-1.5 text-xs font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-100" data-cat="fragrance">Scents</button>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="btn-open-import-export" class="rounded-lg border border-white/10 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-300 transition hover:bg-zinc-800">
+              Import / Backup
+            </button>
+            <button id="btn-open-batch" class="rounded-lg border border-white/15 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:bg-zinc-800">
+              Batch Upload
+            </button>
+            <button id="btn-closet-add" class="rounded-lg bg-zinc-100 px-3.5 py-1.5 text-xs font-semibold text-zinc-950 transition hover:bg-white">
+              + Upload Piece
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5" id="closet-vibe-filter-bar">
+            <span class="text-[10px] font-medium uppercase tracking-widest text-zinc-500 mr-1">Vibe:</span>
+            <button class="closet-vibe-filter rounded-md px-2.5 py-1 text-[11px] font-medium bg-zinc-800 text-zinc-100" data-vibe="all">All Vibes</button>
+            <button class="closet-vibe-filter rounded-md px-2.5 py-1 text-[11px] font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-100" data-vibe="basics">Basics</button>
+            <button class="closet-vibe-filter rounded-md px-2.5 py-1 text-[11px] font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-100" data-vibe="heritage">Heritage</button>
+            <button class="closet-vibe-filter rounded-md px-2.5 py-1 text-[11px] font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-100" data-vibe="street">Streetwear</button>
+            <button class="closet-vibe-filter rounded-md px-2.5 py-1 text-[11px] font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-100" data-vibe="gorpcore">Gorpcore</button>
+            <button class="closet-vibe-filter rounded-md px-2.5 py-1 text-[11px] font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-100" data-vibe="smart">Smart Casual</button>
+          </div>
+
+          <button type="button" id="btn-closet-packed-only" class="rounded-md border border-white/10 bg-zinc-900 px-2.5 py-1 text-[11px] font-medium text-zinc-400 transition hover:text-zinc-100">
+            Trip Bag Only (0)
+          </button>
+        </div>
+      </div>
+
+      <div id="closet-grid" class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4"></div>
+    </section>
+
+    <!-- ==================== VIEW 3: SAVED FITS ==================== -->
+    <section id="view-saved" class="hidden space-y-5">
+      <div>
+        <h2 class="text-base font-semibold text-zinc-100">Saved Fits</h2>
+        <p class="text-xs text-zinc-500">Your go-to combinations</p>
+      </div>
+      <div id="saved-fits-grid" class="grid grid-cols-1 gap-4 md:grid-cols-2"></div>
+    </section>
+  </main>
+
+  <!-- ==================== MODAL: ADD / EDIT PIECE ==================== -->
+  <div id="modal-add-piece" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+    <div class="glass-card w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl p-5 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3 mb-4">
+        <h3 id="modal-piece-title" class="text-base font-semibold text-zinc-100">Add Clothing Piece</h3>
+        <button id="btn-close-add-modal" class="rounded-lg p-1 text-zinc-400 hover:bg-zinc-800 hover:text-white">&times;</button>
+      </div>
+
+      <form id="form-add-piece" class="space-y-4">
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="text-xs font-medium text-zinc-300">Photo (auto-compressed)</label>
+            <div class="flex items-center gap-2">
+              <button type="button" id="btn-paste-photo" class="rounded-lg bg-zinc-800 px-2 py-0.5 text-[11px] font-medium text-zinc-100 hover:bg-zinc-700" title="Paste image copied from iPhone Photos or clipboard">📋 Paste</button>
+              <button type="button" id="btn-strip-bg-photo" class="hidden rounded-lg bg-zinc-800 px-2 py-0.5 text-[11px] font-medium text-zinc-200 hover:bg-zinc-700">✂️ AI Remove BG</button>
+              <button type="button" id="btn-auto-tag-photo" class="hidden rounded-lg bg-zinc-800 px-2 py-0.5 text-[11px] font-medium text-zinc-100 hover:bg-zinc-700">✨ Smart Auto-Tag</button>
+              <label class="flex items-center gap-1.5 text-[11px] text-zinc-400 cursor-pointer select-none">
+                <input id="toggle-remove-bg" type="checkbox" class="accent-zinc-200" />
+                <span>AI BG Cutout (~40MB 1st run)</span>
+              </label>
+            </div>
+          </div>
+          <label for="input-piece-photo" class="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-white/15 bg-zinc-950/60 p-4 text-center transition hover:border-white/30">
+            <img id="preview-piece-photo" src="" alt="Preview" class="hidden mb-2 h-28 w-28 rounded-lg object-contain bg-zinc-900 p-1 border border-white/10" />
+            <span id="photo-upload-hint" class="text-xs text-zinc-400">Click to pick a photo from your device</span>
+            <input id="input-piece-photo" type="file" accept="image/*" class="hidden" />
+          </label>
+        </div>
+
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div>
+            <div class="mb-1 flex items-center justify-between gap-2">
+              <label for="input-piece-name" class="text-xs font-medium text-zinc-300">Item Name</label>
+              <div class="flex items-center gap-2">
+                <button type="button" id="btn-retag-from-name" class="text-[10px] font-medium text-zinc-400 hover:text-zinc-100 underline">Auto-Tag Name</button>
+                <span id="smart-predict-badge" class="hidden text-[10px] text-emerald-400">Smart-tagged</span>
+              </div>
+            </div>
+            <input id="input-piece-name" type="text" required placeholder="e.g. Uniqlo Air Wide Pants" class="w-full rounded-xl border border-white/10 bg-zinc-900 px-3 py-2 text-sm text-white focus:border-zinc-400 focus:outline-none" />
+          </div>
+          <div>
+            <label for="input-piece-category" class="mb-1 block text-xs font-medium text-zinc-300">Category</label>
+            <select id="input-piece-category" class="w-full rounded-xl border border-white/10 bg-zinc-900 px-3 py-2 text-sm text-white focus:border-zinc-400 focus:outline-none">
+              <option value="top">Top</option>
+              <option value="outerwear">Layer / Outerwear</option>
+              <option value="bottom">Bottom</option>
+              <option value="footwear">Footwear</option>
+              <option value="accessory">Watch / Jewelry</option>
+              <option value="belt">Belt</option>
+              <option value="bag">Bag / Cap</option>
+              <option value="eyewear">Eyewear / Shades</option>
+              <option value="fragrance">Fragrance</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <div class="mb-1 flex items-center justify-between gap-2">
+            <label for="input-piece-color" class="text-xs font-medium text-zinc-300">Color Shade</label>
+            <span id="detected-hex-chip" class="hidden items-center gap-1.5 text-[10px] text-zinc-400">
+              <span id="detected-hex-dot" class="h-2.5 w-2.5 rounded-full border border-white/25"></span>
+              <span id="detected-hex-label">#000000</span>
+            </span>
+          </div>
+          <select id="input-piece-color" class="w-full rounded-xl border border-white/10 bg-zinc-900 px-3 py-2 text-sm text-white focus:border-zinc-400 focus:outline-none">
+            <option value="black">Black</option>
+            <option value="washedblack">Washed Black</option>
+            <option value="charcoal">Charcoal / Dark Grey</option>
+            <option value="lightgrey">Light Grey</option>
+            <option value="white">Pure White</option>
+            <option value="offwhite">Cream / Off-White</option>
+            <option value="stone">Stone / Beige</option>
+            <option value="khaki">Khaki</option>
+            <option value="tan">Tan / Camel</option>
+            <option value="brown">Brown</option>
+            <option value="chocolate">Chocolate</option>
+            <option value="navy">Navy</option>
+            <option value="rawindigo">Dark Blue / Raw Indigo</option>
+            <option value="indigo">Mid-Wash Indigo</option>
+            <option value="lightblue">Light Wash Blue</option>
+            <option value="sage">Sage Green</option>
+            <option value="olive">Olive</option>
+            <option value="forest">Forest Green</option>
+            <option value="burgundy">Burgundy / Red</option>
+            <option value="silver">Silver / Metallic</option>
+          </select>
+        </div>
+
+        <details id="details-advanced-tags" class="rounded-xl border border-white/10 bg-zinc-950/60 p-3 group">
+          <summary class="flex cursor-pointer list-none items-center justify-between text-xs font-medium text-zinc-300 select-none">
+            <span>Advanced Tags <span class="text-zinc-500 font-normal">(Auto-filled)</span></span>
+            <span id="advanced-tags-summary" class="text-[11px] font-normal text-zinc-400 capitalize">regular · mid · basics</span>
+          </summary>
+          <div class="mt-3 space-y-3 border-t border-white/5 pt-3">
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div>
+                <label for="input-piece-fit" class="mb-1 block text-xs font-medium text-zinc-300">Silhouette / Fit</label>
+                <select id="input-piece-fit" class="w-full rounded-xl border border-white/10 bg-zinc-900 px-2.5 py-2 text-xs text-white focus:border-zinc-400 focus:outline-none">
+                  <option value="regular">Regular</option>
+                  <option value="relaxed">Relaxed / Boxy</option>
+                  <option value="oversized">Oversized</option>
+                  <option value="straight">Straight</option>
+                  <option value="wide">Wide / Barrel</option>
+                  <option value="baggy">Baggy / Balloon</option>
+                  <option value="slim">Slim / Fitted</option>
+                  <option value="chunky">Chunky / Technical</option>
+                  <option value="structured">Structured / Heritage</option>
+                </select>
+              </div>
+              <div>
+                <label for="input-piece-weight" class="mb-1 block text-xs font-medium text-zinc-300">Fabric Weight</label>
+                <select id="input-piece-weight" class="w-full rounded-xl border border-white/10 bg-zinc-900 px-2.5 py-2 text-xs text-white focus:border-zinc-400 focus:outline-none">
+                  <option value="light">Light / Drapey</option>
+                  <option value="mid" selected>Mid-Weight</option>
+                  <option value="heavy">Heavy / Rigid</option>
+                </select>
+              </div>
+              <div>
+                <label for="input-piece-climate" class="mb-1 block text-xs font-medium text-zinc-300">Climate</label>
+                <select id="input-piece-climate" class="w-full rounded-xl border border-white/10 bg-zinc-900 px-2.5 py-2 text-xs text-white focus:border-zinc-400 focus:outline-none">
+                  <option value="hot">Warm / Breathable</option>
+                  <option value="all">All-Weather</option>
+                  <option value="cool">Cool / AC / Layer</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <label for="input-piece-detail" class="mb-1 block text-xs font-medium text-zinc-300">Detail / Pattern</label>
+                <select id="input-piece-detail" class="w-full rounded-xl border border-white/10 bg-zinc-900 px-2.5 py-2 text-xs text-white focus:border-zinc-400 focus:outline-none">
+                  <option value="solid">Solid / Clean</option>
+                  <option value="textured">Panel / Suede / Textured</option>
+                  <option value="patterned">Plaid / Graphic / Print</option>
+                  <option value="distressed">Distressed / Paint Splatter</option>
+                </select>
+              </div>
+              <div>
+                <label for="input-piece-collar" class="mb-1 block text-xs font-medium text-zinc-300">Neckline / Collar (Tops &amp; Layers)</label>
+                <select id="input-piece-collar" class="w-full rounded-xl border border-white/10 bg-zinc-900 px-2.5 py-2 text-xs text-white focus:border-zinc-400 focus:outline-none">
+                  <option value="none">N/A (Bottom / Shoe / Acc)</option>
+                  <option value="crew">Crew / Standard Neck</option>
+                  <option value="wide">Wide / Scoop / Relaxed Neck</option>
+                  <option value="polo">Collared / Polo</option>
+                  <option value="button">Button-Up / Overshirt</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <span class="mb-1.5 block text-xs font-medium text-zinc-300">Vibe Tags</span>
+              <div class="flex flex-wrap gap-2" id="vibe-checkboxes">
+                <label class="flex items-center gap-1.5 rounded-lg bg-zinc-900 px-2.5 py-1 text-xs text-zinc-300 cursor-pointer border border-white/5">
+                  <input type="checkbox" value="basics" checked class="accent-zinc-200" /> Basics
+                </label>
+                <label class="flex items-center gap-1.5 rounded-lg bg-zinc-900 px-2.5 py-1 text-xs text-zinc-300 cursor-pointer border border-white/5">
+                  <input type="checkbox" value="heritage" class="accent-zinc-200" /> Heritage
+                </label>
+                <label class="flex items-center gap-1.5 rounded-lg bg-zinc-900 px-2.5 py-1 text-xs text-zinc-300 cursor-pointer border border-white/5">
+                  <input type="checkbox" value="street" class="accent-zinc-200" /> Streetwear
+                </label>
+                <label class="flex items-center gap-1.5 rounded-lg bg-zinc-900 px-2.5 py-1 text-xs text-zinc-300 cursor-pointer border border-white/5">
+                  <input type="checkbox" value="gorpcore" class="accent-zinc-200" /> Gorpcore
+                </label>
+                <label class="flex items-center gap-1.5 rounded-lg bg-zinc-900 px-2.5 py-1 text-xs text-zinc-300 cursor-pointer border border-white/5">
+                  <input type="checkbox" value="smart" class="accent-zinc-200" /> Smart Casual
+                </label>
+              </div>
+            </div>
+
+            <div>
+              <label for="input-piece-notes" class="mb-1 block text-xs font-medium text-zinc-300">Notes (optional)</label>
+              <input id="input-piece-notes" type="text" placeholder="e.g. curved leg drape, breathable" class="w-full rounded-xl border border-white/10 bg-zinc-900 px-3 py-2 text-xs text-white focus:border-zinc-400 focus:outline-none" />
+            </div>
+          </div>
+        </details>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="btn-cancel-add" class="rounded-xl border border-white/10 px-4 py-2 text-xs font-medium text-zinc-300 hover:bg-zinc-800">Cancel</button>
+          <button id="btn-submit-piece" type="submit" class="rounded-xl bg-zinc-100 px-5 py-2 text-xs font-semibold text-zinc-950 hover:bg-white">Save to Closet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: AI & SYNC SETTINGS ==================== -->
+  <div id="modal-ai-settings" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+    <div class="glass-card w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl p-5 shadow-2xl space-y-5">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3">
+        <h3 class="text-base font-semibold text-zinc-100">Settings, Storage &amp; Cloud Sync</h3>
+        <button id="btn-close-ai-modal" class="rounded-lg p-1 text-zinc-400 hover:bg-zinc-800 hover:text-white">&times;</button>
+      </div>
+
+      <!-- Storage Meter -->
+      <div class="rounded-xl border border-white/10 bg-zinc-950 p-3.5 space-y-2">
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-medium text-zinc-200">Device Storage Meter</span>
+          <span id="storage-usage-text" class="font-mono text-[11px] text-zinc-400">0.00 MB / 5.00 MB</span>
+        </div>
+        <div class="h-1.5 w-full overflow-hidden rounded-full bg-zinc-800">
+          <div id="storage-usage-bar" class="h-full rounded-full bg-zinc-200 transition-all duration-300" style="width: 2%"></div>
+        </div>
+        <p class="text-[11px] text-zinc-500">Photos auto-compress to 360px (WebP/JPEG) so 150+ pieces fit easily offline.</p>
+      </div>
+
+      <div class="space-y-2.5 border-t border-white/10 pt-4">
+        <h4 class="text-xs font-semibold uppercase tracking-wider text-zinc-300">1. Photo Auto-Tag (Optional Gemini Key)</h4>
+        <p class="text-xs leading-relaxed text-zinc-400">
+          FitLab's built-in Smart Engine auto-tags colors, shapes, and garment keywords locally with zero API key. Add a Gemini key only if you also want cloud vision tagging.
+        </p>
+        <input id="input-gemini-key" type="password" placeholder="AIza..." class="w-full rounded-xl border border-white/10 bg-zinc-900 px-3 py-2 text-sm text-white focus:border-zinc-400 focus:outline-none" />
+      </div>
+
+      <div class="space-y-3 border-t border-white/10 pt-4">
+        <div class="flex items-center justify-between">
+          <h4 class="text-xs font-semibold uppercase tracking-wider text-zinc-300">2. Opt-In Supabase Auto-Sync</h4>
+          <span id="cloud-sync-status" class="rounded-full bg-zinc-800 px-2.5 py-0.5 text-[10px] font-medium text-zinc-400">Local Only</span>
+        </div>
+        <p class="text-xs leading-relaxed text-zinc-400">
+          Stays 100% offline unless configured. When connected, FitLab silently pulls on launch and auto-saves edits in the background.
+        </p>
+        <div class="grid grid-cols-1 gap-2.5">
+          <div>
+            <label for="input-supa-url" class="mb-1 block text-[11px] font-medium text-zinc-300">Supabase Project URL</label>
+            <input id="input-supa-url" type="url" placeholder="https://your-project.supabase.co" class="w-full rounded-xl border border-white/10 bg-zinc-900 px-3 py-2 text-xs text-white focus:border-zinc-400 focus:outline-none" />
+          </div>
+          <div>
+            <label for="input-supa-key" class="mb-1 block text-[11px] font-medium text-zinc-300">Supabase Publishable Key</label>
+            <input id="input-supa-key" type="password" placeholder="sb_publishable_..." class="w-full rounded-xl border border-white/10 bg-zinc-900 px-3 py-2 text-xs text-white focus:border-zinc-400 focus:outline-none" />
+          </div>
+          <div>
+            <label for="input-supa-profile" class="mb-1 block text-[11px] font-medium text-zinc-300">Sync Profile ID (same ID on all devices)</label>
+            <input id="input-supa-profile" type="text" placeholder="my-closet" class="w-full rounded-xl border border-white/10 bg-zinc-900 px-3 py-2 text-xs text-white focus:border-zinc-400 focus:outline-none" />
+          </div>
+        </div>
+
+        <label class="flex items-center justify-between rounded-xl border border-white/5 bg-zinc-950 px-3 py-2.5 cursor-pointer select-none">
+          <div>
+            <span class="block text-xs font-medium text-zinc-200">Quick-Sync (Metadata Only)</span>
+            <span class="block text-[10px] text-zinc-500">Syncs tags &amp; outfits (~15 KB) without uploading base64 photos</span>
+          </div>
+          <input id="toggle-quick-sync" type="checkbox" class="h-4 w-4 accent-zinc-200" />
+        </label>
+
+        <div class="rounded-xl border border-white/5 bg-zinc-950 p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-medium text-zinc-300">One-time Supabase SQL Setup</span>
+            <button id="btn-copy-sql" type="button" class="rounded-lg bg-zinc-800 px-2 py-1 text-[10px] font-medium text-zinc-200 hover:bg-zinc-700">Copy SQL</button>
+          </div>
+          <pre class="overflow-x-auto text-[10px] leading-relaxed text-zinc-400 font-mono">create table if not exists fitlab_state (
+  id text primary key,
+  closet jsonb not null default '[]'::jsonb,
+  saved_fits jsonb not null default '[]'::jsonb,
+  updated_at timestamptz not null default now()
+);
+grant all on table fitlab_state to anon, authenticated;
+alter table fitlab_state disable row level security;</pre>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="btn-cloud-pull" type="button" class="rounded-xl border border-white/10 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-200 hover:bg-zinc-800">Pull from Cloud</button>
+          <button id="btn-cloud-push" type="button" class="rounded-xl border border-white/20 bg-zinc-800 px-3 py-1.5 text-xs font-medium text-zinc-100 hover:bg-zinc-700">Push Local to Cloud</button>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between border-t border-white/10 pt-3">
+        <button id="btn-clear-gemini-key" type="button" class="text-xs text-zinc-400 hover:text-zinc-200 hover:underline">Clear Keys</button>
+        <button id="btn-save-gemini-key" type="button" class="rounded-xl bg-zinc-100 px-4 py-2 text-xs font-semibold text-zinc-950 hover:bg-white">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: IMPORT / EXPORT JSON ==================== -->
+  <div id="modal-import-export" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+    <div class="glass-card w-full max-w-lg rounded-2xl p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3">
+        <h3 class="text-base font-semibold text-zinc-100">Import / Backup Closet</h3>
+        <button id="btn-close-io-modal" class="rounded-lg p-1 text-zinc-400 hover:bg-zinc-800 hover:text-white">&times;</button>
+      </div>
+      <p class="text-xs text-zinc-400">
+        Paste a JSON array to update existing pieces by name (keeping your uploaded photos) or add new ones.
+      </p>
+      <textarea id="textarea-io-json" rows="7" placeholder='[{"name": "Uniqlo Air Wide Pants", "category": "bottom", "color": "black", "fit": "wide", "weight": "light", "climate": "hot", "detail": "solid", "vibes": ["basics"]}]' class="w-full rounded-xl border border-white/10 bg-zinc-950 p-3 font-mono text-xs text-zinc-200 focus:border-zinc-400 focus:outline-none"></textarea>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap gap-2">
+          <button id="btn-export-tags-json" class="rounded-xl border border-white/10 bg-zinc-900 px-3 py-2 text-xs font-medium text-zinc-200 hover:bg-zinc-800">Tags Only (No Photos)</button>
+          <button id="btn-export-json" class="rounded-xl border border-white/10 bg-zinc-900 px-3 py-2 text-xs font-medium text-zinc-300 hover:bg-zinc-800">Full Backup</button>
+          <button id="btn-reset-starter" class="rounded-xl border border-white/10 bg-zinc-900 px-3 py-2 text-xs font-medium text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200">Clear</button>
+        </div>
+        <button id="btn-import-json" class="rounded-xl bg-zinc-100 px-4 py-2 text-xs font-semibold text-zinc-950 hover:bg-white">Merge Items</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: BATCH MULTI-PHOTO UPLOAD ==================== -->
+  <div id="modal-batch-upload" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+    <div class="glass-card w-full max-w-2xl max-h-[90vh] flex flex-col rounded-2xl p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3">
+        <div>
+          <h3 class="text-base font-semibold text-zinc-100">Batch Multi-Photo Upload</h3>
+          <p class="text-[11px] text-zinc-400">Select multiple photos—FitLab compresses and smart-tags them locally</p>
+        </div>
+        <button id="btn-close-batch-modal" class="rounded-lg p-1 text-zinc-400 hover:bg-zinc-800 hover:text-white">&times;</button>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <label class="flex items-center gap-1.5 text-xs text-zinc-300 cursor-pointer select-none">
+          <input id="toggle-batch-remove-bg" type="checkbox" class="accent-zinc-200" />
+          <span>AI BG Cutout (~40MB 1st run)</span>
+        </label>
+        <span id="batch-status-text" class="text-xs text-zinc-400"></span>
+      </div>
+
+      <label for="input-batch-photos" class="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-white/15 bg-zinc-950/60 p-4 text-center transition hover:border-white/30">
+        <span class="text-xs font-medium text-zinc-200">Click to select 2–10 clothing photos at once</span>
+        <span class="mt-0.5 text-[11px] text-zinc-500">Compressed locally &amp; smart-tagged automatically</span>
+        <input id="input-batch-photos" type="file" accept="image/*" multiple class="hidden" />
+      </label>
+
+      <div id="batch-review-list" class="flex-1 overflow-y-auto space-y-2.5 pr-1 max-h-72"></div>
+
+      <div class="flex items-center justify-end gap-2 border-t border-white/10 pt-3">
+        <button id="btn-cancel-batch" type="button" class="rounded-xl border border-white/10 px-4 py-2 text-xs font-medium text-zinc-300 hover:bg-zinc-800">Cancel</button>
+        <button id="btn-save-batch" type="button" disabled class="rounded-xl bg-zinc-100 px-5 py-2 text-xs font-semibold text-zinc-950 transition hover:bg-white disabled:opacity-40 disabled:cursor-not-allowed">Save All to Closet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="pointer-events-none fixed bottom-5 right-5 z-50 translate-y-4 rounded-xl border border-white/10 bg-zinc-900/95 px-4 py-2.5 text-xs font-medium text-zinc-100 opacity-0 shadow-xl transition-all duration-200"></div>
+
+  <script>
+    const COLOR_HEX = {
+      black: '#18181b',
+      washedblack: '#2c2c31',
+      charcoal: '#4b4b52',
+      lightgrey: '#b4b4bb',
+      white: '#f4f4f5',
+      offwhite: '#ede9df',
+      stone: '#cfc6b8',
+      khaki: '#a69878',
+      tan: '#9c7c5c',
+      brown: '#6b4c35',
+      chocolate: '#3e291d',
+      navy: '#1d2a44',
+      rawindigo: '#25395c',
+      indigo: '#4b6b94',
+      lightblue: '#8aa8c7',
+      sage: '#7d8c75',
+      olive: '#4d5d42',
+      forest: '#2b3e30',
+      burgundy: '#6e2630',
+      silver: '#cbd5e1'
+    };
+
+    const COLOR_LABELS = {
+      black: 'Black',
+      washedblack: 'Washed Black',
+      charcoal: 'Charcoal / Dark Grey',
+      lightgrey: 'Light Grey',
+      white: 'Pure White',
+      offwhite: 'Cream / Off-White',
+      stone: 'Stone / Beige',
+      khaki: 'Khaki',
+      tan: 'Tan / Camel',
+      brown: 'Brown',
+      chocolate: 'Chocolate',
+      navy: 'Navy',
+      rawindigo: 'Dark Blue / Raw Indigo',
+      indigo: 'Mid-Wash Indigo',
+      lightblue: 'Light Wash Blue',
+      sage: 'Sage Green',
+      olive: 'Olive',
+      forest: 'Forest Green',
+      burgundy: 'Burgundy / Red',
+      silver: 'Silver / Metallic'
+    };
+
+    function hexToHsl(hex) {
+      const clean = String(hex || '#3f3f46').replace('#', '');
+      if (clean.length !== 6) return { h: 0, s: 0, l: 25 };
+      const r = parseInt(clean.slice(0, 2), 16) / 255;
+      const g = parseInt(clean.slice(2, 4), 16) / 255;
+      const b = parseInt(clean.slice(4, 6), 16) / 255;
+      const max = Math.max(r, g, b), min = Math.min(r, g, b);
+      let h = 0, s = 0;
+      const l = (max + min) / 2;
+      if (max !== min) {
+        const d = max - min;
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) / 6;
+        else if (max === g) h = ((b - r) / d + 2) / 6;
+        else h = ((r - g) / d + 4) / 6;
+      }
+      return { h: Math.round(h * 360), s: Math.round(s * 100), l: Math.round(l * 100) };
+    }
+
+    const CATEGORY_LABELS = {
+      top: 'Top',
+      outerwear: 'Layer',
+      bottom: 'Bottom',
+      footwear: 'Footwear',
+      accessory: 'Watch',
+      belt: 'Belt',
+      bag: 'Bag / Cap',
+      eyewear: 'Eyewear',
+      fragrance: 'Scent'
+    };
+
+    const VIBE_LABELS = {
+      basics: 'Basics',
+      heritage: 'Heritage',
+      street: 'Streetwear',
+      gorpcore: 'Gorpcore',
+      smart: 'Smart Casual'
+    };
+
+    const VALID_FITS = ['regular', 'relaxed', 'oversized', 'straight', 'wide', 'baggy', 'slim', 'chunky', 'structured'];
+    const VALID_WEIGHTS = ['light', 'mid', 'heavy'];
+    const VALID_DETAILS = ['solid', 'textured', 'patterned', 'distressed'];
+    const VALID_COLLARS = ['none', 'crew', 'wide', 'polo', 'button'];
+
+    const STORAGE_KEYS = {
+      closet: 'fitlab_closet_v1',
+      saved: 'fitlab_saved_v1',
+      tripCapsule: 'fitlab_trip_capsule_v1',
+      apiKey: 'fitlab_gemini_key_v1',
+      supaUrl: 'fitlab_supa_url_v1',
+      supaKey: 'fitlab_supa_key_v1',
+      supaProfile: 'fitlab_supa_profile_v1',
+      quickSync: 'fitlab_quick_sync_v1',
+      updatedAt: 'fitlab_updated_at_v1'
+    };
+
+    // Runtime check for WebP encoding (iOS Safari silently falls back to PNG)
+    const SUPPORTS_WEBP_ENCODE = (() => {
+      try {
+        const c = document.createElement('canvas');
+        c.width = 1; c.height = 1;
+        return c.toDataURL('image/webp').startsWith('data:image/webp');
+      } catch (e) { return false; }
+    })();
+
+    let state = {
+      closet: [],
+      savedFits: [],
+      tripCapsule: {
+        active: false,
+        days: 7,
+        packedIds: []
+      },
+      geminiKey: '',
+      supaUrl: '',
+      supaKey: '',
+      supaProfile: 'my-closet',
+      quickSyncMetaOnly: false,
+      activeTab: 'studio',
+      occasion: 'basics',
+      weather: 'hot',
+      closetFilter: 'all',
+      closetVibeFilter: 'all',
+      closetPackedOnly: false,
+      includeAccessories: true,
+      includeEyewear: false,
+      currentFit: null,
+      altIndex: 0,
+      editingId: null,
+      pendingPhotoDataUrl: null,
+      pendingHex: null,
+      lockedSlots: {},
+      slotOffsets: {},
+      mutedIds: new Set(),
+      batchItems: []
+    };
+
+    function normalizeCategory(rawCat, name = '') {
+      const c = String(rawCat || '').toLowerCase().trim();
+      const n = String(name || '').toLowerCase();
+      if (CATEGORY_LABELS[c]) return c;
+      if (c === 'tops') return 'top';
+      if (c === 'bottoms') return 'bottom';
+      if (c === 'accessories') {
+        if (/\b(belt)\b/.test(n)) return 'belt';
+        if (/\b(shades|sunglasses|glasses|eyewear)\b/.test(n)) return 'eyewear';
+        if (/\b(bag|sling|tote|backpack|cap|hat)\b/.test(n)) return 'bag';
+        return 'accessory';
+      }
+      return 'top';
+    }
+
+    function normalizeFit(rawFit, name = '') {
+      const f = String(rawFit || '').toLowerCase().trim();
+      const n = String(name || '').toLowerCase();
+      if (/\b(relaxed)\b/.test(n) && (!f || f === 'regular' || f === 'slim')) return 'relaxed';
+      if (VALID_FITS.includes(f)) return f;
+      if (f === 'fitted') return 'slim';
+      if (f.startsWith('wide')) return 'wide';
+      return 'regular';
+    }
+
+    function normalizeVibeKey(rawVibe) {
+      const v = String(rawVibe || '').toLowerCase().trim();
+      const aliases = {
+        minimal: 'basics',
+        basic: 'basics',
+        basics: 'basics',
+        timeless: 'heritage',
+        heritage: 'heritage',
+        fashion: 'street',
+        streetwear: 'street',
+        street: 'street',
+        gorpcore: 'gorpcore',
+        gorp: 'gorpcore',
+        evening: 'smart',
+        smart: 'smart',
+        'smart casual': 'smart'
+      };
+      return aliases[v] || null;
+    }
+
+    function normalizeVibesList(rawVibes, fallback = ['basics']) {
+      if (!Array.isArray(rawVibes)) return [...fallback];
+      const mapped = [...new Set(rawVibes.map(normalizeVibeKey).filter(Boolean))];
+      return mapped.length ? mapped : [...fallback];
+    }
+
+    function normalizeItem(item, idx = 0) {
+      const cat = normalizeCategory(item.category, item.name);
+      const predicted = predictTagsFromText(`${item.name || ''} ${item.notes || ''}`);
+      const hasRawVibes = Array.isArray(item.vibes) && item.vibes.length > 0;
+      const defaultCollar = (cat === 'top' || cat === 'outerwear') ? (predicted.collar || 'crew') : 'none';
+      return {
+        id: item.id || ('imp_' + Date.now() + '_' + idx),
+        name: String(item.name || 'Unnamed Piece'),
+        category: cat,
+        color: COLOR_HEX[item.color] ? item.color : (predicted.color || 'black'),
+        fit: item.fit ? normalizeFit(item.fit, item.name) : (predicted.fit || 'regular'),
+        weight: VALID_WEIGHTS.includes(item.weight) ? item.weight : (predicted.weight || 'mid'),
+        climate: ['hot', 'all', 'cool'].includes(item.climate) ? item.climate : (predicted.climate || 'all'),
+        detail: VALID_DETAILS.includes(item.detail) ? item.detail : (predicted.detail || 'solid'),
+        collar: VALID_COLLARS.includes(item.collar) ? item.collar : defaultCollar,
+        vibes: hasRawVibes ? normalizeVibesList(item.vibes, predicted.vibes || ['basics']) : (predicted.vibes || ['basics']),
+        notes: item.notes || '',
+        photo: item.photo || null,
+        hex: (typeof item.hex === 'string' && /^#[0-9a-f]{6}$/i.test(item.hex)) ? item.hex : null
+      };
+    }
+
+    function safeLoad(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) { return fallback; }
+    }
+
+    function safeSave(key, value, triggerSync = true) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+        localStorage.setItem(STORAGE_KEYS.updatedAt, new Date().toISOString());
+        updateStorageMeter();
+        if (triggerSync) scheduleAutoPush();
+        return true;
+      } catch (e) {
+        showToast('Browser storage is full. Export a JSON backup in Closet.');
+        return false;
+      }
+    }
+
+    function updateStorageMeter() {
+      const bar = document.getElementById('storage-usage-bar');
+      const txt = document.getElementById('storage-usage-text');
+      if (!bar || !txt) return;
+      let totalBytes = 0;
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith('fitlab_')) {
+            totalBytes += new Blob([k + (localStorage.getItem(k) || '')]).size;
+          }
+        }
+      } catch (e) {}
+      const mb = totalBytes / (1024 * 1024);
+      const pct = Math.min(100, Math.round((mb / 5) * 100));
+      txt.textContent = `${mb.toFixed(2)} MB / 5.00 MB`;
+      bar.style.width = `${Math.max(2, pct)}%`;
+      bar.className = `h-full rounded-full transition-all duration-300 ${pct > 85 ? 'bg-rose-400' : pct > 65 ? 'bg-amber-300' : 'bg-zinc-200'}`;
+    }
+
+    function initState() {
+      const storedCloset = safeLoad(STORAGE_KEYS.closet, null);
+      state.closet = Array.isArray(storedCloset) ? storedCloset.map((it, idx) => normalizeItem(it, idx)) : [];
+      state.savedFits = safeLoad(STORAGE_KEYS.saved, []);
+      const storedCapsule = safeLoad(STORAGE_KEYS.tripCapsule, null);
+      const validIds = new Set(state.closet.map(i => i.id));
+      state.tripCapsule = {
+        active: !!storedCapsule?.active,
+        days: [3, 7, 10].includes(Number(storedCapsule?.days)) ? Number(storedCapsule.days) : 7,
+        packedIds: Array.isArray(storedCapsule?.packedIds)
+          ? storedCapsule.packedIds.filter(id => validIds.has(id))
+          : []
+      };
+      try {
+        state.geminiKey = localStorage.getItem(STORAGE_KEYS.apiKey) || '';
+        state.supaUrl = (localStorage.getItem(STORAGE_KEYS.supaUrl) || '').replace(/\/+$/, '');
+        state.supaKey = localStorage.getItem(STORAGE_KEYS.supaKey) || '';
+        state.supaProfile = localStorage.getItem(STORAGE_KEYS.supaProfile) || 'my-closet';
+        state.quickSyncMetaOnly = localStorage.getItem(STORAGE_KEYS.quickSync) === 'true';
+      } catch (e) { state.geminiKey = ''; }
+      updateStorageMeter();
+    }
+
+    // ==================== TRIP CAPSULE ENGINE ====================
+    function saveTripCapsule() {
+      safeSave(STORAGE_KEYS.tripCapsule, state.tripCapsule, false);
+    }
+
+    function hasBuiltInOrElasticWaist(bottom) {
+      if (!bottom) return false;
+      const t = `${bottom.name || ''} ${bottom.notes || ''}`.toLowerCase();
+      return /\b(sweatpant|sweatpants|sweatshort|sweatshorts|gym shorts?|running shorts?|jogger|joggers|trackpant|trackpants|elastic|drawstring|no belt|built[- ]?in belt)\b/.test(t);
+    }
+
+    function togglePackItem(itemId) {
+      const idx = state.tripCapsule.packedIds.indexOf(itemId);
+      if (idx === -1) {
+        state.tripCapsule.packedIds.push(itemId);
+      } else {
+        state.tripCapsule.packedIds.splice(idx, 1);
+      }
+      saveTripCapsule();
+      renderTripCapsuleBar();
+      renderClosetGrid();
+      if (state.tripCapsule.active) {
+        renderAnchorDropdown();
+        generateOutfit(false);
+      }
+    }
+
+    function autoPackTripCapsule(days, weather) {
+      if (state.closet.length === 0) {
+        showToast('Add pieces to your Closet first before auto-packing.');
+        return;
+      }
+
+      const quotas = days <= 4
+        ? { top: 3, bottom: 2, footwear: 2, outerwear: 1 }
+        : days >= 10
+        ? { top: 6, bottom: 3, footwear: 2, outerwear: 1 }
+        : { top: 5, bottom: 3, footwear: 2, outerwear: 1 };
+
+      const versatileColors = ['black', 'white', 'charcoal', 'navy', 'indigo', 'olive', 'brown'];
+
+      const capsuleScore = (item) => {
+        let s = 0;
+        if (weather === 'hot') {
+          if (item.climate === 'hot') s += 16;
+          else if (item.climate === 'all') s += 10;
+          if (item.weight === 'light') s += 8;
+        } else if (weather === 'cool') {
+          if (item.climate === 'cool') s += 16;
+          else if (item.climate === 'all') s += 10;
+          if (item.weight === 'heavy') s += 8;
+        } else {
+          s += item.climate === 'all' ? 14 : 10;
+        }
+        if (versatileColors.includes(item.color)) s += 8;
+        if (item.detail === 'solid' || item.detail === 'textured') s += 5;
+        if (item.vibes?.includes('basics') || item.vibes?.includes('smart') || item.vibes?.includes('heritage')) s += 5;
+        if (item.collar === 'polo' || item.collar === 'button') s += 4;
+        return s;
+      };
+
+      const pickTopN = (cat, n) =>
+        state.closet
+          .filter(i => i.category === cat && !state.mutedIds.has(i.id))
+          .sort((a, b) => capsuleScore(b) - capsuleScore(a))
+          .slice(0, n);
+
+      const packedTops = pickTopN('top', quotas.top);
+      const packedBottoms = pickTopN('bottom', quotas.bottom);
+      const packedShoes = pickTopN('footwear', quotas.footwear);
+      const packedOuter = pickTopN('outerwear', quotas.outerwear);
+
+      // Hardware-smart belt selection: only pack a belt if at least 1 packed bottom needs one
+      const needsBelt = packedBottoms.some(b => !hasBuiltInOrElasticWaist(b));
+      const shoeColors = new Set(packedShoes.map(s => s.color));
+      const packedBelt = needsBelt
+        ? state.closet
+            .filter(i => i.category === 'belt' && !state.mutedIds.has(i.id))
+            .sort((a, b) => (shoeColors.has(b.color) ? 10 : 0) - (shoeColors.has(a.color) ? 10 : 0))
+            .slice(0, 1)
+        : [];
+
+      const packedAcc = pickTopN('accessory', 1);
+      const packedBag = pickTopN('bag', 1);
+      const packedScent = pickTopN('fragrance', 1);
+      const packedEyewear = state.includeEyewear ? pickTopN('eyewear', 1) : [];
+
+      const allPacked = [
+        ...packedTops,
+        ...packedOuter,
+        ...packedBottoms,
+        ...packedShoes,
+        ...packedAcc,
+        ...packedBelt,
+        ...packedBag,
+        ...packedEyewear,
+        ...packedScent
+      ];
+
+      state.tripCapsule.days = days;
+      state.tripCapsule.packedIds = allPacked.map(i => i.id);
+      state.tripCapsule.active = true;
+      state.lockedSlots = {};
+      saveTripCapsule();
+
+      renderTripCapsuleBar();
+      renderAnchorDropdown();
+      renderClosetGrid();
+      generateOutfit(false);
+      showToast(`Auto-packed ${allPacked.length} pieces for ${days} days!`);
+    }
+
+    function analyzeTripCapsule() {
+      const packedSet = new Set(state.tripCapsule.packedIds);
+      const items = state.closet.filter(i => packedSet.has(i.id));
+      const tops = items.filter(i => i.category === 'top');
+      const bottoms = items.filter(i => i.category === 'bottom');
+      const shoes = items.filter(i => i.category === 'footwear');
+      const layers = items.filter(i => i.category === 'outerwear');
+      const belts = items.filter(i => i.category === 'belt');
+
+      const combos = tops.length * bottoms.length;
+      const warnings = [];
+
+      if (items.length > 0 && shoes.length === 0) {
+        warnings.push('No footwear packed yet.');
+      }
+      if (tops.length > 0 && bottoms.length > 0 && combos < 6) {
+        warnings.push(`Only ${combos} top × bottom combo${combos === 1 ? '' : 's'}—add 1 more top or bottom for a full week.`);
+      }
+      if (belts.length > 0 && bottoms.length > 0 && bottoms.every(b => hasBuiltInOrElasticWaist(b))) {
+        warnings.push('All packed bottoms have built-in or elastic waists—you can leave the separate belt behind.');
+      }
+      const hasLoudBottom = bottoms.some(b => b.detail === 'distressed' || b.detail === 'patterned');
+      const hasLoudLayer = layers.some(l => l.detail === 'patterned');
+      if (hasLoudBottom && hasLoudLayer) {
+        warnings.push('Statement bottom + patterned layer packed—stick to solid tees to balance both.');
+      }
+
+      return {
+        total: items.length,
+        tops: tops.length,
+        bottoms: bottoms.length,
+        shoes: shoes.length,
+        layers: layers.length,
+        combos,
+        warnings
+      };
+    }
+
+    function renderTripCapsuleBar() {
+      const toggleBtn = document.getElementById('btn-toggle-trip-mode');
+      const countEl = document.getElementById('trip-bag-count');
+      const clearBtn = document.getElementById('btn-clear-bag');
+      const summaryEl = document.getElementById('trip-capsule-summary');
+      const fitBadge = document.getElementById('fit-trip-badge');
+      const daysSelect = document.getElementById('select-trip-days');
+      const closetPackedBtn = document.getElementById('btn-closet-packed-only');
+
+      if (daysSelect) daysSelect.value = String(state.tripCapsule.days || 7);
+
+      const stats = analyzeTripCapsule();
+      const isActive = state.tripCapsule.active;
+
+      if (toggleBtn) {
+        toggleBtn.textContent = `Trip Mode: ${isActive ? 'On' : 'Off'}`;
+        toggleBtn.className = isActive
+          ? 'rounded-lg border border-emerald-400/40 bg-emerald-500/15 px-2.5 py-1.5 text-[11px] font-semibold text-emerald-300 transition hover:bg-emerald-500/20'
+          : 'rounded-lg border border-white/5 bg-zinc-900 px-2.5 py-1.5 text-[11px] font-medium text-zinc-400 transition hover:border-white/20 hover:text-zinc-200';
+      }
+
+      if (countEl) {
+        countEl.textContent = `${stats.total} item${stats.total === 1 ? '' : 's'} packed`;
+      }
+
+      if (clearBtn) {
+        clearBtn.classList.toggle('hidden', stats.total === 0);
+      }
+
+      if (fitBadge) {
+        fitBadge.classList.toggle('hidden', !isActive);
+      }
+
+      if (closetPackedBtn) {
+        closetPackedBtn.textContent = `Trip Bag Only (${stats.total})`;
+        closetPackedBtn.className = state.closetPackedOnly
+          ? 'rounded-md border border-emerald-400/40 bg-emerald-500/15 px-2.5 py-1 text-[11px] font-medium text-emerald-300 transition'
+          : 'rounded-md border border-white/10 bg-zinc-900 px-2.5 py-1 text-[11px] font-medium text-zinc-400 transition hover:text-zinc-100';
+      }
+
+      if (summaryEl) {
+        if (stats.total === 0) {
+          summaryEl.classList.add('hidden');
+        } else {
+          summaryEl.classList.remove('hidden');
+          const breakdown = `${stats.tops} Top${stats.tops === 1 ? '' : 's'} · ${stats.bottoms} Bottom${stats.bottoms === 1 ? '' : 's'} · ${stats.shoes} Shoe${stats.shoes === 1 ? '' : 's'}${stats.layers ? ` · ${stats.layers} Layer` : ''} → <strong class="text-zinc-200">${stats.combos} outfit combos</strong>`;
+          const warnHtml = stats.warnings.map(w => `<div class="text-amber-300/90">• ${escapeHtml(w)}</div>`).join('');
+          summaryEl.innerHTML = `<div>${breakdown}</div>${warnHtml}`;
+        }
+      }
+    }
+
+    // ==================== OPT-IN SUPABASE AUTO-SYNC ====================
+    let autoPushTimer = null;
+    function scheduleAutoPush() {
+      if (!state.supaUrl || !state.supaKey) return;
+      clearTimeout(autoPushTimer);
+      autoPushTimer = setTimeout(() => { pushToCloud(true); }, 1500);
+    }
+
+    function getSupaHeaders(extra = {}) {
+      const h = { 'apikey': state.supaKey, ...extra };
+      if (!state.supaKey.startsWith('sb_publishable_')) h['Authorization'] = `Bearer ${state.supaKey}`;
+      return h;
+    }
+
+    function setCloudStatus(text, isOk = true) {
+      const el = document.getElementById('cloud-sync-status');
+      const label = document.getElementById('ai-mode-label');
+      if (el) {
+        el.textContent = text;
+        el.className = isOk
+          ? 'rounded-full bg-zinc-800 px-2.5 py-0.5 text-[10px] font-medium text-zinc-200'
+          : 'rounded-full bg-rose-500/15 px-2.5 py-0.5 text-[10px] font-medium text-rose-300';
+      }
+      if (label && state.supaUrl && state.supaKey) {
+        label.textContent = text === 'Syncing...' ? 'Syncing...' : 'Synced';
+      }
+    }
+
+    async function pushToCloud(silent = true) {
+      if (!state.supaUrl || !state.supaKey) return false;
+      setCloudStatus('Syncing...');
+      try {
+        const closetPayload = state.quickSyncMetaOnly
+          ? state.closet.map(({ photo, ...rest }) => rest)
+          : state.closet;
+        const resp = await fetch(`${state.supaUrl}/rest/v1/fitlab_state`, {
+          method: 'POST',
+          headers: getSupaHeaders({ 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates' }),
+          body: JSON.stringify({
+            id: state.supaProfile || 'my-closet',
+            closet: closetPayload,
+            saved_fits: state.savedFits,
+            updated_at: new Date().toISOString()
+          })
+        });
+        if (!resp.ok) {
+          const errBody = await resp.json().catch(() => ({}));
+          throw new Error(errBody?.message || `HTTP ${resp.status}`);
+        }
+        setCloudStatus('Synced');
+        if (!silent) showToast(state.quickSyncMetaOnly ? 'Quick-synced metadata to cloud!' : 'Closet pushed to cloud!');
+        return true;
+      } catch (err) {
+        setCloudStatus('Sync Error', false);
+        if (!silent) showToast(`Cloud sync failed: ${err?.message || 'Check URL/key'}`);
+        return false;
+      }
+    }
+
+    async function pullFromCloud(silent = true) {
+      if (!state.supaUrl || !state.supaKey) return false;
+      setCloudStatus('Loading...');
+      try {
+        const pid = encodeURIComponent(state.supaProfile || 'my-closet');
+        const resp = await fetch(`${state.supaUrl}/rest/v1/fitlab_state?id=eq.${pid}&select=*`, { headers: getSupaHeaders() });
+        if (!resp.ok) {
+          const errBody = await resp.json().catch(() => ({}));
+          throw new Error(errBody?.message || `HTTP ${resp.status}`);
+        }
+        const rows = await resp.json();
+        if (Array.isArray(rows) && rows.length > 0) {
+          const row = rows[0];
+          const localPhotosById = Object.fromEntries(state.closet.filter(i => i.photo).map(i => [i.id, i.photo]));
+          if (Array.isArray(row.closet) && row.closet.length > 0) {
+            state.closet = row.closet.map((item, idx) => {
+              const norm = normalizeItem(item, idx);
+              if (!norm.photo && localPhotosById[norm.id]) norm.photo = localPhotosById[norm.id];
+              return norm;
+            });
+          }
+          if (Array.isArray(row.saved_fits)) state.savedFits = row.saved_fits;
+          const validIds = new Set(state.closet.map(i => i.id));
+          state.tripCapsule.packedIds = state.tripCapsule.packedIds.filter(id => validIds.has(id));
+          saveTripCapsule();
+          safeSave(STORAGE_KEYS.closet, state.closet, false);
+          safeSave(STORAGE_KEYS.saved, state.savedFits, false);
+          renderTripCapsuleBar();
+          renderAnchorDropdown();
+          renderClosetGrid();
+          renderSavedFits();
+          generateOutfit(false);
+          setCloudStatus('Synced');
+          if (!silent) showToast('Loaded closet from cloud!');
+        } else {
+          setCloudStatus('Connected (Empty)');
+          if (!silent) showToast('Connected! No cloud data yet — click Push Local to Cloud.');
+        }
+        return true;
+      } catch (err) {
+        setCloudStatus('Sync Error', false);
+        if (!silent) showToast(`Cloud pull failed: ${err?.message || 'Check URL/key'}`);
+        return false;
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0', 'translate-y-4');
+      el.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-4');
+        el.classList.remove('opacity-100', 'translate-y-0');
+      }, 2600);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+    }
+
+    function getGarmentSvg(category, colorHex) {
+      const stroke = colorHex === '#f4f4f5' || colorHex === '#cbd5e1' ? '#27272a' : 'rgba(255,255,255,0.22)';
+      if (category === 'top') return `<svg viewBox="0 0 64 64" class="h-12 w-12"><path d="M20 12l6 4h12l6-4 10 8-5 10-5-3v25H20V27l-5 3-5-10 10-8z" fill="${colorHex}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/></svg>`;
+      if (category === 'outerwear') return `<svg viewBox="0 0 64 64" class="h-12 w-12"><path d="M18 12l8 4h12l8-4 8 10-5 28h-7V28h-20v22h-7L10 22l8-10z" fill="${colorHex}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/><line x1="32" y1="16" x2="32" y2="50" stroke="${stroke}" stroke-width="2"/></svg>`;
+      if (category === 'bottom') return `<svg viewBox="0 0 64 64" class="h-12 w-12"><path d="M20 10h24l4 42h-11l-5-26-5 26H16l4-42z" fill="${colorHex}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/></svg>`;
+      if (category === 'footwear') return `<svg viewBox="0 0 64 64" class="h-12 w-12"><path d="M14 44h38v6H14zM16 44l4-18 10 4 8 8 12 2v4H16z" fill="${colorHex}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/></svg>`;
+      if (category === 'belt') return `<svg viewBox="0 0 64 64" class="h-12 w-12"><rect x="8" y="26" width="48" height="12" rx="3" fill="${colorHex}" stroke="${stroke}" stroke-width="2"/><rect x="24" y="23" width="14" height="18" rx="3" fill="none" stroke="#d4d4d8" stroke-width="2.5"/></svg>`;
+      if (category === 'eyewear') return `<svg viewBox="0 0 64 64" class="h-12 w-12"><rect x="10" y="24" width="18" height="14" rx="4" fill="${colorHex}" stroke="${stroke}" stroke-width="2"/><rect x="36" y="24" width="18" height="14" rx="4" fill="${colorHex}" stroke="${stroke}" stroke-width="2"/><line x1="28" y1="29" x2="36" y2="29" stroke="${stroke}" stroke-width="2.5"/></svg>`;
+      if (category === 'bag') return `<svg viewBox="0 0 64 64" class="h-12 w-12"><path d="M22 22v-4a10 10 0 0 1 20 0v4" fill="none" stroke="${stroke}" stroke-width="2.5"/><rect x="14" y="22" width="36" height="28" rx="5" fill="${colorHex}" stroke="${stroke}" stroke-width="2"/></svg>`;
+      if (category === 'fragrance') return `<svg viewBox="0 0 64 64" class="h-12 w-12"><rect x="26" y="10" width="12" height="8" rx="2" fill="#a1a1aa"/><rect x="18" y="20" width="28" height="32" rx="5" fill="${colorHex}" stroke="${stroke}" stroke-width="2"/></svg>`;
+      return `<svg viewBox="0 0 64 64" class="h-12 w-12"><circle cx="32" cy="32" r="14" fill="${colorHex}" stroke="${stroke}" stroke-width="2.5"/><path d="M26 10h12v8H26zM26 46h12v8H26z" fill="#52525b"/></svg>`;
+    }
+
+    // ==================== LOCAL SMART ENGINE AUTO-TAGGER ====================
+    function predictTagsFromText(rawText) {
+      const t = String(rawText || '').toLowerCase();
+      const out = { vibes: [] };
+
+      if (/\b(belt)\b/.test(t) && !/\b(built[- ]?in belt)\b/.test(t)) out.category = 'belt';
+      else if (/\b(shades|sunglasses|eyewear|glasses)\b/.test(t)) out.category = 'eyewear';
+      else if (/\b(watch|chronograph|tissot|casio|seiko)\b/.test(t)) out.category = 'accessory';
+      else if (/\b(bag|sling|slingbag|tote|backpack|crossbody|cap|hat|beanie)\b/.test(t)) out.category = 'bag';
+      else if (/\b(perfume|cologne|fragrance|elixir|edt|edp|mist|hawas|armaf|lattafa|kahf)\b/.test(t)) out.category = 'fragrance';
+      else if (/\b(shoe|sneaker|boot|derby|loafer|samba|martens|1460|1461|salomon|blazer|xt-quest)\b/.test(t)) out.category = 'footwear';
+      else if (/\b(flannel|jacket|overshirt|hoodie|cardigan|coat|windbreaker|vest)\b/.test(t)) out.category = 'outerwear';
+      else if (/\b(jean|jeans|pant|pants|trouser|khaki|khakis|sweatpant|sweatpants|cargo|chino|short|shorts|13mwz)\b/.test(t)) out.category = 'bottom';
+      else if (/\b(tee|t-shirt|tshirt|shirt|polo|sweater|knit|tank|longsleeve)\b/.test(t)) out.category = 'top';
+
+      // Multi-word shade phrases checked FIRST so "dark blue" beats "blue"
+      const multiColorRules = [
+        ['washedblack', /\b(washed black|faded black|charcoal black|vintage black)\b/],
+        ['offwhite', /\b(off[- ]?white|natural white|ecru|cream|sail|ivory|chalk)\b/],
+        ['lightgrey', /\b(light gr[ae]y|heather gr[ae]y|ash gr[ae]y)\b/],
+        ['charcoal', /\b(dark gr[ae]y|charcoal gr[ae]y|charcoal|graphite|slate)\b/],
+        ['rawindigo', /\b(dark blue|raw indigo|deep indigo|dark wash|rinse wash|raw denim)\b/],
+        ['lightblue', /\b(light blue|light wash|ice blue|sky blue|pale blue|bleached)\b/],
+        ['midblue', /\b(mid blue|mid wash|medium wash|vintage blue)\b/],
+        ['forest', /\b(forest green|dark green|deep olive|hunter green)\b/],
+        ['sage', /\b(sage green|sage|light olive|muted green)\b/],
+        ['chocolate', /\b(dark brown|chocolate|espresso)\b/],
+        ['stone', /\b(stone|beige|sand|oatmeal|taupe)\b/],
+        ['khaki', /\b(khaki)\b/],
+        ['tan', /\b(tan|camel|tobacco|cognac|suede brown)\b/],
+        ['navy', /\b(navy blue|navy|midnight blue)\b/]
+      ];
+      let matchedMulti = false;
+      for (const [cName, regex] of multiColorRules) {
+        if (regex.test(t)) {
+          out.color = (cName === 'midblue') ? 'indigo' : cName;
+          matchedMulti = true;
+          break;
+        }
+      }
+      if (!matchedMulti) {
+        const singleColorRules = [
+          ['white', /\b(white)\b/],
+          ['black', /\b(black)\b/],
+          ['charcoal', /\b(gr[ae]y)\b/],
+          ['navy', /\b(navy)\b/],
+          ['indigo', /\b(indigo|blue|denim|washed)\b/],
+          ['olive', /\b(olive|green)\b/],
+          ['brown', /\b(brown|suede)\b/],
+          ['burgundy', /\b(red|burgundy|oxblood|cherry|maroon)\b/],
+          ['silver', /\b(silver|steel|metallic)\b/]
+        ];
+        let earliestIdx = Infinity;
+        for (const [cName, regex] of singleColorRules) {
+          const m = regex.exec(t);
+          if (m && m.index < earliestIdx) {
+            earliestIdx = m.index;
+            out.color = cName;
+          }
+        }
+      }
+
+      if (/\b(barrel|horseshoe|curved)\b/.test(t)) out.fit = 'wide';
+      else if (/\b(balloon|baggy)\b/.test(t)) out.fit = 'baggy';
+      else if (/\b(wide)\b/.test(t)) out.fit = 'wide';
+      else if (/\b(oversized|boxy)\b/.test(t)) out.fit = 'oversized';
+      else if (/\b(straight|13mwz)\b/.test(t)) out.fit = 'straight';
+      else if (/\b(fitted|slim|tailored)\b/.test(t)) out.fit = 'slim';
+      else if (/\b(salomon|xt-quest|chunky)\b/.test(t)) out.fit = 'chunky';
+      else if (/\b(1460|boot|structured|mie)\b/.test(t)) out.fit = 'structured';
+      else if (/\b(relaxed|carpenter|cargo|pleated)\b/.test(t)) out.fit = 'relaxed';
+      else if (/\b(polo|1461|samba|belt|shades)\b/.test(t)) out.fit = 'regular';
+
+      if (/\b(airism|air|polyester|linen|seersucker|mesh|breezy|ultra-light|lightweight|nylon)\b/.test(t)) out.weight = 'light';
+      else if (/\b(13mwz|carpenter|flannel|1460|boot|leather|selvedge|heavyweight|heavy|rigid|mie|canvas)\b/.test(t)) out.weight = 'heavy';
+      else if (out.category) out.weight = 'mid';
+
+      if (out.weight === 'light' || /\b(hot|humid|breathable|summer|tee|polo|shades)\b/.test(t)) out.climate = 'hot';
+      else if (out.weight === 'heavy' || /\b(cool|flannel|jacket|1460|boot|sweatpant)\b/.test(t)) out.climate = 'cool';
+      else if (out.category) out.climate = 'all';
+
+      if (/\b(paint|splatter|distressed|ripped|acid|faded)\b/.test(t)) out.detail = 'distressed';
+      else if (/\b(flannel|plaid|check|striped|stripe|graphic|harley|print)\b/.test(t)) out.detail = 'patterned';
+      else if (/\b(panel|panelled|suede|corduroy|ribbed|knit|waffle)\b/.test(t)) out.detail = 'textured';
+      else out.detail = 'solid';
+
+      if (/\b(polo)\b/.test(t)) out.collar = 'polo';
+      else if (/\b(flannel|button|oxford|overshirt|dress shirt)\b/.test(t)) out.collar = 'button';
+      else if (/\b(big neck|wide neck|scoop|open neck|boat)\b/.test(t)) out.collar = 'wide';
+      else if (out.category === 'top' || out.category === 'outerwear') out.collar = 'crew';
+      else out.collar = 'none';
+
+      if (/\b(salomon|xt-quest|nylon|sling|technical|cargo)\b/.test(t)) out.vibes.push('gorpcore');
+      if (/\b(13mwz|martens|1460|mie|vintage|flannel|wrangler|samba)\b/.test(t)) out.vibes.push('heritage');
+      if (/\b(balloon|paint|baggy|oversized|blazer|shades|street)\b/.test(t)) out.vibes.push('street');
+      if (/\b(polo|1461|tissot|chronograph|dress|oxford|loafer|smart|elixir)\b/.test(t)) out.vibes.push('smart');
+      if (/\b(tee|t-shirt|tshirt|air|clean|minimal|basic|sweatpant)\b/.test(t)) out.vibes.push('basics');
+      if (out.vibes.length === 0) out.vibes.push('basics');
+
+      return out;
+    }
+
+    function analyzeImageHeuristics(dataUrl) {
+      return new Promise(resolve => {
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement('canvas');
+          c.width = 48; c.height = 48;
+          const ctx = c.getContext('2d');
+          ctx.drawImage(img, 0, 0, 48, 48);
+          const data = ctx.getImageData(0, 0, 48, 48).data;
+
+          let rSum = 0, gSum = 0, bSum = 0, count = 0;
+          let minX = 48, maxX = 0, minY = 48, maxY = 0;
+          const rowWidths = new Array(48).fill(0);
+
+          for (let y = 0; y < 48; y++) {
+            let rowMin = 48, rowMax = 0;
+            for (let x = 0; x < 48; x++) {
+              const i = (y * 48 + x) * 4;
+              if (data[i + 3] < 128) continue;
+              rSum += data[i]; gSum += data[i + 1]; bSum += data[i + 2]; count++;
+              if (x < minX) minX = x;
+              if (x > maxX) maxX = x;
+              if (y < minY) minY = y;
+              if (y > maxY) maxY = y;
+              if (x < rowMin) rowMin = x;
+              if (x > rowMax) rowMax = x;
+            }
+            if (rowMax >= rowMin) rowWidths[y] = rowMax - rowMin + 1;
+          }
+
+          let color = 'black';
+          let detectedHex = null;
+          if (count > 0) {
+            const r = Math.round(rSum / count), g = Math.round(gSum / count), b = Math.round(bSum / count);
+            detectedHex = '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
+            const sHsl = hexToHsl(detectedHex);
+            let bestDist = Infinity;
+            for (const [name, hex] of Object.entries(COLOR_HEX)) {
+              const tHsl = hexToHsl(hex);
+              const dh = Math.min(Math.abs(sHsl.h - tHsl.h), 360 - Math.abs(sHsl.h - tHsl.h)) / 180;
+              const ds = Math.abs(sHsl.s - tHsl.s) / 100;
+              const dl = Math.abs(sHsl.l - tHsl.l) / 100;
+              const d = (dh * (sHsl.s < 12 && tHsl.s < 12 ? 0.1 : 1.4)) ** 2 + (ds * 0.8) ** 2 + (dl * 1.6) ** 2;
+              if (d < bestDist) { bestDist = d; color = name; }
+            }
+          }
+
+          const boxW = Math.max(1, maxX - minX + 1);
+          const boxH = Math.max(1, maxY - minY + 1);
+          const aspect = boxW / boxH;
+
+          const upperY = Math.min(47, Math.floor(minY + boxH * 0.25));
+          const lowerY = Math.min(47, Math.floor(minY + boxH * 0.82));
+          const isWideLeg = rowWidths[lowerY] > 0 && rowWidths[upperY] > 0 && (rowWidths[lowerY] / rowWidths[upperY]) >= 0.92;
+
+          resolve({
+            color,
+            hex: detectedHex,
+            suggestedCategory: aspect > 2.4 ? 'belt' : null,
+            suggestedFit: isWideLeg ? 'wide' : null
+          });
+        };
+        img.onerror = () => resolve({ color: 'black', suggestedCategory: null, suggestedFit: null });
+        img.src = dataUrl;
+      });
+    }
+
+    function applyFormPredictions(pred, onlyIfDefault = false) {
+      if (pred.category && (!onlyIfDefault || document.getElementById('input-piece-category').value === 'top')) {
+        if (CATEGORY_LABELS[pred.category]) document.getElementById('input-piece-category').value = pred.category;
+      }
+      if (pred.color && COLOR_HEX[pred.color]) document.getElementById('input-piece-color').value = pred.color;
+      if (pred.fit && VALID_FITS.includes(pred.fit)) document.getElementById('input-piece-fit').value = pred.fit;
+      if (pred.weight && VALID_WEIGHTS.includes(pred.weight)) document.getElementById('input-piece-weight').value = pred.weight;
+      if (pred.climate && ['hot', 'all', 'cool'].includes(pred.climate)) document.getElementById('input-piece-climate').value = pred.climate;
+      if (pred.detail && VALID_DETAILS.includes(pred.detail)) document.getElementById('input-piece-detail').value = pred.detail;
+      if (pred.collar && VALID_COLLARS.includes(pred.collar)) document.getElementById('input-piece-collar').value = pred.collar;
+      if (Array.isArray(pred.vibes) && pred.vibes.length) {
+        document.querySelectorAll('#vibe-checkboxes input').forEach(cb => { cb.checked = pred.vibes.includes(cb.value); });
+      }
+      updateAdvancedTagsSummary();
+    }
+
+    function updateAdvancedTagsSummary() {
+      const el = document.getElementById('advanced-tags-summary');
+      if (!el) return;
+      const fit = document.getElementById('input-piece-fit').value;
+      const wt = document.getElementById('input-piece-weight').value;
+      const vibes = [...document.querySelectorAll('#vibe-checkboxes input:checked')].map(c => c.value);
+      el.textContent = `${fit} · ${wt} · ${vibes.length ? vibes.slice(0, 2).join(', ') : 'basics'}`;
+    }
+
+    function showDetectedHex(hex) {
+      const chip = document.getElementById('detected-hex-chip');
+      const dot = document.getElementById('detected-hex-dot');
+      const lbl = document.getElementById('detected-hex-label');
+      if (!chip || !dot || !lbl) return;
+      if (hex && /^#[0-9a-f]{6}$/i.test(hex)) {
+        chip.classList.remove('hidden');
+        chip.classList.add('inline-flex');
+        dot.style.background = hex;
+        lbl.textContent = hex;
+      } else {
+        chip.classList.add('hidden');
+        chip.classList.remove('inline-flex');
+      }
+    }
+
+    // ==================== SMART STYLIST ENGINE (WEIGHT + ANTI-FORCED FIT) ====================
+    function scoreItem(item, occasion, weather, anchorItem, targetVibes, context = {}) {
+      let score = 0;
+      const sharedVibes = (item.vibes || []).filter(v => targetVibes.includes(v));
+      score += sharedVibes.length * 14;
+
+      if (weather === 'hot') {
+        if (item.climate === 'hot') score += 20;
+        else if (item.climate === 'all') score += 8;
+        else score -= 16;
+        if (item.weight === 'light') score += 10;
+      } else if (weather === 'cool') {
+        if (item.climate === 'cool') score += 18;
+        else if (item.climate === 'all') score += 10;
+        if (item.weight === 'heavy') score += 10;
+      } else {
+        score += item.climate === 'all' ? 14 : 10;
+      }
+
+      if (occasion === 'basics' && (item.vibes?.includes('basics') || item.fit === 'regular' || item.fit === 'relaxed')) score += 14;
+      if (occasion === 'heritage' && (item.vibes?.includes('heritage') || item.fit === 'straight' || item.fit === 'structured')) score += 15;
+      if (occasion === 'street' && (item.vibes?.includes('street') || item.fit === 'oversized' || item.fit === 'baggy' || item.fit === 'wide')) score += 15;
+      if (occasion === 'gorpcore' && (item.vibes?.includes('gorpcore') || item.fit === 'chunky')) score += 16;
+      if (occasion === 'smart') {
+        if (item.vibes?.includes('smart') || item.fit === 'structured' || item.fit === 'straight' || item.fit === 'slim' || item.category === 'outerwear') score += 14;
+        if (item.collar === 'polo' || item.collar === 'button') score += 12;
+        if (item.detail === 'distressed') score -= 18;
+      }
+
+      if (context.bottom) {
+        if (item.category === 'top') {
+          const tL = hexToHsl(item.hex || COLOR_HEX[item.color] || '#3f3f46').l;
+          const bL = hexToHsl(context.bottom.hex || COLOR_HEX[context.bottom.color] || '#3f3f46').l;
+          const diffL = Math.abs(tL - bL);
+          if (diffL >= 35) score += 8;
+          else if (diffL <= 8) score += 4;
+        }
+        if (context.bottom.weight === 'light' && item.category === 'footwear' && item.weight === 'heavy') score -= 10;
+        if (context.bottom.weight === 'heavy' && item.category === 'footwear' && item.fit === 'structured') score += 14;
+        if ((context.bottom.fit === 'wide' || context.bottom.fit === 'baggy') && item.category === 'top' && (item.fit === 'slim' || item.fit === 'relaxed')) score += 10;
+        const bottomLoud = context.bottom.detail === 'patterned' || context.bottom.detail === 'distressed';
+        const itemLoud = item.detail === 'patterned' || item.detail === 'distressed';
+        if (bottomLoud && itemLoud) score -= 16;
+        else if (bottomLoud && item.detail === 'solid') score += 8;
+      }
+
+      if (item.category === 'belt' && context.footwear) {
+        if (item.color === context.footwear.color) score += 28;
+        else if (item.color === 'black' || item.color === 'brown') score += 8;
+        else score -= 18;
+      }
+
+      if (anchorItem) {
+        if (item.id === anchorItem.id) score += 1000;
+        const anchorVibes = anchorItem.vibes || [];
+        const overlap = (item.vibes || []).filter(v => anchorVibes.includes(v)).length;
+        score += overlap * 10;
+        if (anchorItem.fit === 'chunky' && (item.fit === 'oversized' || item.fit === 'relaxed' || item.fit === 'straight' || item.fit === 'wide')) score += 12;
+        if (anchorItem.fit === 'structured' && (item.fit === 'relaxed' || item.fit === 'straight')) score += 12;
+      }
+      return score;
+    }
+
+    function getTargetVibes(occasion) {
+      const map = {
+        basics: ['basics'],
+        heritage: ['heritage', 'basics'],
+        street: ['street', 'gorpcore'],
+        gorpcore: ['gorpcore', 'street'],
+        smart: ['smart', 'heritage', 'basics']
+      };
+      return map[occasion] || ['basics'];
+    }
+
+    function getActiveClosetPool() {
+      if (!state.tripCapsule?.active) return state.closet;
+      const packedSet = new Set(state.tripCapsule.packedIds);
+      return state.closet.filter(i => packedSet.has(i.id));
+    }
+
+    function pickRanked(category, occasion, weather, anchorItem, targetVibes, altOffset, context = {}) {
+      const basePool = getActiveClosetPool();
+      const pool = basePool.filter(i => i.category === category && !state.mutedIds.has(i.id));
+      if (pool.length === 0) return null;
+      const scored = pool
+        .map(item => ({ item, score: scoreItem(item, occasion, weather, anchorItem, targetVibes, context) }))
+        .sort((a, b) => b.score - a.score);
+      return scored[altOffset % scored.length].item;
+    }
+
+    function isElasticOrDrawstringBottom(bottom) {
+      return hasBuiltInOrElasticWaist(bottom);
+    }
+
+    function isShortsBottom(bottom) {
+      if (!bottom) return false;
+      const t = `${bottom.name || ''} ${bottom.notes || ''}`.toLowerCase();
+      return /\b(short|shorts|sweatshort|sweatshorts|jorts|bermuda)\b/.test(t);
+    }
+
+    function describeColorHarmony(pieces) {
+      const labels = [...new Set(pieces.map(p => COLOR_LABELS[p.color] || p.color).filter(Boolean))];
+      const hexes = pieces.map(p => p.hex || COLOR_HEX[p.color] || '#3f3f46');
+      if (labels.length === 0) return '';
+
+      const lightnesses = hexes.map(h => hexToHsl(h).l);
+      const minL = Math.min(...lightnesses);
+      const maxL = Math.max(...lightnesses);
+      const contrast = maxL - minL;
+
+      if (labels.length === 1) {
+        return `All-${labels[0].toLowerCase()} monochrome keeps the outfit sharp, vertical, and effortless.`;
+      }
+      if (contrast < 20) {
+        return `Low-contrast tonal palette (${labels.join(', ')}) relies on fabric texture and silhouette instead of loud color shifts.`;
+      }
+      if (contrast >= 55) {
+        return `High-contrast pairing (${labels.join(', ')}) creates strong visual separation between top, bottom, and base.`;
+      }
+      return `Balanced mid-contrast palette (${labels.join(', ')}) keeps the tones cohesive without looking flat.`;
+    }
+
+    function buildRuleReasoning(fit, occasion, weather) {
+      const occLabels = VIBE_LABELS;
+      const weatherLabels = { hot: 'warm, humid weather', breezy: 'mild, breezy weather', cool: 'cool / heavy AC' };
+      const lines = [];
+      const wearablePieces = [fit.top, fit.outerwear, fit.bottom, fit.footwear, fit.accessory, fit.belt, fit.bag, fit.eyewear].filter(Boolean);
+      const wearingShorts = isShortsBottom(fit.bottom);
+
+      if (fit.top && fit.bottom) {
+        const topFit = fit.top.fit;
+        const botFit = fit.bottom.fit;
+        let silDesc = '';
+        if ((botFit === 'wide' || botFit === 'baggy') && (topFit === 'slim' || topFit === 'regular' || topFit === 'relaxed')) {
+          silDesc = `A ${topFit} ${fit.top.name} keeps the upper body tidy to balance the generous volume of the ${botFit} ${fit.bottom.name}.`;
+        } else if ((botFit === 'wide' || botFit === 'baggy') && topFit === 'oversized') {
+          silDesc = `Doubling up an oversized ${fit.top.name} with ${botFit} ${fit.bottom.name} leans into an intentional, relaxed streetwear drape.`;
+        } else if (botFit === 'straight' && (topFit === 'relaxed' || topFit === 'oversized')) {
+          silDesc = `The boxy ${topFit} ${fit.top.name} adds easy upper-body volume over the clean vertical line of the straight ${fit.bottom.name}.`;
+        } else {
+          silDesc = `Pairing the ${topFit} ${fit.top.name} with ${botFit} ${fit.bottom.name} builds a clean, proportional column.`;
+        }
+
+        const weightNote = fit.bottom.weight === 'light'
+          ? ` Lightweight fabric keeps airflow moving in ${weatherLabels[weather] || weather}.`
+          : fit.bottom.weight === 'heavy'
+          ? (weather === 'hot'
+              ? ` Heavyweight cloth holds sharp structure, though breathability stays modest in ${weatherLabels[weather] || weather}.`
+              : ` Heavyweight fabric holds crisp structure through the leg.`)
+          : '';
+        lines.push({
+          title: 'Silhouette & Weight Balance',
+          body: `${silDesc}${weightNote}`
+        });
+      }
+
+      const paletteNote = describeColorHarmony(wearablePieces);
+      if (paletteNote) {
+        lines.push({
+          title: 'Color Palette',
+          body: paletteNote
+        });
+      }
+
+      if (fit.footwear) {
+        const beltNote = fit.belt
+          ? (fit.belt.color === fit.footwear.color
+              ? ` Matched with your ${fit.belt.name} to tie the leather/suede tones together.`
+              : ` Finished with your ${fit.belt.name} to define the waistline cleanly.`)
+          : '';
+        const shoeNote = fit.footwear.fit === 'chunky'
+          ? `The ${fit.footwear.name} grounds the hem with technical volume—fitting cleanly into a ${occLabels[occasion] || occasion} rotation.${beltNote}`
+          : fit.footwear.fit === 'structured'
+          ? `The ${fit.footwear.name} adds structured weight at the base for a sharp ${occLabels[occasion] || occasion} finish.${beltNote}`
+          : `The ${fit.footwear.name} anchors the silhouette with a versatile ${occLabels[occasion] || occasion} profile.${beltNote}`;
+        lines.push({ title: 'Footwear Anchor', body: shoeNote });
+      }
+
+      if (fit.outerwear) {
+        const isWarmOuter = fit.outerwear.climate === 'cool' || fit.outerwear.weight === 'heavy';
+        const layerBody = (weather === 'hot' && isWarmOuter)
+          ? `Anchored ${fit.outerwear.name} in ${weatherLabels[weather]}—wear it open over a breathable base layer with cuffed sleeves so it doesn't trap heat.`
+          : `Added ${fit.outerwear.name} as a practical outer layer suited for ${weatherLabels[weather] || weather}.`;
+        lines.push({ title: 'Layering & Climate', body: layerBody });
+      } else {
+        const heavyBottomInHeat = weather === 'hot' && (fit.bottom?.weight === 'heavy' || fit.footwear?.weight === 'heavy');
+        lines.push({
+          title: 'Layering & Climate',
+          body: heavyBottomInHeat
+            ? `Skipped extra outer layers to offset the heavier lower half in ${weatherLabels[weather] || weather}.`
+            : `Kept outer layers off to stay cool and breathable in ${weatherLabels[weather] || weather}.`
+        });
+      }
+
+      const extras = [];
+      if (fit.accessory) extras.push(`${fit.accessory.name} adds subtle wrist hardware`);
+      if (fit.bag) extras.push(`${fit.bag.name} keeps daily carry hands-free`);
+      if (fit.eyewear) extras.push(`${fit.eyewear.name} sharpens the upper-face framing`);
+      if (extras.length) {
+        const joined = extras.length === 1
+          ? `${extras[0]}.`
+          : `${extras.slice(0, -1).join(', ')}, while ${extras[extras.length - 1]}.`;
+        lines.push({
+          title: 'Hardware & Carry',
+          body: joined.charAt(0).toUpperCase() + joined.slice(1)
+        });
+      }
+
+      if (fit.fragrance) {
+        const scentNote = (weather === 'hot' && fit.fragrance.climate === 'cool')
+          ? `${fit.fragrance.name} is richer for ${weatherLabels[weather]}—go light with 1–2 sprays so it stays smooth.`
+          : `${fit.fragrance.name} fits ${weatherLabels[weather] || weather} cleanly without turning cloying.`;
+        lines.push({
+          title: 'Scent Pairing',
+          body: scentNote
+        });
+      }
+
+      const cues = [];
+      if (fit.outerwear) {
+        cues.push(weather === 'hot'
+          ? 'Keep the outer layer unbuttoned and roll the cuffs once or twice for airflow.'
+          : 'Wear the outer layer open to create a clean vertical line down the torso.');
+      } else if (fit.top?.fit === 'oversized' || fit.top?.fit === 'relaxed') {
+        cues.push('Leave the hem untucked for a clean boxy drape, or do a subtle front tuck to show the waistband.');
+      } else if (fit.top) {
+        cues.push('Keep the top neat at the waistband to maintain sharp proportions.');
+      }
+
+      if (!wearingShorts && fit.bottom) {
+        if (fit.footwear?.fit === 'structured' && fit.bottom.fit === 'straight') {
+          cues.push('Try a clean single cuff on the hem so the boot shaft stays visible.');
+        } else if (fit.footwear?.fit === 'chunky' || fit.bottom.fit === 'wide' || fit.bottom.fit === 'baggy') {
+          cues.push('Let the hem stack naturally over the shoe vamp—skip the cuff.');
+        }
+      } else if (wearingShorts && fit.footwear?.fit === 'structured') {
+        cues.push('Pair with mid-calf crew socks to bridge the gap between the shorts hem and footwear.');
+      }
+
+      if (cues.length) {
+        lines.push({ title: 'Styling Cue', body: cues.join(' ') });
+      }
+      return lines;
+    }
+
+    function generateOutfit(useAlt = false) {
+      const occasion = state.occasion;
+      const weather = state.weather;
+      const activePool = getActiveClosetPool();
+      const anchorId = document.getElementById('select-anchor').value;
+      const anchorItem = anchorId === 'auto' ? null : activePool.find(i => i.id === anchorId && !state.mutedIds.has(i.id)) || null;
+
+      if (useAlt) state.altIndex += 1;
+      else state.altIndex = 0;
+
+      const targetVibes = getTargetVibes(occasion);
+      const offset = state.altIndex;
+      const packedSet = state.tripCapsule.active ? new Set(state.tripCapsule.packedIds) : null;
+
+      const pickSlot = (cat, defaultOff, ctx = {}) => {
+        if (anchorItem && anchorItem.category === cat) {
+          state.lockedSlots[cat] = false;
+          return anchorItem;
+        }
+        const lockedItem = state.lockedSlots[cat] && state.currentFit?.[cat];
+        if (lockedItem && !state.mutedIds.has(lockedItem.id) && (!packedSet || packedSet.has(lockedItem.id))) {
+          return lockedItem;
+        }
+        return pickRanked(cat, occasion, weather, anchorItem, targetVibes, defaultOff, ctx);
+      };
+
+      const bottom = pickSlot('bottom', offset);
+      const top = pickSlot('top', offset, { bottom });
+      const footwear = pickSlot('footwear', offset, { bottom });
+
+      const needsLayer = weather === 'cool' || occasion === 'smart' || (anchorItem?.category === 'outerwear') || (state.lockedSlots.outerwear && state.currentFit?.outerwear);
+      const outerwear = needsLayer ? pickSlot('outerwear', offset, { bottom }) : null;
+
+      const showAcc = state.includeAccessories;
+      const accessory = (showAcc || anchorItem?.category === 'accessory') ? pickSlot('accessory', 0) : null;
+      const bag = (showAcc || anchorItem?.category === 'bag') ? pickSlot('bag', offset) : null;
+
+      const skipBeltForElastic = isElasticOrDrawstringBottom(bottom) && anchorItem?.category !== 'belt' && !state.lockedSlots.belt;
+      const belt = ((showAcc && !skipBeltForElastic) || anchorItem?.category === 'belt')
+        ? pickSlot('belt', offset, { bottom, footwear })
+        : null;
+
+      const skipEyewearForContext = weather === 'cool' && anchorItem?.category !== 'eyewear' && !state.lockedSlots.eyewear;
+      const eyewear = ((state.includeEyewear && !skipEyewearForContext) || anchorItem?.category === 'eyewear') ? pickSlot('eyewear', offset) : null;
+
+      const fragrance = pickSlot('fragrance', offset);
+
+      const fit = { id: 'fit_' + Date.now(), occasion, weather, top, outerwear, bottom, footwear, accessory, belt, bag, eyewear, fragrance };
+      state.currentFit = fit;
+
+      renderMutedBar();
+      renderOutfitGrid(fit);
+      renderReasoning(fit, occasion, weather);
+    }
+
+    function rerollSingleSlot(category) {
+      if (!state.currentFit) return;
+      const activePool = getActiveClosetPool();
+      const anchorId = document.getElementById('select-anchor').value;
+      const anchorItem = anchorId === 'auto' ? null : activePool.find(i => i.id === anchorId) || null;
+      const targetVibes = getTargetVibes(state.occasion);
+      const pool = activePool.filter(i => i.category === category && !state.mutedIds.has(i.id));
+      if (pool.length <= 1) {
+        showToast(`Only 1 active ${CATEGORY_LABELS[category].toLowerCase()} available${state.tripCapsule.active ? ' in your packed bag' : ''}.`);
+        return;
+      }
+      state.slotOffsets[category] = (state.slotOffsets[category] || 0) + 1;
+      const ctx = { bottom: state.currentFit.bottom, footwear: state.currentFit.footwear };
+      let nextItem = pickRanked(category, state.occasion, state.weather, anchorItem, targetVibes, state.slotOffsets[category], ctx);
+      if (nextItem?.id === state.currentFit[category]?.id) {
+        state.slotOffsets[category] += 1;
+        nextItem = pickRanked(category, state.occasion, state.weather, anchorItem, targetVibes, state.slotOffsets[category], ctx);
+      }
+      state.lockedSlots[category] = false;
+      state.currentFit[category] = nextItem;
+
+      if ((category === 'bottom' || category === 'footwear') && !state.lockedSlots.belt && anchorItem?.category !== 'belt') {
+        const newBottom = state.currentFit.bottom;
+        const newFootwear = state.currentFit.footwear;
+        const skipBelt = isElasticOrDrawstringBottom(newBottom);
+        if (!state.includeAccessories || skipBelt) {
+          state.currentFit.belt = null;
+        } else {
+          state.currentFit.belt = pickRanked('belt', state.occasion, state.weather, anchorItem, targetVibes, state.slotOffsets.belt || 0, {
+            bottom: newBottom,
+            footwear: newFootwear
+          });
+        }
+      }
+
+      renderOutfitGrid(state.currentFit);
+      renderReasoning(state.currentFit, state.occasion, state.weather);
+    }
+
+    function dismissSlotItem(category) {
+      const item = state.currentFit?.[category];
+      if (!item) return;
+      state.mutedIds.add(item.id);
+      state.lockedSlots[category] = false;
+      showToast(`Skipped "${item.name}" for this session.`);
+      generateOutfit(false);
+    }
+
+    function renderMutedBar() {
+      const bar = document.getElementById('muted-items-bar');
+      const list = document.getElementById('muted-items-list');
+      const mutedItems = state.closet.filter(i => state.mutedIds.has(i.id));
+      if (mutedItems.length === 0) {
+        bar.classList.add('hidden');
+        bar.classList.remove('flex');
+        return;
+      }
+      bar.classList.remove('hidden');
+      bar.classList.add('flex');
+      list.innerHTML = mutedItems.map(item => `
+        <button type="button" class="btn-unmute-item inline-flex items-center gap-1 rounded-md border border-white/10 bg-zinc-900 px-2 py-0.5 text-[11px] text-zinc-300 hover:border-white/25 hover:text-white" data-id="${escapeHtml(item.id)}">
+          <span>${escapeHtml(item.name)}</span>
+          <span class="text-zinc-500">&times;</span>
+        </button>
+      `).join('');
+    }
+
+    function renderReasoning(fit, occasion, weather) {
+      const contentEl = document.getElementById('reasoning-content');
+      const loadingEl = document.getElementById('reasoning-loading');
+      const badgeEl = document.getElementById('reasoning-badge');
+      loadingEl.classList.add('hidden');
+      contentEl.classList.remove('hidden');
+      badgeEl.textContent = state.tripCapsule.active ? 'Smart Engine · Trip Bag' : 'Smart Engine';
+      const hasAny = [fit.top, fit.outerwear, fit.bottom, fit.footwear, fit.accessory, fit.belt, fit.bag, fit.eyewear, fit.fragrance].some(Boolean);
+      if (!hasAny) {
+        contentEl.innerHTML = state.tripCapsule.active
+          ? `<div class="rounded-xl bg-zinc-900/70 p-3 border border-white/5 text-xs text-zinc-400">Your Trip Capsule is empty or doesn't match this filter. Click <strong>Auto-Pack (5-3-2-1)</strong> or tap <strong>Pack</strong> on items in your <strong>Closet</strong>.</div>`
+          : `<div class="rounded-xl bg-zinc-900/70 p-3 border border-white/5 text-xs text-zinc-400">Add a few pieces in the <strong>Closet</strong> tab (or pull from Cloud in <strong>Settings</strong>) to start styling outfits.</div>`;
+        return;
+      }
+      const ruleLines = buildRuleReasoning(fit, occasion, weather);
+      contentEl.innerHTML = ruleLines.map(l => `
+        <div class="rounded-xl bg-zinc-900/70 p-3 border border-white/5">
+          <div class="text-xs font-semibold text-zinc-200 mb-0.5">${escapeHtml(l.title)}</div>
+          <p class="text-xs leading-relaxed text-zinc-400">${escapeHtml(l.body)}</p>
+        </div>
+      `).join('');
+      renderAlternativesPanel(fit, occasion, weather);
+      renderGapPanel(occasion, weather);
+    }
+
+    function renderOutfitGrid(fit) {
+      const grid = document.getElementById('outfit-pieces-grid');
+      const paletteEl = document.getElementById('palette-strip');
+      const silEl = document.getElementById('silhouette-strip');
+      const slots = [fit.top, fit.outerwear, fit.bottom, fit.footwear, fit.accessory, fit.belt, fit.bag, fit.eyewear, fit.fragrance].filter(Boolean);
+
+      const silParts = [
+        fit.top ? `${fit.top.fit} Top` : null,
+        fit.outerwear ? `${fit.outerwear.fit} Layer` : null,
+        fit.bottom ? `${fit.bottom.fit} Bottom (${fit.bottom.weight || 'mid'})` : null,
+        fit.footwear ? `${fit.footwear.fit} Footwear` : null
+      ].filter(Boolean);
+      silEl.textContent = silParts.join(' · ');
+
+      const paletteSlots = slots.filter(s => s.category !== 'fragrance');
+      const seenPal = new Set();
+      const paletteItems = paletteSlots.filter(s => { const k = s.color; if (seenPal.has(k)) return false; seenPal.add(k); return true; });
+      paletteEl.innerHTML = paletteItems.map(s => `
+        <span class="inline-flex items-center gap-1">
+          <span class="h-2.5 w-2.5 rounded-full border border-white/20" style="background:${s.hex || COLOR_HEX[s.color] || '#3f3f46'}"></span>
+          <span>${escapeHtml(COLOR_LABELS[s.color] || s.color)}</span>
+        </span>
+      `).join('<span class="text-zinc-700">&middot;</span>');
+
+      if (slots.length === 0) {
+        grid.innerHTML = state.tripCapsule.active
+          ? `<div class="col-span-full rounded-2xl border border-dashed border-white/10 p-8 text-center text-sm text-zinc-400">No packed items match this filter. Click <strong>Auto-Pack (5-3-2-1)</strong> above or switch <strong>Trip Mode: Off</strong>.</div>`
+          : `<div class="col-span-full rounded-2xl border border-dashed border-white/10 p-8 text-center text-sm text-zinc-400">Your closet is empty (or all matching pieces are skipped). Add pieces in Closet or restore skipped items!</div>`;
+        return;
+      }
+
+      grid.innerHTML = slots.map(item => {
+        const hex = item.hex || COLOR_HEX[item.color] || '#3f3f46';
+        const visual = item.photo
+          ? `<div class="flex h-28 w-full items-center justify-center rounded-xl bg-zinc-950/70 border border-white/5 p-1.5"><img src="${item.photo}" alt="${escapeHtml(item.name)}" class="max-h-full max-w-full object-contain rounded-lg" /></div>`
+          : `<div class="flex h-28 w-full items-center justify-center rounded-xl bg-zinc-950/70 border border-white/5">${getGarmentSvg(item.category, hex)}</div>`;
+        const isLocked = !!state.lockedSlots[item.category];
+        return `
+          <div class="glass-card rounded-2xl p-3 flex flex-col justify-between transition ${isLocked ? 'border-zinc-300/60 ring-1 ring-zinc-300/20' : 'hover:border-white/20'}">
+            <div>
+              <div class="mb-2 flex items-center justify-between gap-1">
+                <span class="rounded-md bg-zinc-800/90 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-zinc-300">${CATEGORY_LABELS[item.category]}</span>
+                <div class="flex items-center gap-0.5">
+                  <button class="btn-lock-slot rounded-md px-1.5 py-0.5 text-[10px] font-medium transition ${isLocked ? 'bg-zinc-100 text-zinc-950' : 'text-zinc-500 hover:bg-zinc-800 hover:text-zinc-200'}" data-cat="${item.category}" title="Lock this piece">${isLocked ? 'Locked' : 'Lock'}</button>
+                  <button class="btn-swap-slot rounded-md px-1.5 py-0.5 text-[11px] text-zinc-500 hover:bg-zinc-800 hover:text-zinc-100" data-cat="${item.category}" title="Swap this piece">&#x21bb;</button>
+                  <button class="btn-dismiss-slot rounded-md px-1.5 py-0.5 text-[11px] text-zinc-500 hover:bg-zinc-800 hover:text-rose-300" data-cat="${item.category}" title="Skip this piece for session">&times;</button>
+                </div>
+              </div>
+              ${visual}
+              <h4 class="mt-2.5 text-xs font-semibold text-zinc-100 line-clamp-2">${escapeHtml(item.name)}</h4>
+            </div>
+            <p class="mt-1 text-[11px] text-zinc-500 capitalize">${escapeHtml(item.fit)} &middot; ${escapeHtml(item.weight || 'mid')} &middot; ${escapeHtml(item.color)}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAnchorDropdown() {
+      const select = document.getElementById('select-anchor');
+      const current = select.value;
+      const pool = getActiveClosetPool();
+      select.innerHTML = `<option value="auto">Auto-Pick Best Combo</option>` +
+        pool
+          .filter(i => i.category !== 'fragrance')
+          .map(i => `<option value="${escapeHtml(i.id)}">${escapeHtml(i.name)}</option>`)
+          .join('');
+      if ([...select.options].some(o => o.value === current)) select.value = current;
+      else select.value = 'auto';
+    }
+
+    function renderClosetGrid() {
+      const grid = document.getElementById('closet-grid');
+      const packedSet = new Set(state.tripCapsule.packedIds);
+      const items = state.closet.filter(i => {
+        const catOk = state.closetFilter === 'all' || i.category === state.closetFilter;
+        const vibeOk = state.closetVibeFilter === 'all' || (Array.isArray(i.vibes) && i.vibes.includes(state.closetVibeFilter));
+        const packOk = !state.closetPackedOnly || packedSet.has(i.id);
+        return catOk && vibeOk && packOk;
+      });
+      document.getElementById('closet-count-badge').textContent = state.closet.length;
+
+      if (items.length === 0) {
+        grid.innerHTML = `<div class="col-span-full rounded-2xl border border-dashed border-white/10 p-10 text-center text-sm text-zinc-500">No items match this filter.</div>`;
+        return;
+      }
+
+      grid.innerHTML = items.map(item => {
+        const hex = item.hex || COLOR_HEX[item.color] || '#3f3f46';
+        const isPacked = packedSet.has(item.id);
+        const visual = item.photo
+          ? `<div class="flex h-32 w-full items-center justify-center rounded-xl bg-zinc-950/70 border border-white/5 p-1.5"><img src="${item.photo}" alt="${escapeHtml(item.name)}" class="max-h-full max-w-full object-contain rounded-lg" /></div>`
+          : `<div class="flex h-32 w-full items-center justify-center rounded-xl bg-zinc-950/70 border border-white/5">${getGarmentSvg(item.category, hex)}</div>`;
+
+        const vibeBadges = (item.vibes || ['basics'])
+          .map(v => `<span class="rounded bg-zinc-900 px-1.5 py-0.5 text-[10px] text-zinc-300 border border-white/5">${escapeHtml(VIBE_LABELS[v] || v)}</span>`)
+          .join('');
+        const extraMeta = [
+          item.detail && item.detail !== 'solid' ? item.detail : null,
+          item.collar && item.collar !== 'none' && item.collar !== 'crew' ? `${item.collar} neck` : null
+        ].filter(Boolean).join(' · ');
+
+        return `
+          <div class="glass-card rounded-2xl p-3 flex flex-col justify-between transition ${isPacked ? 'border-emerald-400/40 ring-1 ring-emerald-400/20' : ''}">
+            <div>
+              <div class="mb-2 flex items-center justify-between gap-1">
+                <span class="rounded-md bg-zinc-800/90 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-zinc-300">${CATEGORY_LABELS[item.category] || item.category}</span>
+                <div class="flex items-center gap-1">
+                  <button class="btn-pack-item rounded-md px-1.5 py-0.5 text-[10px] font-medium transition ${isPacked ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30' : 'text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100'}" data-id="${escapeHtml(item.id)}" title="Pack or unpack for Trip Capsule">${isPacked ? 'Packed' : '+ Pack'}</button>
+                  <button class="btn-edit-item rounded-md px-1.5 py-0.5 text-[11px] text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100" data-id="${escapeHtml(item.id)}">Edit</button>
+                  <button class="btn-delete-item rounded-md px-1.5 py-0.5 text-[11px] text-zinc-500 hover:bg-zinc-800 hover:text-rose-300" data-id="${escapeHtml(item.id)}">&times;</button>
+                </div>
+              </div>
+              ${visual}
+              <h4 class="mt-2.5 text-xs font-semibold text-zinc-100">${escapeHtml(item.name)}</h4>
+              <p class="mt-0.5 text-[11px] text-zinc-500 capitalize">${escapeHtml(item.color)} &middot; ${escapeHtml(item.fit)} &middot; ${escapeHtml(item.weight || 'mid')}${extraMeta ? ` &middot; ${escapeHtml(extraMeta)}` : ''}</p>
+              <div class="mt-2 flex flex-wrap gap-1">${vibeBadges}</div>
+            </div>
+            <div class="mt-2.5 flex items-center justify-end gap-2 pt-2 border-t border-white/5">
+              <button class="btn-style-this text-[11px] font-medium text-zinc-200 hover:underline" data-id="${escapeHtml(item.id)}">Style this &rarr;</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderSavedFits() {
+      const grid = document.getElementById('saved-fits-grid');
+      document.getElementById('saved-count-badge').textContent = state.savedFits.length;
+      if (state.savedFits.length === 0) {
+        grid.innerHTML = `<div class="col-span-full rounded-2xl border border-dashed border-white/10 p-10 text-center text-sm text-zinc-500">No saved fits yet.</div>`;
+        return;
+      }
+      grid.innerHTML = state.savedFits.map(fit => {
+        const names = [fit.top, fit.outerwear, fit.bottom, fit.footwear, fit.accessory, fit.belt, fit.bag, fit.eyewear, fit.fragrance]
+          .filter(Boolean)
+          .map(p => `<span class="rounded-lg bg-zinc-900 px-2 py-1 text-[11px] text-zinc-200 border border-white/5">${escapeHtml(p.name)}</span>`)
+          .join('');
+        return `
+          <div class="glass-card rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="rounded-full bg-zinc-800 px-2.5 py-0.5 text-[11px] font-medium text-zinc-200 capitalize">${escapeHtml(VIBE_LABELS[normalizeVibeKey(fit.occasion)] || fit.occasion)} &middot; ${escapeHtml(fit.weather)}</span>
+              <div class="flex items-center gap-2">
+                <button class="btn-load-saved rounded-lg bg-zinc-800 px-2.5 py-1 text-[11px] font-medium text-zinc-100 hover:bg-zinc-700" data-id="${escapeHtml(fit.id)}">Load</button>
+                <button class="btn-delete-saved text-xs text-zinc-500 hover:text-rose-400" data-id="${escapeHtml(fit.id)}">Remove</button>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-1.5">${names}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateAiStatusUi() {
+      const dot = document.getElementById('ai-status-dot');
+      const label = document.getElementById('ai-mode-label');
+      if (state.supaUrl && state.supaKey) {
+        dot.className = 'h-1.5 w-1.5 rounded-full bg-emerald-400';
+        label.textContent = 'Synced';
+      } else if (state.geminiKey) {
+        dot.className = 'h-1.5 w-1.5 rounded-full bg-zinc-200';
+        label.textContent = 'Auto-Tag On';
+      } else {
+        dot.className = 'h-1.5 w-1.5 rounded-full bg-zinc-500';
+        label.textContent = 'Settings';
+      }
+    }
+
+    // ==================== iOS-SAFE IMAGE COMPRESSION & CUTOUT ====================
+    function compressImageBlob(blobOrFile, keepTransparency = false, maxDim = 360) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = e => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width, h = img.height;
+            if (w > h && w > maxDim) { h = Math.round(h * (maxDim / w)); w = maxDim; }
+            else if (h >= w && h > maxDim) { w = Math.round(w * (maxDim / h)); h = maxDim; }
+            const canvas = document.createElement('canvas');
+            canvas.width = w; canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            if (!keepTransparency || !SUPPORTS_WEBP_ENCODE) {
+              ctx.fillStyle = '#121215';
+              ctx.fillRect(0, 0, w, h);
+            }
+            ctx.drawImage(img, 0, 0, w, h);
+            if (keepTransparency && SUPPORTS_WEBP_ENCODE) {
+              resolve(canvas.toDataURL('image/webp', 0.78));
+            } else {
+              resolve(canvas.toDataURL('image/jpeg', 0.72));
+            }
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(blobOrFile);
+      });
+    }
+
+    function stripBackgroundFastFromDataUrl(dataUrl, tolerance = 44) {
+      return new Promise(resolve => {
+        const img = new Image();
+        img.onload = () => {
+          const w = img.width, h = img.height;
+          const canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0);
+          const imgData = ctx.getImageData(0, 0, w, h);
+          const d = imgData.data;
+          const corners = [0, (w - 1) * 4, ((h - 1) * w) * 4, ((h - 1) * w + (w - 1)) * 4];
+          let bgR = 0, bgG = 0, bgB = 0;
+          corners.forEach(idx => { bgR += d[idx]; bgG += d[idx + 1]; bgB += d[idx + 2]; });
+          bgR /= 4; bgG /= 4; bgB /= 4;
+          const visited = new Uint8Array(w * h);
+          const queue = new Int32Array(w * h);
+          let head = 0, tail = 0;
+          const tolSq = tolerance * tolerance;
+          const pushIfBg = (x, y) => {
+            const p = y * w + x;
+            if (visited[p]) return;
+            const i = p * 4;
+            if ((d[i] - bgR) ** 2 + (d[i + 1] - bgG) ** 2 + (d[i + 2] - bgB) ** 2 <= tolSq) {
+              visited[p] = 1;
+              queue[tail++] = p;
+            }
+          };
+          for (let x = 0; x < w; x++) { pushIfBg(x, 0); pushIfBg(x, h - 1); }
+          for (let y = 0; y < h; y++) { pushIfBg(0, y); pushIfBg(w - 1, y); }
+          while (head < tail) {
+            const p = queue[head++];
+            d[p * 4 + 3] = 0;
+            const x = p % w, y = (p / w) | 0;
+            if (x > 0) pushIfBg(x - 1, y);
+            if (x < w - 1) pushIfBg(x + 1, y);
+            if (y > 0) pushIfBg(x, y - 1);
+            if (y < h - 1) pushIfBg(x, y + 1);
+          }
+          ctx.putImageData(imgData, 0, 0);
+          if (SUPPORTS_WEBP_ENCODE) {
+            resolve(canvas.toDataURL('image/webp', 0.78));
+          } else {
+            const out = document.createElement('canvas');
+            out.width = w; out.height = h;
+            const octx = out.getContext('2d');
+            octx.fillStyle = '#121215';
+            octx.fillRect(0, 0, w, h);
+            octx.drawImage(canvas, 0, 0);
+            resolve(out.toDataURL('image/jpeg', 0.72));
+          }
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
+      });
+    }
+
+    let _imglyRemoveBgFn = null;
+    async function loadImglyRemoveBg(onStatus) {
+      if (_imglyRemoveBgFn) return _imglyRemoveBgFn;
+      if (onStatus) onStatus('Loading AI cutout engine...');
+      const mod = await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm');
+      _imglyRemoveBgFn = mod.removeBackground || mod.default;
+      if (typeof _imglyRemoveBgFn !== 'function') {
+        throw new Error('Could not initialize background removal module.');
+      }
+      return _imglyRemoveBgFn;
+    }
+
+    async function removeBgInBrowser(fileOrDataUrl, onStatus) {
+      try {
+        const removeBackground = await loadImglyRemoveBg(onStatus);
+        if (onStatus) onStatus('AI removing background...');
+        const inputBlob = typeof fileOrDataUrl === 'string'
+          ? await (await fetch(fileOrDataUrl)).blob()
+          : fileOrDataUrl;
+        const resultBlob = await removeBackground(inputBlob, {
+          model: 'small',
+          output: { format: 'image/png', quality: 0.9 },
+          progress: (key, current, total) => {
+            if (!onStatus || !total) return;
+            const pct = Math.min(100, Math.round((current / total) * 100));
+            if (String(key).startsWith('fetch:')) {
+              onStatus(`Downloading AI model... ${pct}%`);
+            } else {
+              onStatus(`AI removing background... ${pct}%`);
+            }
+          }
+        });
+        return await compressImageBlob(resultBlob, true, 360);
+      } catch (err) {
+        console.warn('AI BG removal failed, falling back to fast cutout:', err);
+        if (onStatus) onStatus('AI unavailable — using fast cutout...');
+        const resized = typeof fileOrDataUrl === 'string'
+          ? fileOrDataUrl
+          : await compressImageBlob(fileOrDataUrl, true, 360);
+        return stripBackgroundFastFromDataUrl(resized, 44);
+      }
+    }
+
+    async function autoTagPhotoSmart(dataUrl, onStatus) {
+      const imgInfo = await analyzeImageHeuristics(dataUrl);
+      if (imgInfo.hex) {
+        state.pendingHex = imgInfo.hex;
+        showDetectedHex(imgInfo.hex);
+      }
+      const nameText = `${document.getElementById('input-piece-name').value} ${document.getElementById('input-piece-notes').value}`;
+      const textPred = predictTagsFromText(nameText);
+
+      applyFormPredictions({
+        category: textPred.category || imgInfo.suggestedCategory,
+        color: textPred.color || imgInfo.color,
+        fit: textPred.fit || imgInfo.suggestedFit,
+        weight: textPred.weight,
+        climate: textPred.climate,
+        vibes: textPred.vibes
+      });
+
+      if (!state.geminiKey) return false;
+
+      onStatus('AI analyzing garment, color & fit...');
+      const base64 = dataUrl.split(',')[1];
+      const mimeType = dataUrl.startsWith('data:image/webp') ? 'image/webp' : dataUrl.startsWith('data:image/png') ? 'image/png' : 'image/jpeg';
+      const prompt = `Analyze this clothing/footwear/accessory/belt/bag/eyewear/fragrance item and return ONLY a JSON object with these exact keys:
+{
+  "name": "concise item name (2-5 words)",
+  "category": "one of: top, outerwear, bottom, footwear, accessory, belt, bag, eyewear, fragrance",
+  "color": "closest one of: black, white, charcoal, navy, indigo, olive, brown, burgundy, silver",
+  "fit": "one of: regular, relaxed, oversized, straight, wide, baggy, slim, chunky, structured",
+  "weight": "one of: light, mid, heavy",
+  "climate": "one of: hot, all, cool",
+  "vibes": ["1 to 3 of: basics, heritage, street, gorpcore, smart"],
+  "notes": "short 5-10 word fabric/style note"
+}`;
+      const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(state.geminiKey)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }, { inlineData: { mimeType: mimeType, data: base64 } }] }],
+          generationConfig: { responseMimeType: 'application/json' }
+        })
+      });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data?.error?.message || `HTTP ${resp.status}`);
+      const parsed = JSON.parse(data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}');
+      if (parsed.name) document.getElementById('input-piece-name').value = parsed.name;
+      applyFormPredictions({ ...parsed, vibes: normalizeVibesList(parsed.vibes, ['basics']) });
+      if (parsed.notes) document.getElementById('input-piece-notes').value = parsed.notes;
+      return true;
+    }
+
+    async function analyzeDataUrlForBatch(dataUrl, fileName = '') {
+      const cleanName = fileName.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').trim();
+      const imgInfo = await analyzeImageHeuristics(dataUrl);
+      const textPred = predictTagsFromText(cleanName);
+      const base = {
+        id: 'batch_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        name: cleanName && !/^(img|pxl|dsc|photo|image)\s*\d+/i.test(cleanName) ? cleanName : 'New Piece',
+        category: textPred.category || imgInfo.suggestedCategory || 'top',
+        color: textPred.color || imgInfo.color || 'black',
+        fit: textPred.fit || imgInfo.suggestedFit || 'regular',
+        weight: textPred.weight || 'mid',
+        climate: textPred.climate || 'all',
+        vibes: textPred.vibes?.length ? textPred.vibes : ['basics'],
+        notes: '',
+        photo: dataUrl
+      };
+      if (!state.geminiKey) return base;
+      try {
+        const base64 = dataUrl.split(',')[1];
+        const mimeType = dataUrl.startsWith('data:image/webp') ? 'image/webp' : dataUrl.startsWith('data:image/png') ? 'image/png' : 'image/jpeg';
+        const prompt = `Analyze this clothing/footwear/accessory/belt/bag/eyewear/fragrance item and return ONLY a JSON object with these exact keys:
+{
+  "name": "concise item name (2-5 words)",
+  "category": "one of: top, outerwear, bottom, footwear, accessory, belt, bag, eyewear, fragrance",
+  "color": "closest one of: black, white, charcoal, navy, indigo, olive, brown, burgundy, silver",
+  "fit": "one of: regular, relaxed, oversized, straight, wide, baggy, slim, chunky, structured",
+  "weight": "one of: light, mid, heavy",
+  "climate": "one of: hot, all, cool",
+  "vibes": ["1 to 3 of: basics, heritage, street, gorpcore, smart"],
+  "notes": "short 5-10 word fabric/style note"
+}`;
+        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(state.geminiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }, { inlineData: { mimeType: mimeType, data: base64 } }] }],
+            generationConfig: { responseMimeType: 'application/json' }
+          })
+        });
+        if (!resp.ok) return base;
+        const data = await resp.json();
+        const parsed = JSON.parse(data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}');
+        return {
+          ...base,
+          name: parsed.name || base.name,
+          category: CATEGORY_LABELS[parsed.category] ? parsed.category : base.category,
+          color: COLOR_HEX[parsed.color] ? parsed.color : base.color,
+          fit: VALID_FITS.includes(parsed.fit) ? parsed.fit : base.fit,
+          weight: VALID_WEIGHTS.includes(parsed.weight) ? parsed.weight : base.weight,
+          climate: ['hot','all','cool'].includes(parsed.climate) ? parsed.climate : base.climate,
+          vibes: Array.isArray(parsed.vibes) && parsed.vibes.length ? normalizeVibesList(parsed.vibes, base.vibes) : base.vibes,
+          notes: parsed.notes || ''
+        };
+      } catch (e) { return base; }
+    }
+
+    function renderBatchReviewList() {
+      const list = document.getElementById('batch-review-list');
+      const saveBtn = document.getElementById('btn-save-batch');
+      saveBtn.disabled = state.batchItems.length === 0;
+      saveBtn.textContent = state.batchItems.length ? `Save All (${state.batchItems.length}) to Closet` : 'Save All to Closet';
+      if (state.batchItems.length === 0) {
+        list.innerHTML = `<div class="rounded-xl border border-dashed border-white/10 p-6 text-center text-xs text-zinc-500">No photos queued yet.</div>`;
+        return;
+      }
+      list.innerHTML = state.batchItems.map((item, idx) => `
+        <div class="flex flex-col sm:flex-row sm:items-start gap-3 rounded-xl border border-white/10 bg-zinc-900/70 p-3">
+          <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg bg-zinc-950 p-1 border border-white/5">
+            <img src="${item.photo}" alt="${escapeHtml(item.name)}" class="max-h-full max-w-full object-contain" />
+          </div>
+          <div class="flex-1 space-y-2">
+            <div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
+              <input type="text" value="${escapeHtml(item.name)}" data-idx="${idx}" data-field="name" class="batch-field rounded-lg border border-white/10 bg-zinc-950 px-2.5 py-1.5 text-xs text-white focus:border-zinc-400 focus:outline-none" />
+              <select data-idx="${idx}" data-field="category" class="batch-field rounded-lg border border-white/10 bg-zinc-950 px-2 py-1.5 text-xs text-white focus:border-zinc-400 focus:outline-none">
+                ${Object.entries(CATEGORY_LABELS).map(([k, v]) => `<option value="${k}" ${item.category === k ? 'selected' : ''}>${v}</option>`).join('')}
+              </select>
+              <select data-idx="${idx}" data-field="color" class="batch-field rounded-lg border border-white/10 bg-zinc-950 px-2 py-1.5 text-xs text-white focus:border-zinc-400 focus:outline-none capitalize">
+                ${Object.keys(COLOR_HEX).map(c => `<option value="${c}" ${item.color === c ? 'selected' : ''}>${c}</option>`).join('')}
+              </select>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <select data-idx="${idx}" data-field="fit" class="batch-field rounded-lg border border-white/10 bg-zinc-950 px-2 py-1 text-[11px] text-zinc-200 capitalize focus:border-zinc-400 focus:outline-none">
+                ${VALID_FITS.map(f => `<option value="${f}" ${item.fit === f ? 'selected' : ''}>Fit: ${f}</option>`).join('')}
+              </select>
+              <select data-idx="${idx}" data-field="weight" class="batch-field rounded-lg border border-white/10 bg-zinc-950 px-2 py-1 text-[11px] text-zinc-200 capitalize focus:border-zinc-400 focus:outline-none">
+                ${VALID_WEIGHTS.map(w => `<option value="${w}" ${item.weight === w ? 'selected' : ''}>Wt: ${w}</option>`).join('')}
+              </select>
+              <select data-idx="${idx}" data-field="climate" class="batch-field rounded-lg border border-white/10 bg-zinc-950 px-2 py-1 text-[11px] text-zinc-200 capitalize focus:border-zinc-400 focus:outline-none">
+                ${['hot', 'all', 'cool'].map(cl => `<option value="${cl}" ${item.climate === cl ? 'selected' : ''}>Clim: ${cl}</option>`).join('')}
+              </select>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${Object.entries(VIBE_LABELS).map(([vk, vl]) => {
+                const active = Array.isArray(item.vibes) && item.vibes.includes(vk);
+                return `<button type="button" data-idx="${idx}" data-vibe="${vk}" class="btn-batch-vibe rounded-md px-2 py-0.5 text-[10px] font-medium transition ${active ? 'bg-zinc-100 text-zinc-950' : 'bg-zinc-950 text-zinc-400 border border-white/10 hover:text-zinc-200'}">${vl}</button>`;
+              }).join('')}
+            </div>
+          </div>
+          <button class="btn-remove-batch self-end sm:self-start rounded-lg px-2 py-1 text-xs text-zinc-500 hover:bg-zinc-800 hover:text-rose-300" data-idx="${idx}">&times;</button>
+        </div>
+      `).join('');
+    }
+
+    // ==================== EVENT WIRING ====================
+    function switchTab(tab) {
+      state.activeTab = tab;
+      ['studio', 'closet', 'saved'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`tab-${t}`);
+        if (t === tab) { btn.classList.add('bg-zinc-800', 'text-zinc-100'); btn.classList.remove('text-zinc-400'); }
+        else { btn.classList.remove('bg-zinc-800', 'text-zinc-100'); btn.classList.add('text-zinc-400'); }
+      });
+    }
+
+    function openAddModal() {
+      state.editingId = null;
+      state.pendingPhotoDataUrl = null;
+      state.pendingHex = null;
+      showDetectedHex(null);
+      const advDetails = document.getElementById('details-advanced-tags');
+      if (advDetails) advDetails.open = false;
+      document.getElementById('modal-piece-title').textContent = 'Add Clothing Piece';
+      document.getElementById('btn-submit-piece').textContent = 'Save to Closet';
+      document.getElementById('form-add-piece').reset();
+      document.getElementById('input-piece-fit').value = 'regular';
+      document.getElementById('input-piece-weight').value = 'mid';
+      document.getElementById('smart-predict-badge').classList.add('hidden');
+      document.getElementById('preview-piece-photo').classList.add('hidden');
+      document.getElementById('btn-auto-tag-photo').classList.add('hidden');
+      document.getElementById('btn-strip-bg-photo').classList.add('hidden');
+      document.getElementById('photo-upload-hint').textContent = 'Click to pick a photo from your device';
+      document.getElementById('modal-add-piece').classList.remove('hidden');
+      document.getElementById('modal-add-piece').classList.add('flex');
+    }
+
+    function openEditModal(item) {
+      state.editingId = item.id;
+      state.pendingPhotoDataUrl = item.photo || null;
+      state.pendingHex = item.hex || null;
+      showDetectedHex(item.hex || null);
+      const advDetails = document.getElementById('details-advanced-tags');
+      if (advDetails) advDetails.open = false;
+      document.getElementById('modal-piece-title').textContent = 'Edit Clothing Piece';
+      document.getElementById('btn-submit-piece').textContent = 'Update Piece';
+      document.getElementById('smart-predict-badge').classList.add('hidden');
+      document.getElementById('input-piece-name').value = item.name || '';
+      document.getElementById('input-piece-category').value = item.category || 'top';
+      document.getElementById('input-piece-color').value = item.color || 'black';
+      document.getElementById('input-piece-fit').value = normalizeFit(item.fit, item.name);
+      document.getElementById('input-piece-weight').value = item.weight || 'mid';
+      document.getElementById('input-piece-climate').value = item.climate || 'all';
+      document.getElementById('input-piece-detail').value = VALID_DETAILS.includes(item.detail) ? item.detail : 'solid';
+      document.getElementById('input-piece-collar').value = VALID_COLLARS.includes(item.collar) ? item.collar : 'none';
+      document.getElementById('input-piece-notes').value = item.notes || '';
+      const normVibes = normalizeVibesList(item.vibes, ['basics']);
+      document.querySelectorAll('#vibe-checkboxes input').forEach(cb => { cb.checked = normVibes.includes(cb.value); });
+      updateAdvancedTagsSummary();
+      const preview = document.getElementById('preview-piece-photo');
+      if (item.photo) {
+        const isLocalData = item.photo.startsWith('data:');
+        preview.src = item.photo;
+        preview.classList.remove('hidden');
+        document.getElementById('btn-auto-tag-photo').classList.toggle('hidden', !isLocalData);
+        document.getElementById('btn-strip-bg-photo').classList.toggle('hidden', !isLocalData);
+        document.getElementById('photo-upload-hint').textContent = isLocalData ? 'Photo saved — click to replace' : 'Online photo saved — click to upload local file';
+      } else {
+        preview.classList.add('hidden');
+        document.getElementById('btn-auto-tag-photo').classList.add('hidden');
+        document.getElementById('btn-strip-bg-photo').classList.add('hidden');
+        document.getElementById('photo-upload-hint').textContent = 'Click to pick a photo from your device';
+      }
+      document.getElementById('modal-add-piece').classList.remove('hidden');
+      document.getElementById('modal-add-piece').classList.add('flex');
+    }
+
+    function closeAddModal() {
+      document.getElementById('modal-add-piece').classList.add('hidden');
+      document.getElementById('modal-add-piece').classList.remove('flex');
+    }
+
+    function setupEvents() {
+      document.querySelectorAll('.nav-tab').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+
+      // 1-Click Vibe & Weather Pills
+      document.getElementById('vibe-pills').addEventListener('click', e => {
+        const pill = e.target.closest('.vibe-pill');
+        if (!pill) return;
+        state.occasion = pill.dataset.occasion;
+        document.querySelectorAll('.vibe-pill').forEach(p => {
+          const active = p.dataset.occasion === state.occasion;
+          p.className = `vibe-pill rounded-lg px-3 py-1.5 text-xs font-medium transition ${active ? 'bg-zinc-100 text-zinc-950' : 'bg-zinc-900 text-zinc-400 border border-white/5 hover:text-zinc-100'}`;
+        });
+        generateOutfit(false);
+      });
+
+      document.getElementById('weather-pills').addEventListener('click', e => {
+        const pill = e.target.closest('.weather-pill');
+        if (!pill) return;
+        state.weather = pill.dataset.weather;
+        document.querySelectorAll('.weather-pill').forEach(p => {
+          const active = p.dataset.weather === state.weather;
+          p.className = `weather-pill rounded-lg px-3 py-1.5 text-xs font-medium transition ${active ? 'bg-zinc-100 text-zinc-950' : 'bg-zinc-900 text-zinc-400 border border-white/5 hover:text-zinc-100'}`;
+        });
+        generateOutfit(false);
+      });
+
+      // Trip Capsule Events
+      document.getElementById('btn-toggle-trip-mode').addEventListener('click', () => {
+        if (!state.tripCapsule.active && state.tripCapsule.packedIds.length === 0) {
+          showToast('Bag is empty — tap Auto-Pack or pack items in Closet first!');
+          return;
+        }
+        state.tripCapsule.active = !state.tripCapsule.active;
+        state.lockedSlots = {};
+        saveTripCapsule();
+        renderTripCapsuleBar();
+        renderAnchorDropdown();
+        generateOutfit(false);
+      });
+
+      document.getElementById('select-trip-days').addEventListener('change', e => {
+        state.tripCapsule.days = Number(e.target.value) || 7;
+        saveTripCapsule();
+      });
+
+      document.getElementById('btn-auto-pack').addEventListener('click', () => {
+        const days = Number(document.getElementById('select-trip-days').value) || 7;
+        autoPackTripCapsule(days, state.weather);
+      });
+
+      document.getElementById('btn-edit-bag').addEventListener('click', () => {
+        switchTab('closet');
+        showToast('Tap "+ Pack" on any piece to add or remove it from your trip bag.');
+      });
+
+      document.getElementById('btn-clear-bag').addEventListener('click', () => {
+        state.tripCapsule.packedIds = [];
+        state.tripCapsule.active = false;
+        state.closetPackedOnly = false;
+        saveTripCapsule();
+        renderTripCapsuleBar();
+        renderAnchorDropdown();
+        renderClosetGrid();
+        generateOutfit(false);
+        showToast('Cleared Trip Capsule bag.');
+      });
+
+      document.getElementById('btn-closet-packed-only').addEventListener('click', () => {
+        state.closetPackedOnly = !state.closetPackedOnly;
+        renderTripCapsuleBar();
+        renderClosetGrid();
+      });
+
+      // Optional Accessories & Eyewear Toggles
+      document.getElementById('btn-toggle-accessories').addEventListener('click', e => {
+        state.includeAccessories = !state.includeAccessories;
+        e.currentTarget.textContent = `Accessories: ${state.includeAccessories ? 'On' : 'Off'}`;
+        e.currentTarget.className = state.includeAccessories
+          ? 'rounded-lg border border-white/10 bg-zinc-800 px-2.5 py-1.5 text-[11px] font-medium text-zinc-100 transition hover:border-white/25'
+          : 'rounded-lg border border-white/5 bg-zinc-900 px-2.5 py-1.5 text-[11px] font-medium text-zinc-400 transition hover:border-white/20 hover:text-zinc-200';
+        generateOutfit(false);
+      });
+
+      document.getElementById('btn-toggle-eyewear').addEventListener('click', e => {
+        state.includeEyewear = !state.includeEyewear;
+        e.currentTarget.textContent = `Eyewear: ${state.includeEyewear ? 'On' : 'Off'}`;
+        e.currentTarget.className = state.includeEyewear
+          ? 'rounded-lg border border-white/10 bg-zinc-800 px-2.5 py-1.5 text-[11px] font-medium text-zinc-100 transition hover:border-white/25'
+          : 'rounded-lg border border-white/5 bg-zinc-900 px-2.5 py-1.5 text-[11px] font-medium text-zinc-400 transition hover:border-white/20 hover:text-zinc-200';
+        if (state.includeEyewear && state.weather === 'cool') {
+          showToast('Eyewear auto-skips in Cool / AC mode unless anchored.');
+        }
+        generateOutfit(false);
+      });
+
+      // Session Mute Bar Actions
+      document.getElementById('muted-items-list').addEventListener('click', e => {
+        const btn = e.target.closest('.btn-unmute-item');
+        if (!btn) return;
+        state.mutedIds.delete(btn.dataset.id);
+        generateOutfit(false);
+      });
+
+      document.getElementById('btn-clear-mutes').addEventListener('click', () => {
+        state.mutedIds.clear();
+        generateOutfit(false);
+        showToast('Restored all skipped pieces.');
+      });
+
+      document.getElementById('select-anchor').addEventListener('change', () => generateOutfit(false));
+      document.getElementById('btn-shuffle-fit').addEventListener('click', () => generateOutfit(true));
+
+      document.getElementById('outfit-pieces-grid').addEventListener('click', e => {
+        const lockBtn = e.target.closest('.btn-lock-slot');
+        if (lockBtn) {
+          const cat = lockBtn.dataset.cat;
+          state.lockedSlots[cat] = !state.lockedSlots[cat];
+          renderOutfitGrid(state.currentFit);
+          return;
+        }
+        const swapBtn = e.target.closest('.btn-swap-slot');
+        if (swapBtn) {
+          rerollSingleSlot(swapBtn.dataset.cat);
+          return;
+        }
+        const dismissBtn = e.target.closest('.btn-dismiss-slot');
+        if (dismissBtn) dismissSlotItem(dismissBtn.dataset.cat);
+      });
+
+      document.getElementById('btn-save-fit').addEventListener('click', () => {
+        if (!state.currentFit) return;
+        state.savedFits.unshift({ ...state.currentFit, id: 'fit_' + Date.now() });
+        safeSave(STORAGE_KEYS.saved, state.savedFits);
+        renderSavedFits();
+        showToast('Outfit saved!');
+      });
+
+      // Add/Edit Piece Modal + Live Smart-Tagging on Name Input
+      document.getElementById('btn-quick-add').addEventListener('click', openAddModal);
+      document.getElementById('btn-closet-add').addEventListener('click', openAddModal);
+      document.getElementById('btn-close-add-modal').addEventListener('click', closeAddModal);
+      document.getElementById('btn-cancel-add').addEventListener('click', closeAddModal);
+
+      document.getElementById('input-piece-name').addEventListener('input', e => {
+        if (state.editingId) return;
+        const val = e.target.value.trim();
+        if (val.length < 3) return;
+        const pred = predictTagsFromText(`${val} ${document.getElementById('input-piece-notes').value}`);
+        applyFormPredictions(pred);
+        document.getElementById('smart-predict-badge').classList.remove('hidden');
+      });
+
+      document.getElementById('btn-retag-from-name').addEventListener('click', () => {
+        const val = document.getElementById('input-piece-name').value.trim();
+        if (!val) { showToast('Enter an item name first.'); return; }
+        const pred = predictTagsFromText(`${val} ${document.getElementById('input-piece-notes').value}`);
+        applyFormPredictions(pred);
+        document.getElementById('smart-predict-badge').classList.remove('hidden');
+        showToast('Re-tagged from item name!');
+      });
+
+      document.getElementById('input-piece-photo').addEventListener('change', async e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const hintEl = document.getElementById('photo-upload-hint');
+        const img = document.getElementById('preview-piece-photo');
+        const useBgRemoval = document.getElementById('toggle-remove-bg').checked;
+        try {
+          let dataUrl = useBgRemoval
+            ? await removeBgInBrowser(file, msg => { hintEl.textContent = msg; })
+            : await compressImageBlob(file, false);
+          hintEl.textContent = useBgRemoval ? 'Background removed — click to replace' : 'Photo ready — click to replace';
+          state.pendingPhotoDataUrl = dataUrl;
+          img.src = dataUrl;
+          img.classList.remove('hidden');
+          document.getElementById('btn-auto-tag-photo').classList.remove('hidden');
+          document.getElementById('btn-strip-bg-photo').classList.remove('hidden');
+          if (!state.editingId) {
+            try {
+              const usedAi = await autoTagPhotoSmart(dataUrl, msg => { hintEl.textContent = msg; });
+              document.getElementById('smart-predict-badge').classList.remove('hidden');
+              hintEl.textContent = usedAi
+                ? 'Auto-tagged with Gemini — review & save!'
+                : 'Smart-tagged color & shape — review & save!';
+            } catch (tagErr) {
+              hintEl.textContent = 'Smart-tagged color — enter name & save';
+            }
+          }
+        } catch (err) {
+          showToast('Could not read that image file.');
+        } finally {
+          e.target.value = '';
+        }
+      });
+
+      document.getElementById('btn-strip-bg-photo').addEventListener('click', async () => {
+        if (!state.pendingPhotoDataUrl) return;
+        if (!state.pendingPhotoDataUrl.startsWith('data:')) {
+          showToast('BG Cutout only works on uploaded local photos.');
+          return;
+        }
+        const btn = document.getElementById('btn-strip-bg-photo');
+        const hintEl = document.getElementById('photo-upload-hint');
+        const origText = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = 'Working...';
+        try {
+          const cutout = await removeBgInBrowser(state.pendingPhotoDataUrl, msg => {
+            hintEl.textContent = msg;
+          });
+          state.pendingPhotoDataUrl = cutout;
+          document.getElementById('preview-piece-photo').src = cutout;
+          hintEl.textContent = 'AI background removed!';
+          showToast('Background removed!');
+        } catch (err) {
+          hintEl.textContent = 'Could not remove background.';
+          showToast('Background removal failed.');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = origText;
+        }
+      });
+
+      async function handleIncomingPhotoFile(file) {
+        if (!file) return;
+        const hintEl = document.getElementById('photo-upload-hint');
+        const img = document.getElementById('preview-piece-photo');
+        const useBgRemoval = document.getElementById('toggle-remove-bg').checked;
+        try {
+          const isPngOrWebp = /image\/(png|webp)/i.test(file.type);
+          const dataUrl = useBgRemoval
+            ? await removeBgInBrowser(file, msg => { hintEl.textContent = msg; })
+            : await compressImageBlob(file, isPngOrWebp);
+          hintEl.textContent = isPngOrWebp ? 'Cutout photo pasted — click to replace' : 'Photo ready — click to replace';
+          state.pendingPhotoDataUrl = dataUrl;
+          img.src = dataUrl;
+          img.classList.remove('hidden');
+          document.getElementById('btn-auto-tag-photo').classList.remove('hidden');
+          document.getElementById('btn-strip-bg-photo').classList.remove('hidden');
+          if (!state.editingId) {
+            try {
+              const usedAi = await autoTagPhotoSmart(dataUrl, msg => { hintEl.textContent = msg; });
+              document.getElementById('smart-predict-badge').classList.remove('hidden');
+              hintEl.textContent = usedAi ? 'Auto-tagged with Gemini — review & save!' : 'Smart-tagged color & shape — review & save!';
+            } catch (tagErr) {
+              hintEl.textContent = 'Smart-tagged color — enter name & save';
+            }
+          }
+        } catch (err) {
+          showToast('Could not read pasted image.');
+        }
+      }
+
+      document.getElementById('btn-paste-photo').addEventListener('click', async () => {
+        if (!navigator.clipboard || !navigator.clipboard.read) {
+          showToast('Press Ctrl/Cmd+V or tap inside the box to paste.');
+          return;
+        }
+        try {
+          const items = await navigator.clipboard.read();
+          for (const clipItem of items) {
+            const imgType = clipItem.types.find(t => t.startsWith('image/'));
+            if (imgType) {
+              const blob = await clipItem.getType(imgType);
+              await handleIncomingPhotoFile(blob);
+              showToast('Pasted image from clipboard!');
+              return;
+            }
+          }
+          showToast('No image found in clipboard. Copy a photo or iPhone cutout first.');
+        } catch (err) {
+          showToast('Clipboard blocked — press Ctrl/Cmd+V while modal is open.');
+        }
+      });
+
+      document.addEventListener('paste', async e => {
+        const modal = document.getElementById('modal-add-piece');
+        if (!modal || modal.classList.contains('hidden')) return;
+        const items = e.clipboardData?.items || [];
+        for (const item of items) {
+          if (item.type && item.type.startsWith('image/')) {
+            e.preventDefault();
+            const file = item.getAsFile();
+            if (file) {
+              await handleIncomingPhotoFile(file);
+              showToast('Pasted image!');
+            }
+            return;
+          }
+        }
+      });
+
+      ['input-piece-fit', 'input-piece-weight'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('change', updateAdvancedTagsSummary);
+      });
+      document.getElementById('vibe-checkboxes').addEventListener('change', updateAdvancedTagsSummary);
+
+      document.getElementById('btn-auto-tag-photo').addEventListener('click', async () => {
+        if (!state.pendingPhotoDataUrl) return;
+        if (!state.pendingPhotoDataUrl.startsWith('data:')) {
+          showToast('Photo Auto-Tag only works on uploaded local photos.');
+          return;
+        }
+        const hintEl = document.getElementById('photo-upload-hint');
+        try {
+          const usedAi = await autoTagPhotoSmart(state.pendingPhotoDataUrl, msg => { hintEl.textContent = msg; });
+          document.getElementById('smart-predict-badge').classList.remove('hidden');
+          hintEl.textContent = usedAi ? 'Updated with Gemini!' : 'Updated with local Smart Engine!';
+          showToast('Tags updated!');
+        } catch (err) {
+          showToast(`Auto-tag failed: ${err?.message || 'Check settings'}`);
+        }
+      });
+
+      document.getElementById('form-add-piece').addEventListener('submit', e => {
+        e.preventDefault();
+        const vibes = [...document.querySelectorAll('#vibe-checkboxes input:checked')].map(c => c.value);
+        const payload = {
+          name: document.getElementById('input-piece-name').value.trim(),
+          category: document.getElementById('input-piece-category').value,
+          color: document.getElementById('input-piece-color').value,
+          fit: document.getElementById('input-piece-fit').value,
+          weight: document.getElementById('input-piece-weight').value,
+          climate: document.getElementById('input-piece-climate').value,
+          detail: document.getElementById('input-piece-detail').value,
+          collar: document.getElementById('input-piece-collar').value,
+          vibes: vibes.length ? vibes : ['basics'],
+          notes: document.getElementById('input-piece-notes').value.trim(),
+          photo: state.pendingPhotoDataUrl,
+          hex: state.pendingHex || COLOR_HEX[document.getElementById('input-piece-color').value] || null
+        };
+        if (state.editingId) {
+          state.closet = state.closet.map(item => item.id === state.editingId ? { ...item, ...payload } : item);
+          if (state.currentFit) {
+            ['top','outerwear','bottom','footwear','accessory','belt','bag','eyewear','fragrance'].forEach(slot => {
+              if (state.currentFit[slot]?.id === state.editingId) state.currentFit[slot] = { ...state.currentFit[slot], ...payload };
+            });
+            renderOutfitGrid(state.currentFit);
+          }
+          safeSave(STORAGE_KEYS.closet, state.closet);
+          renderTripCapsuleBar();
+          renderClosetGrid();
+          renderAnchorDropdown();
+          closeAddModal();
+          showToast(`Updated "${payload.name}".`);
+        } else {
+          const newPiece = { id: 'item_' + Date.now(), ...payload };
+          state.closet.unshift(newPiece);
+          safeSave(STORAGE_KEYS.closet, state.closet);
+          renderClosetGrid();
+          renderAnchorDropdown();
+          closeAddModal();
+          showToast(`Added "${newPiece.name}" to your closet.`);
+        }
+      });
+
+      // Closet Filters & Actions
+      document.getElementById('closet-filter-bar').addEventListener('click', e => {
+        const btn = e.target.closest('.closet-filter');
+        if (!btn) return;
+        state.closetFilter = btn.dataset.cat;
+        document.querySelectorAll('.closet-filter').forEach(b => {
+          const active = b.dataset.cat === state.closetFilter;
+          b.className = `closet-filter rounded-lg px-3 py-1.5 text-xs font-medium ${active ? 'bg-zinc-100 text-zinc-950' : 'bg-zinc-900 text-zinc-400 hover:text-zinc-100'}`;
+        });
+        renderClosetGrid();
+      });
+
+      document.getElementById('closet-vibe-filter-bar').addEventListener('click', e => {
+        const btn = e.target.closest('.closet-vibe-filter');
+        if (!btn) return;
+        state.closetVibeFilter = btn.dataset.vibe;
+        document.querySelectorAll('.closet-vibe-filter').forEach(b => {
+          const active = b.dataset.vibe === state.closetVibeFilter;
+          b.className = `closet-vibe-filter rounded-md px-2.5 py-1 text-[11px] font-medium ${active ? 'bg-zinc-800 text-zinc-100' : 'bg-zinc-900 text-zinc-400 hover:text-zinc-100'}`;
+        });
+        renderClosetGrid();
+      });
+
+      document.getElementById('closet-grid').addEventListener('click', e => {
+        const packBtn = e.target.closest('.btn-pack-item');
+        if (packBtn) {
+          togglePackItem(packBtn.dataset.id);
+          return;
+        }
+        const editBtn = e.target.closest('.btn-edit-item');
+        if (editBtn) {
+          const item = state.closet.find(i => i.id === editBtn.dataset.id);
+          if (item) openEditModal(item);
+          return;
+        }
+        const delBtn = e.target.closest('.btn-delete-item');
+        if (delBtn) {
+          const id = delBtn.dataset.id;
+          state.closet = state.closet.filter(i => i.id !== id);
+          state.mutedIds.delete(id);
+          state.tripCapsule.packedIds = state.tripCapsule.packedIds.filter(pid => pid !== id);
+          if (state.tripCapsule.packedIds.length === 0) state.tripCapsule.active = false;
+          saveTripCapsule();
+          safeSave(STORAGE_KEYS.closet, state.closet);
+          renderTripCapsuleBar();
+          renderClosetGrid();
+          renderAnchorDropdown();
+          generateOutfit(false);
+          showToast('Item removed from closet.');
+          return;
+        }
+        const styleBtn = e.target.closest('.btn-style-this');
+        if (styleBtn) {
+          const id = styleBtn.dataset.id;
+          state.mutedIds.delete(id);
+          if (state.tripCapsule.active && !state.tripCapsule.packedIds.includes(id)) {
+            state.tripCapsule.packedIds.push(id);
+            saveTripCapsule();
+            renderTripCapsuleBar();
+            renderAnchorDropdown();
+          }
+          switchTab('studio');
+          const select = document.getElementById('select-anchor');
+          if ([...select.options].some(o => o.value === id)) select.value = id;
+          generateOutfit(false);
+        }
+      });
+
+      document.getElementById('saved-fits-grid').addEventListener('click', e => {
+        const loadBtn = e.target.closest('.btn-load-saved');
+        if (loadBtn) {
+          const fit = state.savedFits.find(f => f.id === loadBtn.dataset.id);
+          if (!fit) return;
+          state.occasion = normalizeVibeKey(fit.occasion) || 'basics';
+          state.weather = fit.weather || 'hot';
+          state.lockedSlots = {};
+          state.currentFit = { ...fit };
+          document.querySelectorAll('.vibe-pill').forEach(p => {
+            const active = p.dataset.occasion === state.occasion;
+            p.className = `vibe-pill rounded-lg px-3 py-1.5 text-xs font-medium transition ${active ? 'bg-zinc-100 text-zinc-950' : 'bg-zinc-900 text-zinc-400 border border-white/5 hover:text-zinc-100'}`;
+          });
+          document.querySelectorAll('.weather-pill').forEach(p => {
+            const active = p.dataset.weather === state.weather;
+            p.className = `weather-pill rounded-lg px-3 py-1.5 text-xs font-medium transition ${active ? 'bg-zinc-100 text-zinc-950' : 'bg-zinc-900 text-zinc-400 border border-white/5 hover:text-zinc-100'}`;
+          });
+          switchTab('studio');
+          renderOutfitGrid(state.currentFit);
+          renderReasoning(state.currentFit, state.occasion, state.weather);
+          showToast('Loaded saved fit into Studio.');
+          return;
+        }
+        const delBtn = e.target.closest('.btn-delete-saved');
+        if (!delBtn) return;
+        state.savedFits = state.savedFits.filter(f => f.id !== delBtn.dataset.id);
+        safeSave(STORAGE_KEYS.saved, state.savedFits);
+        renderSavedFits();
+      });
+
+      // Batch Multi-Photo Upload
+      const closeBatchModal = () => {
+        document.getElementById('modal-batch-upload').classList.add('hidden');
+        document.getElementById('modal-batch-upload').classList.remove('flex');
+      };
+      document.getElementById('btn-open-batch').addEventListener('click', () => {
+        state.batchItems = [];
+        document.getElementById('input-batch-photos').value = '';
+        document.getElementById('batch-status-text').textContent = '';
+        renderBatchReviewList();
+        document.getElementById('modal-batch-upload').classList.remove('hidden');
+        document.getElementById('modal-batch-upload').classList.add('flex');
+      });
+      document.getElementById('btn-close-batch-modal').addEventListener('click', closeBatchModal);
+      document.getElementById('btn-cancel-batch').addEventListener('click', closeBatchModal);
+
+      document.getElementById('input-batch-photos').addEventListener('change', async e => {
+        const files = [...(e.target.files || [])];
+        if (!files.length) return;
+        const statusEl = document.getElementById('batch-status-text');
+        const useBg = document.getElementById('toggle-batch-remove-bg').checked;
+        for (let i = 0; i < files.length; i++) {
+          statusEl.textContent = `Processing ${i + 1} of ${files.length}...`;
+          try {
+            const dataUrl = useBg
+              ? await removeBgInBrowser(files[i], msg => { statusEl.textContent = `[${i + 1}/${files.length}] ${msg}`; })
+              : await compressImageBlob(files[i], false);
+            statusEl.textContent = `[${i + 1}/${files.length}] Smart-tagging...`;
+            state.batchItems.push(await analyzeDataUrlForBatch(dataUrl, files[i].name));
+            renderBatchReviewList();
+          } catch (err) { showToast(`Skipped ${files[i].name}.`); }
+        }
+        statusEl.textContent = `Ready — ${state.batchItems.length} item(s) processed.`;
+        e.target.value = '';
+      });
+
+      document.getElementById('batch-review-list').addEventListener('input', e => {
+        const el = e.target.closest('.batch-field');
+        if (el && state.batchItems[Number(el.dataset.idx)]) state.batchItems[Number(el.dataset.idx)][el.dataset.field] = el.value;
+      });
+      document.getElementById('batch-review-list').addEventListener('click', e => {
+        const vibeBtn = e.target.closest('.btn-batch-vibe');
+        if (vibeBtn) {
+          const item = state.batchItems[Number(vibeBtn.dataset.idx)];
+          const v = vibeBtn.dataset.vibe;
+          if (item) {
+            const set = new Set(item.vibes || []);
+            if (set.has(v)) set.delete(v); else set.add(v);
+            item.vibes = set.size ? [...set] : ['basics'];
+            renderBatchReviewList();
+          }
+          return;
+        }
+        const rm = e.target.closest('.btn-remove-batch');
+        if (!rm) return;
+        state.batchItems.splice(Number(rm.dataset.idx), 1);
+        renderBatchReviewList();
+      });
+      document.getElementById('btn-save-batch').addEventListener('click', () => {
+        if (!state.batchItems.length) return;
+        const count = state.batchItems.length;
+        state.closet = [...state.batchItems, ...state.closet];
+        safeSave(STORAGE_KEYS.closet, state.closet);
+        renderClosetGrid();
+        renderAnchorDropdown();
+        closeBatchModal();
+        showToast(`Added ${count} piece(s) to your closet!`);
+      });
+
+      // AI & Cloud Settings Modal
+      const saveCloudInputs = () => {
+        state.geminiKey = document.getElementById('input-gemini-key').value.trim();
+        state.supaUrl = document.getElementById('input-supa-url').value.trim().replace(/\/+$/, '');
+        state.supaKey = document.getElementById('input-supa-key').value.trim();
+        state.supaProfile = document.getElementById('input-supa-profile').value.trim() || 'my-closet';
+        state.quickSyncMetaOnly = document.getElementById('toggle-quick-sync').checked;
+        try {
+          localStorage.setItem(STORAGE_KEYS.apiKey, state.geminiKey);
+          localStorage.setItem(STORAGE_KEYS.supaUrl, state.supaUrl);
+          localStorage.setItem(STORAGE_KEYS.supaKey, state.supaKey);
+          localStorage.setItem(STORAGE_KEYS.supaProfile, state.supaProfile);
+          localStorage.setItem(STORAGE_KEYS.quickSync, String(state.quickSyncMetaOnly));
+        } catch (e) {}
+      };
+
+      document.getElementById('btn-open-ai-settings').addEventListener('click', () => {
+        updateStorageMeter();
+        document.getElementById('input-gemini-key').value = state.geminiKey;
+        document.getElementById('input-supa-url').value = state.supaUrl;
+        document.getElementById('input-supa-key').value = state.supaKey;
+        document.getElementById('input-supa-profile').value = state.supaProfile;
+        document.getElementById('toggle-quick-sync').checked = state.quickSyncMetaOnly;
+        if (!state.supaUrl || !state.supaKey) setCloudStatus('Local Only');
+        document.getElementById('modal-ai-settings').classList.remove('hidden');
+        document.getElementById('modal-ai-settings').classList.add('flex');
+      });
+      document.getElementById('btn-close-ai-modal').addEventListener('click', () => {
+        document.getElementById('modal-ai-settings').classList.add('hidden');
+        document.getElementById('modal-ai-settings').classList.remove('flex');
+      });
+      document.getElementById('btn-copy-sql').addEventListener('click', async () => {
+        const sql = `create table if not exists fitlab_state (
+  id text primary key,
+  closet jsonb not null default '[]'::jsonb,
+  saved_fits jsonb not null default '[]'::jsonb,
+  updated_at timestamptz not null default now()
+);
+grant all on table fitlab_state to anon, authenticated;
+alter table fitlab_state disable row level security;`;
+        try { await navigator.clipboard.writeText(sql); showToast('SQL copied!'); } catch (e) { showToast('Select and copy the SQL block.'); }
+      });
+      document.getElementById('btn-cloud-pull').addEventListener('click', async () => { saveCloudInputs(); await pullFromCloud(false); updateAiStatusUi(); });
+      document.getElementById('btn-cloud-push').addEventListener('click', async () => { saveCloudInputs(); await pushToCloud(false); updateAiStatusUi(); });
+      document.getElementById('btn-save-gemini-key').addEventListener('click', async () => {
+        saveCloudInputs();
+        updateAiStatusUi();
+        document.getElementById('modal-ai-settings').classList.add('hidden');
+        document.getElementById('modal-ai-settings').classList.remove('flex');
+        if (state.supaUrl && state.supaKey) await pullFromCloud(false);
+        else showToast('Settings saved.');
+      });
+      document.getElementById('btn-clear-gemini-key').addEventListener('click', () => {
+        state.geminiKey = ''; state.supaUrl = ''; state.supaKey = ''; state.quickSyncMetaOnly = false;
+        document.getElementById('input-gemini-key').value = '';
+        document.getElementById('input-supa-url').value = '';
+        document.getElementById('input-supa-key').value = '';
+        document.getElementById('toggle-quick-sync').checked = false;
+        try {
+          localStorage.removeItem(STORAGE_KEYS.apiKey);
+          localStorage.removeItem(STORAGE_KEYS.supaUrl);
+          localStorage.removeItem(STORAGE_KEYS.supaKey);
+          localStorage.removeItem(STORAGE_KEYS.quickSync);
+        } catch (e) {}
+        setCloudStatus('Local Only');
+        updateAiStatusUi();
+        document.getElementById('modal-ai-settings').classList.add('hidden');
+        document.getElementById('modal-ai-settings').classList.remove('flex');
+        showToast('Cleared AI & Cloud keys.');
+      });
+
+      const modalIds = [
+        'modal-add-piece',
+        'modal-ai-settings',
+        'modal-import-export',
+        'modal-batch-upload'
+      ];
+      const hideModal = (modal) => {
+        if (!modal) return;
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      };
+      modalIds.forEach(id => {
+        const modal = document.getElementById(id);
+        if (!modal) return;
+        modal.addEventListener('click', e => {
+          if (e.target === modal) hideModal(modal);
+        });
+      });
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+          modalIds.forEach(id => hideModal(document.getElementById(id)));
+        }
+      });
+
+      // Import / Export Modal
+      document.getElementById('btn-open-import-export').addEventListener('click', () => {
+        document.getElementById('textarea-io-json').value = '';
+        document.getElementById('modal-import-export').classList.remove('hidden');
+        document.getElementById('modal-import-export').classList.add('flex');
+      });
+      document.getElementById('btn-close-io-modal').addEventListener('click', () => {
+        document.getElementById('modal-import-export').classList.add('hidden');
+        document.getElementById('modal-import-export').classList.remove('flex');
+      });
+      document.getElementById('btn-export-tags-json').addEventListener('click', () => {
+        const light = state.closet.map(({ photo, ...rest }) => rest);
+        document.getElementById('textarea-io-json').value = JSON.stringify(light, null, 2);
+        showToast('Loaded tags-only JSON (photos excluded for easy copy-paste).');
+      });
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        document.getElementById('textarea-io-json').value = JSON.stringify(state.closet, null, 2);
+        showToast('Current full closet loaded into box.');
+      });
+      document.getElementById('btn-reset-starter').addEventListener('click', () => {
+        state.closet = [];
+        state.mutedIds.clear();
+        state.tripCapsule.packedIds = [];
+        state.tripCapsule.active = false;
+        saveTripCapsule();
+        safeSave(STORAGE_KEYS.closet, state.closet);
+        renderTripCapsuleBar();
+        renderClosetGrid();
+        renderAnchorDropdown();
+        generateOutfit(false);
+        document.getElementById('modal-import-export').classList.add('hidden');
+        document.getElementById('modal-import-export').classList.remove('flex');
+        showToast('Closet cleared.');
+      });
+      document.getElementById('btn-import-json').addEventListener('click', () => {
+        try {
+          const parsed = JSON.parse(document.getElementById('textarea-io-json').value);
+          if (!Array.isArray(parsed)) throw new Error('Must be a JSON array');
+          const normalized = parsed.map((item, idx) => normalizeItem(item, idx));
+          let updatedCount = 0;
+          let addedCount = 0;
+          const nextCloset = [...state.closet];
+          normalized.forEach(imp => {
+            const matchIdx = nextCloset.findIndex(existing =>
+              (imp.id && existing.id === imp.id) ||
+              existing.name.trim().toLowerCase() === imp.name.trim().toLowerCase()
+            );
+            if (matchIdx !== -1) {
+              nextCloset[matchIdx] = {
+                ...nextCloset[matchIdx],
+                ...imp,
+                id: nextCloset[matchIdx].id,
+                photo: imp.photo || nextCloset[matchIdx].photo || null
+              };
+              updatedCount += 1;
+            } else {
+              nextCloset.unshift(imp);
+              addedCount += 1;
+            }
+          });
+          state.closet = nextCloset;
+          safeSave(STORAGE_KEYS.closet, state.closet);
+          renderTripCapsuleBar();
+          renderClosetGrid();
+          renderAnchorDropdown();
+          generateOutfit(false);
+          document.getElementById('modal-import-export').classList.add('hidden');
+          document.getElementById('modal-import-export').classList.remove('flex');
+          showToast(`Updated ${updatedCount}, added ${addedCount} item(s)!`);
+        } catch (err) { showToast('Invalid JSON format.'); }
+      });
+    }
+
+    // ==================== SECOND-BEST ALTERNATIVES & GAP FINDER ====================
+    function renderAlternativesPanel(fit, occasion, weather) {
+      const panel = document.getElementById('alternatives-panel');
+      const list = document.getElementById('alternatives-list');
+      if (!panel || !list) return;
+
+      const activePool = getActiveClosetPool();
+      const targetVibes = getTargetVibes(occasion);
+      const slotsToCheck = ['top', 'bottom', 'footwear', 'outerwear'];
+      const rows = [];
+
+      slotsToCheck.forEach(cat => {
+        const currentItem = fit[cat];
+        if (!currentItem) return;
+        const pool = activePool.filter(i => i.category === cat && !state.mutedIds.has(i.id) && i.id !== currentItem.id);
+        if (!pool.length) return;
+        const ranked = pool
+          .map(item => ({ item, score: scoreItem(item, occasion, weather, null, targetVibes, { bottom: fit.bottom, footwear: fit.footwear }) }))
+          .sort((a, b) => b.score - a.score);
+        const runnerUp = ranked[0].item;
+        rows.push(`
+          <div class="flex items-center justify-between gap-2 rounded-xl border border-white/5 bg-zinc-900/70 px-3 py-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="rounded bg-zinc-800 px-1.5 py-0.5 text-[9px] uppercase tracking-wider text-zinc-400">${CATEGORY_LABELS[cat]}</span>
+                <span class="truncate font-medium text-zinc-200">${escapeHtml(runnerUp.name)}</span>
+              </div>
+              <p class="mt-0.5 truncate text-[10px] text-zinc-500 capitalize">${escapeHtml(runnerUp.color)} &middot; ${escapeHtml(runnerUp.fit)} &middot; swap for ${escapeHtml(currentItem.name)}</p>
+            </div>
+            <button type="button" class="btn-swap-runnerup shrink-0 rounded-lg bg-zinc-800 px-2.5 py-1 text-[10px] font-medium text-zinc-100 hover:bg-zinc-700" data-cat="${cat}" data-id="${escapeHtml(runnerUp.id)}">Swap</button>
+          </div>
+        `);
+      });
+
+      if (!rows.length) {
+        panel.classList.add('hidden');
+        return;
+      }
+      panel.classList.remove('hidden');
+      list.innerHTML = rows.join('');
+    }
+
+    function renderGapPanel(occasion, weather) {
+      const container = document.getElementById('gap-content');
+      if (!container) return;
+
+      const items = getActiveClosetPool();
+      const hasLightBottom = items.some(i => i.category === 'bottom' && (i.weight === 'light' || i.climate === 'hot'));
+      const hasLayer = items.some(i => i.category === 'outerwear');
+      const hasCollar = items.some(i => i.category === 'top' && (i.collar === 'polo' || i.collar === 'button'));
+      const hasSmartShoe = items.some(i => i.category === 'footwear' && (i.fit === 'structured' || (i.vibes || []).includes('smart')));
+      const hasGorpShoe = items.some(i => i.category === 'footwear' && (i.fit === 'chunky' || (i.vibes || []).includes('gorpcore')));
+      const hasBelt = items.some(i => i.category === 'belt');
+
+      let suggestion = null;
+      if (occasion === 'smart' && !hasCollar) {
+        suggestion = { name: 'Navy Knit Polo or Crisp Oxford Shirt', reason: 'Unlocks sharper Smart Casual pairings with your existing trousers and footwear.' };
+      } else if (occasion === 'smart' && !hasSmartShoe) {
+        suggestion = { name: 'Black Leather Derby or Loafer', reason: 'Grounds Smart Casual fits with structured weight instead of sneakers.' };
+      } else if (weather === 'cool' && !hasLayer) {
+        suggestion = { name: 'Charcoal Work Jacket or Textured Overshirt', reason: 'Gives you a clean layering piece for cool weather and heavy AC.' };
+      } else if (weather === 'hot' && !hasLightBottom) {
+        suggestion = { name: 'Black Lightweight Pleated Wide Pants', reason: 'Adds breathable drape for warm, humid days without sacrificing silhouette.' };
+      } else if (occasion === 'gorpcore' && !hasGorpShoe) {
+        suggestion = { name: 'Technical Trail Runner (Neutral Grey/White)', reason: 'Anchors wide pants and sling bags for an authentic gorpcore profile.' };
+      } else if (!hasBelt) {
+        suggestion = { name: 'Minimal Black Leather Belt', reason: 'Ties tucked tops and leather footwear together across everyday and evening fits.' };
+      } else if (!hasLayer) {
+        suggestion = { name: 'Olive Cotton Overshirt', reason: 'Works as an open third piece over tees for instant depth across 3+ vibes.' };
+      } else {
+        suggestion = { name: 'Ecru / Off-White Heavyweight Boxy Tee', reason: 'Softens dark monochrome outfits and pairs effortlessly with indigo, black, and olive bottoms.' };
+      }
+
+      container.innerHTML = `
+        <div class="rounded-xl border border-white/5 bg-zinc-900/70 p-3 space-y-2">
+          <div class="text-xs font-semibold text-zinc-100">${escapeHtml(suggestion.name)}</div>
+          <p class="text-[11px] leading-relaxed text-zinc-400">${escapeHtml(suggestion.reason)}</p>
+        </div>
+      `;
+    }
+
+    // ==================== WIRE RUNNER-UP SWAP LISTENER ====================
+    function setupPrototypeEvents() {
+      // Runner-Up Swap click handler
+      document.getElementById('alternatives-list').addEventListener('click', e => {
+        const btn = e.target.closest('.btn-swap-runnerup');
+        if (!btn || !state.currentFit) return;
+        const cat = btn.dataset.cat;
+        const item = state.closet.find(i => i.id === btn.dataset.id);
+        if (!item) return;
+
+        const anchorSelect = document.getElementById('select-anchor');
+        const anchorItem = anchorSelect.value !== 'auto' ? state.closet.find(i => i.id === anchorSelect.value) : null;
+        if (anchorItem && anchorItem.category === cat) {
+          anchorSelect.value = 'auto';
+        }
+
+        state.currentFit[cat] = item;
+        state.lockedSlots[cat] = true;
+
+        if ((cat === 'bottom' || cat === 'footwear') && !state.lockedSlots.belt && (!anchorItem || anchorItem.category !== 'belt')) {
+          const newBottom = state.currentFit.bottom;
+          const newFootwear = state.currentFit.footwear;
+          const skipBelt = isElasticOrDrawstringBottom(newBottom);
+          if (!state.includeAccessories || skipBelt) {
+            state.currentFit.belt = null;
+          } else {
+            const targetVibes = getTargetVibes(state.occasion);
+            state.currentFit.belt = pickRanked('belt', state.occasion, state.weather, null, targetVibes, state.slotOffsets.belt || 0, {
+              bottom: newBottom,
+              footwear: newFootwear
+            });
+          }
+        }
+
+        renderOutfitGrid(state.currentFit);
+        renderReasoning(state.currentFit, state.occasion, state.weather);
+        showToast(`Swapped to ${item.name}!`);
+      });
+    }
+
+    initState();
+    setupEvents();
+    setupPrototypeEvents();
+    updateAiStatusUi();
+    renderTripCapsuleBar();
+    renderAnchorDropdown();
+    renderClosetGrid();
+    renderSavedFits();
+    generateOutfit(false);
+    if (state.supaUrl && state.supaKey) pullFromCloud(true);
+  </script>
+</body>
+</html>
