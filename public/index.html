@@ -169,7 +169,7 @@
               <div id="palette-strip" class="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-zinc-400"></div>
               <div id="silhouette-strip" class="mt-1 text-[11px] text-zinc-500 capitalize"></div>
             </div>
-            <button id="btn-save-fit" class="rounded-lg border border-white/10 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:border-white/25 hover:text-white">
+            <button id="btn-save-fit" class="shrink-0 rounded-lg border border-white/10 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:border-white/25 hover:text-white">
               Save Fit
             </button>
           </div>
@@ -1325,7 +1325,7 @@
       renderAnchorDropdown();
       renderClosetGrid();
       generateOutfit(false);
-      showToast(`Auto-packed ${allPacked.length} pieces for ${days} days!`);
+      showToast(`Auto-packed ${allPacked.length} piece${allPacked.length === 1 ? '' : 's'} for ${days} days!`);
     }
 
     function analyzeTripCapsule() {
@@ -1802,22 +1802,33 @@
       const wearablePieces = [fit.top, fit.outerwear, fit.bottom, fit.footwear, fit.accessory, fit.belt, fit.bag, fit.eyewear].filter(Boolean);
       const wearingShorts = isShortsBottom(fit.bottom);
 
+      const withFit = (piece) => {
+        if (!piece) return '';
+        const f = (piece.fit || '').toLowerCase();
+        const n = (piece.name || '').toLowerCase();
+        return f && !n.includes(f) ? `${piece.fit} ${piece.name}` : piece.name;
+      };
+
       if (fit.top && fit.bottom) {
         const topFit = fit.top.fit;
         const botFit = fit.bottom.fit;
+        const topLabel = withFit(fit.top);
+        const botLabel = withFit(fit.bottom);
         let silDesc = '';
         if ((botFit === 'wide' || botFit === 'baggy') && (topFit === 'slim' || topFit === 'regular' || topFit === 'relaxed')) {
-          silDesc = `A ${topFit} ${fit.top.name} keeps the upper body tidy to balance the generous volume of the ${botFit} ${fit.bottom.name}.`;
+          silDesc = `A ${topLabel} keeps the upper body tidy to balance the generous volume of the ${botLabel}.`;
         } else if ((botFit === 'wide' || botFit === 'baggy') && topFit === 'oversized') {
-          silDesc = `Doubling up an oversized ${fit.top.name} with ${botFit} ${fit.bottom.name} leans into an intentional, relaxed streetwear drape.`;
+          silDesc = `Doubling up an ${topLabel} with ${botLabel} leans into an intentional, relaxed streetwear drape.`;
         } else if (botFit === 'straight' && (topFit === 'relaxed' || topFit === 'oversized')) {
-          silDesc = `The boxy ${topFit} ${fit.top.name} adds easy upper-body volume over the clean vertical line of the straight ${fit.bottom.name}.`;
+          silDesc = `The boxy ${topLabel} adds easy upper-body volume over the clean vertical line of the ${botLabel}.`;
         } else {
-          silDesc = `Pairing the ${topFit} ${fit.top.name} with ${botFit} ${fit.bottom.name} builds a clean, proportional column.`;
+          silDesc = `Pairing the ${topLabel} with ${botLabel} builds a clean, proportional column.`;
         }
 
         const weightNote = fit.bottom.weight === 'light'
-          ? ` Lightweight fabric keeps airflow moving in ${weatherLabels[weather] || weather}.`
+          ? (weather === 'cool'
+              ? ` Lightweight fabric keeps the drape fluid, though an outer layer helps balance the chill in ${weatherLabels[weather] || weather}.`
+              : ` Lightweight fabric keeps airflow moving in ${weatherLabels[weather] || weather}.`)
           : fit.bottom.weight === 'heavy'
           ? (weather === 'hot'
               ? ` Heavyweight cloth holds sharp structure, though breathability stays modest in ${weatherLabels[weather] || weather}.`
@@ -1853,7 +1864,9 @@
         const heavyBottomInHeat = weather === 'hot' && (fit.bottom?.weight === 'heavy' || fit.footwear?.weight === 'heavy');
         lines.push({
           title: 'Layering & Climate',
-          body: heavyBottomInHeat
+          body: weather === 'cool'
+            ? `No outer layer matched this fit—add a jacket or overshirt to stay comfortable in ${weatherLabels[weather] || weather}.`
+            : heavyBottomInHeat
             ? `Skipped extra outer layers to offset the heavier lower half in ${weatherLabels[weather] || weather}.`
             : `Kept outer layers off to stay cool and breathable in ${weatherLabels[weather] || weather}.`
         });
@@ -3102,6 +3115,7 @@
           upsertClosetItemToCloud(newPiece);
           renderClosetGrid();
           renderAnchorDropdown();
+          generateOutfit(false);
           closeAddModal();
           showToast(`Added "${newPiece.name}" to your closet.`);
         }
