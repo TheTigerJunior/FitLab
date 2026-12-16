@@ -729,6 +729,7 @@
     const VALID_DETAILS = ['solid', 'textured', 'patterned', 'distressed'];
     const VALID_COLLARS = ['none', 'crew', 'wide', 'polo', 'button'];
     const DEFAULT_SUPA_URL = 'https://qbdneifhvfcnnalmyyjy.supabase.co';
+    const DEFAULT_SUPA_KEY = 'sb_publishable_XxZNiA1nAe41c0bUK7WgtQ_Luhebp2b';
 
     const STORAGE_KEYS = {
       closet: 'fitlab_closet_v1',
@@ -760,7 +761,7 @@
       },
       geminiKey: '',
       supaUrl: DEFAULT_SUPA_URL,
-      supaKey: '',
+      supaKey: DEFAULT_SUPA_KEY,
       user: null,
       activeTab: 'studio',
       occasion: 'basics',
@@ -913,7 +914,7 @@
       try {
         state.geminiKey = localStorage.getItem(STORAGE_KEYS.apiKey) || '';
         state.supaUrl = (localStorage.getItem(STORAGE_KEYS.supaUrl) || DEFAULT_SUPA_URL).replace(/\/+$/, '');
-        state.supaKey = localStorage.getItem(STORAGE_KEYS.supaKey) || '';
+        state.supaKey = localStorage.getItem(STORAGE_KEYS.supaKey) || DEFAULT_SUPA_KEY;
       } catch (e) { state.geminiKey = ''; }
       updateStorageMeter();
     }
@@ -3185,7 +3186,7 @@
       const saveCloudInputs = () => {
         state.geminiKey = document.getElementById('input-gemini-key').value.trim();
         state.supaUrl = (document.getElementById('input-supa-url').value.trim() || DEFAULT_SUPA_URL).replace(/\/+$/, '');
-        state.supaKey = document.getElementById('input-supa-key').value.trim();
+        state.supaKey = document.getElementById('input-supa-key').value.trim() || DEFAULT_SUPA_KEY;
         try {
           localStorage.setItem(STORAGE_KEYS.apiKey, state.geminiKey);
           localStorage.setItem(STORAGE_KEYS.supaUrl, state.supaUrl);
@@ -3218,10 +3219,10 @@
         else showToast('Settings saved! Click Sign In to sync with your account.');
       });
       document.getElementById('btn-clear-gemini-key').addEventListener('click', () => {
-        state.geminiKey = ''; state.supaUrl = DEFAULT_SUPA_URL; state.supaKey = '';
+        state.geminiKey = ''; state.supaUrl = DEFAULT_SUPA_URL; state.supaKey = DEFAULT_SUPA_KEY;
         document.getElementById('input-gemini-key').value = '';
         document.getElementById('input-supa-url').value = DEFAULT_SUPA_URL;
-        document.getElementById('input-supa-key').value = '';
+        document.getElementById('input-supa-key').value = DEFAULT_SUPA_KEY;
         try {
           localStorage.removeItem(STORAGE_KEYS.apiKey);
           localStorage.removeItem(STORAGE_KEYS.supaUrl);
