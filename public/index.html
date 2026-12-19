@@ -1445,11 +1445,12 @@
       else if (/\b(watch|chronograph|tissot|casio|seiko|necklace|chain|ring|bracelet|pendant|wallet|billfold)\b/.test(t)) out.category = 'accessory';
       else if (/\b(bag|sling|slingbag|tote|backpack|crossbody|messenger|duffel|weekender|pouch|satchel|cap|hat|beanie)\b/.test(t)) out.category = 'bag';
       else if (/\b(perfume|parfum|eau de|cologne|fragrance|elixir|edt|edp|mist|hawas|armaf|lattafa|kahf)\b/.test(t)) out.category = 'fragrance';
-      else if (/\b(shoes?|sneakers?|runners?|trainers?|boots?|derb(?:y|ies)|loafers?|mules?|slides?|sandals?|birkenstocks?|clogs?|wallabees?|samba|martens|1460|1461|salomon|xt-quest|new balance|990v\d|asics|gel-kayano|converse|chuck 70|vans|old skool|air force 1|af1|jordan|dunk)\b/.test(t) || (/\bblazer\s+(mid|low|77|vintage)\b/.test(t))) out.category = 'footwear';
-      else if (/\b(flannel|jacket|overshirt|hoodie|zip[- ]?up|cardigan|coat|overcoat|trench|peacoat|puffer|windbreaker|anorak|shell|parka|blouson|vest|gilet|trucker|chore|blazer)\b/.test(t)) out.category = 'outerwear';
+      else if (/\b(shoes?|sneakers?|runners?|trainers?|boots?|derb(?:y|ies)|loafers?|mules?|slides?|sandals?|birkenstocks?|clogs?|wallabees?|samba|gazelle|campus|spezial|club c|reebok|martens|1460|1461|salomon|xt-quest|new balance|990v\d|asics|gel-kayano|converse|chuck 70|vans|old skool|air force 1|af1|jordan|dunk)\b/.test(t) || (/\bblazer\s+(mid|low|77|vintage)\b/.test(t))) out.category = 'footwear';
+      else if (/\b(flannel|jacket|overshirt|hoodie|hooded sweatshirt|zip[- ]?up|cardigan|coat|overcoat|trench|peacoat|puffer|windbreaker|anorak|shell|parka|blouson|vest|gilet|trucker|chore|blazer)\b/.test(t)) out.category = 'outerwear';
       else if (/\b(jeans?|pants?|trousers?|slacks|trunks|sweatpants?|joggers?|cargos?|chinos?|jorts|bermudas?|sweatshorts?|13mwz|denim)\b/.test(t) || (/\bkhakis?\b/.test(t) && !/\b(shirt|tee|t-shirt|tshirt|polo)\b/.test(t)) || (/\bshorts?\b/.test(t) && !/\bshort[- ]?sleeve\b/.test(t))) out.category = 'bottom';
-      else if (/\b(tee|t-shirt|tshirt|shirt|polo|henley|sweater|jumper|crewneck|sweatshirt|quarter[- ]?zip|half[- ]?zip|knit|tank|singlet|longsleeve|jersey|turtleneck|rash guard)\b/.test(t) || (/\btop\b/.test(t) && !/\b(low|mid|high)[- ]?top\b/.test(t))) out.category = 'top';
+      else if (/\b(tee|t-shirt|tshirt|shirt|oxford|button[- ]?down|button[- ]?up|polo|henley|sweater|jumper|crewneck|sweatshirt|quarter[- ]?zip|half[- ]?zip|knit|tank|singlet|longsleeve|jersey|turtleneck|rash guard)\b/.test(t) || (/\btop\b/.test(t) && !/\b(low|mid|high)[- ]?top\b/.test(t))) out.category = 'top';
 
+      const tc = t.replace(/\bstone island\b/g, '');
       const multiColorRules = [
         ['washedblack', /\b(washed black|faded black|charcoal black|vintage black)\b/],
         ['offwhite', /\b(off[- ]?white|natural white|ecru|cream|sail|ivory|chalk)\b/],
@@ -1463,12 +1464,12 @@
         ['chocolate', /\b(dark brown|chocolate|espresso)\b/],
         ['stone', /\b(stone|beige|sand|oatmeal|taupe)\b/],
         ['khaki', /\b(khaki)\b/],
-        ['tan', /\b(tan|camel|tobacco|cognac|suede brown)\b/],
+        ['tan', /\b(tan|camel|tobacco|cognac)\b/],
         ['navy', /\b(navy blue|navy|midnight blue)\b/]
       ];
       let matchedMulti = false;
       for (const [cName, regex] of multiColorRules) {
-        if (regex.test(t)) {
+        if (regex.test(tc)) {
           out.color = (cName === 'midblue') ? 'indigo' : cName;
           matchedMulti = true;
           break;
@@ -1480,7 +1481,7 @@
           ['black', /\b(black)\b/],
           ['charcoal', /\b(gr[ae]y)\b/],
           ['navy', /\b(navy)\b/],
-          ['indigo', /\b(indigo|blue|denim|washed)\b/],
+          ['indigo', /\b(indigo|blue)\b/],
           ['olive', /\b(olive|green)\b/],
           ['brown', /\b(brown|suede)\b/],
           ['burgundy', /\b(red|burgundy|oxblood|cherry|maroon)\b/],
@@ -1488,12 +1489,13 @@
         ];
         let earliestIdx = Infinity;
         for (const [cName, regex] of singleColorRules) {
-          const m = regex.exec(t);
+          const m = regex.exec(tc);
           if (m && m.index < earliestIdx) {
             earliestIdx = m.index;
             out.color = cName;
           }
         }
+        if (!out.color && /\b(denim|washed)\b/.test(t)) out.color = 'indigo';
       }
 
       if (/\b(crop|cropped)\b/.test(t)) out.fit = 'cropped';
@@ -1505,13 +1507,13 @@
       else if (/\b(oversized|boxy|drop[- ]?shoulder|dropped shoulder)\b/.test(t)) out.fit = 'oversized';
       else if (/\b(straight|13mwz)\b/.test(t)) out.fit = 'straight';
       else if (/\b(fitted|slim|tailored|compression|athletic|skinny|muscle)\b/.test(t)) out.fit = 'slim';
-      else if (/\b(salomon|xt-quest|chunky)\b/.test(t)) out.fit = 'chunky';
+      else if (/\b(salomon|xt-quest|990v\d|hoka|bondi|chunky)\b/.test(t)) out.fit = 'chunky';
       else if (/\b(1460|boot|structured|mie)\b/.test(t)) out.fit = 'structured';
       else if (/\b(relaxed|carpenter|cargo|pleated)\b/.test(t)) out.fit = 'relaxed';
       else if (/\b(polo|1461|samba|belt|shades|henley)\b/.test(t)) out.fit = 'regular';
 
-      if (/\b(airism|air|polyester|linen|seersucker|mesh|breezy|ultra-light|lightweight|nylon|poplin|rayon|viscose|dri-fit|silk)\b/.test(t)) out.weight = 'light';
-      else if (/\b(13mwz|carpenter|flannel|1460|boot|leather|selvedge|heavyweight|heavy|rigid|mie|canvas|fleece|wool|twill|french terry|terry|denim|gore-tex)\b/.test(t)) out.weight = 'heavy';
+      if (/\b(down|puffer|nuptse|waxed|sherpa|double knee|874|raw indigo|13mwz|carpenter|flannel|1460|boot|leather|selvedge|heavyweight|heavy|rigid|mie|canvas|wool|twill|french terry|terry|denim|gore-tex|501|505|517)\b/.test(t) || (/\bfleece\b/.test(t) && !/\btech fleece\b/.test(t))) out.weight = 'heavy';
+      else if (/\b(airism|air|polyester|linen|seersucker|mesh|breezy|ultra-light|lightweight|nylon|poplin|rayon|viscose|dri-fit|silk)\b/.test(t)) out.weight = 'light';
       else if (out.category) out.weight = 'mid';
 
       const isAllSeasonAcc = out.category === 'belt' || out.category === 'accessory' || out.category === 'bag';
@@ -1521,23 +1523,24 @@
       } else if (isAllSeasonAcc) {
         out.climate = 'all';
         if (out.category === 'belt' && out.weight === 'heavy') out.weight = 'mid';
-      } else if (out.weight === 'light' || /\b(hot|humid|breathable|summer|tee|polo|shades)\b/.test(t)) out.climate = 'hot';
-      else if (out.weight === 'heavy' || /\b(cool|flannel|jacket|1460|boots?|sweatpants?)\b/.test(t)) out.climate = 'cool';
+      } else if (out.weight === 'light' || /\b(hot|humid|breathable|summer|tee|polo|shades|acqua di gio|profondo|fresh|citrus|aquatic)\b/.test(t)) out.climate = 'hot';
+      else if (out.weight === 'heavy' || /\b(cool|heattech|down|puffer|nuptse|flannel|jacket|1460|boots?|sweatpants?)\b/.test(t)) out.climate = 'cool';
       else if (out.category) out.climate = 'all';
 
       if (/\b(paint|splatter|distressed|ripped|acid|faded)\b/.test(t)) out.detail = 'distressed';
       else if (/\b(flannel|plaid|check|striped|stripe|graphic|harley|print)\b/.test(t)) out.detail = 'patterned';
-      else if (/\b(panel|panelled|suede|corduroy|ribbed|knit|waffle)\b/.test(t)) out.detail = 'textured';
+      else if (/\b(pique|woven|webbing|suede|corduroy|ribbed|knit|waffle)\b/.test(t)) out.detail = 'textured';
       else out.detail = 'solid';
 
-      if (/\b(polo|camp collar|cuban)\b/.test(t)) out.collar = 'polo';
-      else if (/\b(flannel|button|oxford|overshirt|dress shirt|henley|mandarin)\b/.test(t)) out.collar = 'button';
+      if (/\b(flannel|button[- ]?down|button[- ]?up|button|oxford|broadcloth|overshirt|dress shirt|camp shirt|open collar|cuban|henley|mandarin|chore|detroit|trucker)\b/.test(t) || (/\b(linen|silk)\b/.test(t) && /\bshirt\b/.test(t))) out.collar = 'button';
+      else if (/\b(polo|camp collar)\b/.test(t) && !/\b(puffer|vest|jacket|coat|shirt)\b/.test(t.replace(/polo shirt/g, ''))) out.collar = 'polo';
       else if (/\b(big neck|wide neck|scoop|open neck|boat|v[- ]?neck)\b/.test(t)) out.collar = 'wide';
-      else if (/\b(mock neck|turtleneck|quarter[- ]?zip|half[- ]?zip)\b/.test(t)) out.collar = 'crew';
+      else if (/\b(mock neck|turtleneck|quarter[- ]?zip|half[- ]?zip|crewneck|crew neck)\b/.test(t)) out.collar = 'crew';
+      else if (/\b(puffer|vest|gilet|bomber|windbreaker|rain jacket|torrentshell|down jacket|anorak|shell|parka|trench|overcoat)\b/.test(t)) out.collar = 'none';
       else if (out.category === 'top' || out.category === 'outerwear') out.collar = 'crew';
       else out.collar = 'none';
 
-      if (/\b(salomon|xt-quest|nylon|sling|technical|cargo|gore-tex|anorak|shell)\b/.test(t)) out.vibes.push('gorpcore');
+      if (/\b(salomon|xt-quest|asics|gel-kayano|nylon|sling|technical|cargo|gore-tex|anorak|shell)\b/.test(t)) out.vibes.push('gorpcore');
       if (/\b(13mwz|martens|1460|mie|vintage|flannel|wrangler|samba|chore|selvedge|wool)\b/.test(t)) out.vibes.push('heritage');
       if (/\b(crop|cropped|boxy|flared|flare|jorts|zip[- ]?up|balloon|paint|baggy|oversized|drop[- ]?shoulder|blazer|shades|street)\b/.test(t)) out.vibes.push('street');
       if (/\b(polo|camp collar|cuban|linen|1461|tissot|chronograph|dress|oxford|loafer|quarter[- ]?zip|smart|elixir)\b/.test(t)) out.vibes.push('smart');
