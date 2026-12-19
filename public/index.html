@@ -2169,7 +2169,7 @@
         return `
           <div class="flex flex-col items-center text-center">
             <div class="flex ${sizeClass} items-center justify-center rounded-xl bg-zinc-900/50 p-1.5 border border-white/5">${inner}</div>
-            <span class="mt-1 text-[11px] font-medium text-zinc-200 max-w-[130px] truncate">${escapeHtml(item.name)}</span>
+            <span class="mt-1 text-[11px] font-medium text-zinc-200 max-w-[144px] leading-tight line-clamp-2">${escapeHtml(item.name)}</span>
             <span class="text-[10px] text-zinc-500 capitalize">${escapeHtml(item.fit || '')}</span>
           </div>
         `;
@@ -2207,13 +2207,21 @@
       c.font = '700 58px -apple-system, BlinkMacSystemFont, sans-serif';
       c.fillText(vibeName, 96, 200);
 
-      const pieces = [fit.top, fit.outerwear, fit.bottom, fit.footwear, fit.accessory, fit.belt, fit.bag, fit.fragrance].filter(Boolean).slice(0, 6);
-      let y = 290;
+      const pieces = [fit.top, fit.outerwear, fit.bottom, fit.footwear, fit.accessory, fit.belt, fit.bag, fit.eyewear, fit.fragrance].filter(Boolean);
+      const compact = pieces.length > 6;
+      const veryCompact = pieces.length > 8;
+      const cardH = veryCompact ? 84 : (compact ? 94 : 118);
+      const step = veryCompact ? 96 : (compact ? 108 : 136);
+      const radius = compact ? 18 : 24;
+      const dotR = veryCompact ? 20 : (compact ? 22 : 28);
+      const titleFont = veryCompact ? 24 : (compact ? 26 : 30);
+      const metaFont = veryCompact ? 18 : (compact ? 19 : 22);
+      let y = compact ? 254 : 280;
       pieces.forEach(item => {
         const hex = item.hex || COLOR_HEX[item.color] || '#3f3f46';
         c.fillStyle = '#18181b';
         c.beginPath();
-        c.roundRect(96, y, 888, 122, 24);
+        c.roundRect(96, y, 888, cardH, radius);
         c.fill();
         c.strokeStyle = 'rgba(255,255,255,0.08)';
         c.lineWidth = 2;
@@ -2221,20 +2229,21 @@
 
         c.fillStyle = hex;
         c.beginPath();
-        c.arc(164, y + 61, 28, 0, Math.PI * 2);
+        c.arc(160, y + cardH / 2, dotR, 0, Math.PI * 2);
         c.fill();
         c.strokeStyle = 'rgba(255,255,255,0.3)';
         c.stroke();
 
         c.fillStyle = '#f4f4f5';
-        c.font = '600 30px -apple-system, BlinkMacSystemFont, sans-serif';
-        const nm = item.name.length > 34 ? item.name.slice(0, 33) + '…' : item.name;
-        c.fillText(nm, 222, y + 54);
+        c.font = `600 ${titleFont}px -apple-system, BlinkMacSystemFont, sans-serif`;
+        const maxLen = veryCompact ? 42 : 38;
+        const nm = item.name.length > maxLen ? item.name.slice(0, maxLen - 1) + '…' : item.name;
+        c.fillText(nm, 214, y + (compact ? cardH * 0.44 : 52));
 
         c.fillStyle = '#a1a1aa';
-        c.font = '400 22px -apple-system, BlinkMacSystemFont, sans-serif';
-        c.fillText(`${(CATEGORY_LABELS[item.category] || item.category).toUpperCase()}  ·  ${(item.fit || '').toUpperCase()}  ·  ${(COLOR_LABELS[item.color] || item.color).toUpperCase()}`, 222, y + 90);
-        y += 140;
+        c.font = `400 ${metaFont}px -apple-system, BlinkMacSystemFont, sans-serif`;
+        c.fillText(`${(CATEGORY_LABELS[item.category] || item.category).toUpperCase()}  ·  ${(item.fit || '').toUpperCase()}  ·  ${(COLOR_LABELS[item.color] || item.color).toUpperCase()}`, 214, y + (compact ? cardH * 0.78 : 88));
+        y += step;
       });
 
       const footerTags = [];
@@ -2352,10 +2361,8 @@
         state.selectedClosetIds.clear();
       }
       if (selectModeBtn) {
-        selectModeBtn.textContent = state.closetSelectMode ? 'Cancel' : 'Select';
-        selectModeBtn.className = state.closetSelectMode
-          ? 'rounded-md border border-zinc-400/50 bg-zinc-800 px-2.5 py-1 text-[11px] font-medium text-zinc-100 transition'
-          : 'rounded-md border border-white/10 bg-zinc-900 px-2.5 py-1 text-[11px] font-medium text-zinc-400 transition hover:text-zinc-100';
+        selectModeBtn.textContent = 'Select';
+        selectModeBtn.classList.toggle('hidden', state.closetSelectMode);
       }
       if (bulkBar) {
         bulkBar.classList.toggle('hidden', !state.closetSelectMode);
@@ -3070,10 +3077,40 @@
       document.getElementById('btn-close-export-card').addEventListener('click', closeExportCard);
       document.getElementById('btn-cancel-export-card').addEventListener('click', closeExportCard);
       document.getElementById('btn-download-fit-card').addEventListener('click', () => {
-        const link = document.createElement('a');
-        link.download = `fitlab-${state.occasion || 'outfit'}.png`;
-        link.href = document.getElementById('fit-card-canvas').toDataURL('image/png');
-        link.click();
+        const canvas = document.getElementById('fit-card-canvas');
+        const filename = `fitlab-${state.occasion || 'outfit'}.png`;
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        canvas.toBlob(async blob => {
+          if (!blob) {
+            showToast('Could not generate image.');
+            return;
+          }
+          // iPhone / mobile: open native Share Sheet so user can tap "Save Image"
+          try {
+            const file = new File([blob], filename, { type: 'image/png' });
+            if (isIOS && navigator.canShare && navigator.canShare({ files: [file] })) {
+              await navigator.share({ files: [file], title: 'FitLab Fit Card' });
+              return;
+            }
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+          const url = URL.createObjectURL(blob);
+          if (isIOS) {
+            const win = window.open(url, '_blank');
+            if (!win) window.location.href = url;
+            showToast('Long-press the image to Save to Photos.');
+            setTimeout(() => URL.revokeObjectURL(url), 60000);
+            return;
+          }
+          const link = document.createElement('a');
+          link.download = filename;
+          link.href = url;
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 10000);
+        }, 'image/png');
       });
 
       document.getElementById('btn-save-fit').addEventListener('click', () => {
