@@ -57,13 +57,6 @@
           <span id="auth-status-dot" class="h-1.5 w-1.5 rounded-full bg-zinc-500"></span>
           <span id="auth-btn-label" class="max-w-[96px] truncate">Sign In</span>
         </button>
-        <button id="btn-open-ai-settings" class="flex items-center gap-1.5 rounded-lg border border-white/10 bg-zinc-900 px-2.5 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-white/25 hover:text-zinc-100" title="Cloud &amp; Storage Settings">
-          <span id="ai-status-dot" class="h-1.5 w-1.5 rounded-full bg-zinc-400"></span>
-          <span class="hidden sm:inline" id="ai-mode-label">Settings</span>
-        </button>
-        <button id="btn-quick-add" class="flex items-center gap-1 rounded-lg bg-zinc-100 px-3 py-1.5 text-xs font-semibold text-zinc-950 transition hover:bg-white">
-          <span>+ Add</span>
-        </button>
       </div>
     </div>
   </header>
@@ -157,53 +150,77 @@
         </div>
       </div>
 
-      <!-- Outfit Result Grid -->
-      <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div class="lg:col-span-7 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <div class="flex items-center gap-2">
-                <h2 id="fit-headline" class="text-base font-semibold text-zinc-100">Your Styled Fit</h2>
-                <span id="fit-trip-badge" class="hidden rounded-full border border-emerald-400/25 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-300">Trip Capsule</span>
-              </div>
-              <div id="palette-strip" class="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-zinc-400"></div>
-              <div id="silhouette-strip" class="mt-1 text-[11px] text-zinc-500 capitalize"></div>
+      <!-- Outfit Hero Stage -->
+      <div class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h2 id="fit-headline" class="text-base font-semibold text-zinc-100">Your Styled Fit</h2>
+              <span id="fit-trip-badge" class="hidden rounded-full border border-emerald-400/25 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-300">Trip Capsule</span>
             </div>
-            <button id="btn-save-fit" class="shrink-0 rounded-lg border border-white/10 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:border-white/25 hover:text-white">
+            <div id="palette-strip" class="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-zinc-400"></div>
+            <div id="silhouette-strip" class="mt-1 text-[11px] text-zinc-500 capitalize"></div>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <div class="inline-flex rounded-lg border border-white/10 bg-zinc-900 p-0.5">
+              <button id="btn-studio-grid" type="button" class="rounded-md px-2.5 py-1 text-[11px] font-medium bg-zinc-100 text-zinc-950 transition">Grid</button>
+              <button id="btn-studio-flatlay" type="button" class="rounded-md px-2.5 py-1 text-[11px] font-medium text-zinc-400 transition hover:text-zinc-100">Flatlay</button>
+            </div>
+            <button id="btn-export-fit-card" type="button" class="shrink-0 rounded-lg border border-white/10 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-white/25 hover:text-white">
+              Export Card
+            </button>
+            <button id="btn-save-fit" type="button" class="shrink-0 rounded-lg border border-white/10 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:border-white/25 hover:text-white">
               Save Fit
             </button>
           </div>
-
-          <div id="outfit-pieces-grid" class="grid grid-cols-2 gap-3 sm:grid-cols-3"></div>
         </div>
 
-        <div class="lg:col-span-5">
-          <div class="glass-card rounded-2xl p-5 space-y-4">
-            <div class="flex items-center justify-between border-b border-white/10 pb-3">
-              <h3 class="text-sm font-semibold text-zinc-100">Why This Works</h3>
-              <span id="reasoning-badge" class="rounded-full bg-zinc-800 px-2.5 py-0.5 text-[10px] font-medium text-zinc-400">Smart Engine</span>
-            </div>
+        <!-- 1-Second Glance Strip (60/30/10 Bar + Signal Pills) -->
+        <div id="fit-glance-strip" class="hidden glass-card rounded-2xl px-4 py-3 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div id="fit-signal-pills" class="flex flex-wrap items-center gap-1.5"></div>
+            <span id="fit-undertone-label" class="text-[10px] font-medium uppercase tracking-wider text-zinc-400"></span>
+          </div>
+          <div id="fit-ratio-bar" class="flex h-2 w-full overflow-hidden rounded-full bg-zinc-800"></div>
+        </div>
 
-            <div id="reasoning-loading" class="hidden py-8 text-center text-xs text-zinc-400">
-              <div class="mx-auto mb-2 h-5 w-5 animate-spin rounded-full border-2 border-zinc-300 border-t-transparent"></div>
+        <!-- Hero Outfit Views -->
+        <div id="outfit-pieces-grid" class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4"></div>
+        <div id="outfit-flatlay-view" class="hidden flex-col items-center justify-center rounded-2xl border border-white/10 bg-zinc-950/60 py-8 px-4 gap-3"></div>
+
+        <!-- Collapsed Stylist Notes Drawer (Progressive Disclosure) -->
+        <details id="stylist-notes-drawer" class="glass-card rounded-2xl group">
+          <summary class="flex cursor-pointer list-none items-center justify-between px-4 py-3 select-none">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-semibold text-zinc-200">Stylist notes</span>
+              <span id="reasoning-badge" class="rounded-full bg-zinc-800 px-2 py-0.5 text-[10px] font-medium text-zinc-400">Smart Engine</span>
+            </div>
+            <span class="text-xs text-zinc-500 transition-transform group-open:rotate-180">&#9662;</span>
+          </summary>
+          <div class="border-t border-white/10 px-4 pb-4 pt-3">
+            <div id="reasoning-loading" class="hidden py-4 text-center text-xs text-zinc-400">
+              <div class="mx-auto mb-2 h-4 w-4 animate-spin rounded-full border-2 border-zinc-300 border-t-transparent"></div>
               Analyzing...
             </div>
-
-            <div id="reasoning-content" class="space-y-3 text-sm leading-relaxed text-zinc-300"></div>
+            <div id="reasoning-content" class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 text-sm leading-relaxed text-zinc-300"></div>
           </div>
+        </details>
 
-          <div id="alternatives-panel" class="glass-card rounded-2xl p-5 space-y-3 mt-4 hidden">
-            <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
-              <h3 class="text-sm font-semibold text-zinc-100">Second-Best Alternatives</h3>
-              <span class="rounded-full bg-zinc-800 px-2.5 py-0.5 text-[10px] font-medium text-zinc-400">In-Closet</span>
+        <!-- Secondary Panels: Alternatives & Gap Finder -->
+        <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <div id="alternatives-panel" class="glass-card rounded-2xl p-4 space-y-3 hidden">
+            <div class="flex items-center justify-between border-b border-white/10 pb-2">
+              <h3 class="text-xs font-semibold text-zinc-200">Second-Best Alternatives</h3>
+              <span class="rounded-full bg-zinc-800 px-2 py-0.5 text-[10px] font-medium text-zinc-400">In-Closet</span>
             </div>
             <div id="alternatives-list" class="space-y-2 text-xs"></div>
           </div>
 
-          <div id="gap-panel" class="glass-card rounded-2xl p-5 space-y-3 mt-4">
-            <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
-              <h3 class="text-sm font-semibold text-zinc-100">Missing Piece Idea</h3>
-              <span class="rounded-full bg-zinc-800 px-2.5 py-0.5 text-[10px] font-medium text-zinc-400">Gap Finder</span>
+          <div id="gap-panel" class="glass-card rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between border-b border-white/10 pb-2">
+              <h3 class="text-xs font-semibold text-zinc-200">Missing Piece Idea</h3>
+              <span class="rounded-full bg-zinc-800 px-2 py-0.5 text-[10px] font-medium text-zinc-400">Gap Finder</span>
             </div>
             <div id="gap-content" class="space-y-2 text-xs text-zinc-300"></div>
           </div>
@@ -252,9 +269,25 @@
             <button class="closet-vibe-filter rounded-md px-2.5 py-1 text-[11px] font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-100" data-vibe="smart">Smart Casual</button>
           </div>
 
-          <button type="button" id="btn-closet-packed-only" class="rounded-md border border-white/10 bg-zinc-900 px-2.5 py-1 text-[11px] font-medium text-zinc-400 transition hover:text-zinc-100">
-            Trip Bag Only (0)
-          </button>
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="btn-closet-packed-only" class="rounded-md border border-white/10 bg-zinc-900 px-2.5 py-1 text-[11px] font-medium text-zinc-400 transition hover:text-zinc-100">
+              Trip Bag Only (0)
+            </button>
+            <button type="button" id="btn-closet-select-mode" class="rounded-md border border-white/10 bg-zinc-900 px-2.5 py-1 text-[11px] font-medium text-zinc-400 transition hover:text-zinc-100">
+              Select
+            </button>
+          </div>
+        </div>
+
+        <div id="closet-bulk-bar" class="hidden flex-wrap items-center justify-between gap-2 rounded-xl border border-rose-500/25 bg-rose-500/10 px-3 py-2 text-xs">
+          <div class="flex items-center gap-2">
+            <span id="closet-selected-count" class="font-medium text-zinc-100">0 selected</span>
+            <button type="button" id="btn-closet-select-all" class="rounded-md border border-white/10 bg-zinc-900/80 px-2 py-0.5 text-[11px] font-medium text-zinc-200 hover:bg-zinc-800">Select All</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="btn-closet-delete-selected" class="rounded-md bg-rose-600 px-2.5 py-1 text-[11px] font-semibold text-white transition hover:bg-rose-500 disabled:opacity-40 disabled:cursor-not-allowed" disabled>Delete Selected</button>
+            <button type="button" id="btn-closet-cancel-select" class="rounded-md border border-white/10 bg-zinc-900/80 px-2.5 py-1 text-[11px] font-medium text-zinc-300 hover:text-white">Done</button>
+          </div>
         </div>
       </div>
 
@@ -279,9 +312,8 @@
         <button id="btn-close-auth-modal" class="rounded-lg p-1 text-zinc-400 hover:bg-zinc-800 hover:text-white">&times;</button>
       </div>
 
-      <div id="auth-missing-config" class="hidden rounded-xl border border-amber-400/20 bg-amber-500/10 p-3 text-xs text-amber-200 space-y-2">
-        <p>Add your Supabase Project URL and Publishable/Anon Key in <strong>Settings</strong> first to enable multi-user cloud accounts.</p>
-        <button id="btn-auth-open-settings" type="button" class="rounded-lg bg-zinc-100 px-3 py-1.5 text-[11px] font-semibold text-zinc-950 hover:bg-white">Open Settings</button>
+      <div id="auth-missing-config" class="hidden rounded-xl border border-amber-400/20 bg-amber-500/10 p-3 text-xs text-amber-200">
+        <p>Cloud accounts are temporarily unavailable on this page.</p>
       </div>
 
       <div id="auth-signed-in-box" class="hidden space-y-4">
@@ -289,10 +321,7 @@
           <div class="text-[11px] uppercase tracking-wider text-emerald-300">Signed In</div>
           <div id="auth-user-email" class="text-sm font-semibold text-zinc-100"></div>
         </div>
-        <div class="flex flex-wrap gap-2">
-          <button id="btn-auth-pull-now" type="button" class="flex-1 rounded-xl border border-white/10 bg-zinc-900 px-3 py-2 text-xs font-medium text-zinc-200 hover:bg-zinc-800">Sync Down</button>
-          <button id="btn-auth-migrate-local" type="button" class="flex-1 rounded-xl border border-white/15 bg-zinc-800 px-3 py-2 text-xs font-medium text-zinc-100 hover:bg-zinc-700">Upload Local Closet</button>
-        </div>
+        <button id="btn-auth-migrate-local" type="button" class="w-full rounded-xl border border-white/15 bg-zinc-800 px-3 py-2 text-xs font-medium text-zinc-100 hover:bg-zinc-700">Upload Local Closet</button>
         <button id="btn-auth-signout" type="button" class="w-full rounded-xl border border-rose-500/25 bg-rose-500/10 px-4 py-2 text-xs font-medium text-rose-300 hover:bg-rose-500/20">Sign Out</button>
       </div>
 
@@ -322,6 +351,16 @@
           </div>
         </form>
       </div>
+
+      <div class="rounded-xl border border-white/10 bg-zinc-950 p-3 space-y-1.5">
+        <div class="flex items-center justify-between text-[11px]">
+          <span class="font-medium text-zinc-300">Device Storage</span>
+          <span id="storage-usage-text" class="font-mono text-zinc-400">0.00 MB / 5.00 MB</span>
+        </div>
+        <div class="h-1.5 w-full overflow-hidden rounded-full bg-zinc-800">
+          <div id="storage-usage-bar" class="h-full rounded-full bg-zinc-200 transition-all duration-300" style="width: 2%"></div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -344,24 +383,22 @@
         </div>
 
         <div class="space-y-2">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <label class="text-xs font-medium text-zinc-300">Photo (auto-compressed)</label>
-            <div class="flex items-center gap-2">
-              <button type="button" id="btn-paste-photo" class="rounded-lg bg-zinc-800 px-2 py-0.5 text-[11px] font-medium text-zinc-100 hover:bg-zinc-700" title="Paste image copied from iPhone Photos or clipboard">📋 Paste</button>
-              <button type="button" id="btn-remove-photo" class="hidden rounded-lg bg-rose-500/15 px-2 py-0.5 text-[11px] font-medium text-rose-300 hover:bg-rose-500/25">Remove Photo</button>
-              <button type="button" id="btn-strip-bg-photo" class="hidden rounded-lg bg-zinc-800 px-2 py-0.5 text-[11px] font-medium text-zinc-200 hover:bg-zinc-700">✂️ AI Remove BG</button>
-              <button type="button" id="btn-auto-tag-photo" class="hidden rounded-lg bg-zinc-800 px-2 py-0.5 text-[11px] font-medium text-zinc-100 hover:bg-zinc-700">✨ Smart Auto-Tag</button>
-              <label class="flex items-center gap-1.5 text-[11px] text-zinc-400 cursor-pointer select-none">
-                <input id="toggle-remove-bg" type="checkbox" class="accent-zinc-200" />
-                <span>AI BG Cutout (~40MB 1st run)</span>
-              </label>
-            </div>
+          <div class="flex items-center justify-between gap-2">
+            <label class="text-xs font-medium text-zinc-300">Photo</label>
+            <button type="button" id="btn-paste-photo" class="whitespace-nowrap rounded-lg bg-zinc-800 px-2.5 py-1 text-[11px] font-medium text-zinc-200 hover:bg-zinc-700 transition" title="Paste image copied from iPhone Photos or clipboard">Paste</button>
           </div>
           <label for="input-piece-photo" class="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-white/15 bg-zinc-950/60 p-4 text-center transition hover:border-white/30">
             <img id="preview-piece-photo" src="" alt="Preview" class="hidden mb-2 h-28 w-28 rounded-lg object-contain bg-zinc-900 p-1 border border-white/10" />
             <span id="photo-upload-hint" class="text-xs text-zinc-400">Click to pick a photo from your device</span>
             <input id="input-piece-photo" type="file" accept="image/*" class="hidden" />
           </label>
+          <div class="flex flex-wrap items-center justify-center gap-1.5">
+            <button type="button" id="btn-strip-bg-photo" class="hidden whitespace-nowrap rounded-lg bg-zinc-800 px-2.5 py-1 text-[11px] font-medium text-zinc-200 hover:bg-zinc-700 transition">Remove BG</button>
+            <button type="button" id="btn-undo-bg-photo" class="hidden whitespace-nowrap rounded-lg bg-zinc-800 px-2.5 py-1 text-[11px] font-medium text-amber-300 hover:bg-zinc-700 transition">Undo BG</button>
+            <button type="button" id="btn-auto-tag-photo" class="hidden whitespace-nowrap rounded-lg bg-zinc-800 px-2.5 py-1 text-[11px] font-medium text-zinc-200 hover:bg-zinc-700 transition">Auto-Tag</button>
+            <button type="button" id="btn-remove-photo" class="hidden whitespace-nowrap rounded-lg bg-rose-500/15 px-2.5 py-1 text-[11px] font-medium text-rose-300 hover:bg-rose-500/25 transition">Remove</button>
+          </div>
+          <input id="toggle-remove-bg" type="checkbox" class="hidden" />
         </div>
 
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -435,10 +472,13 @@
                 <select id="input-piece-fit" class="w-full rounded-xl border border-white/10 bg-zinc-900 px-2.5 py-2 text-xs text-white focus:border-zinc-400 focus:outline-none">
                   <option value="regular">Regular</option>
                   <option value="relaxed">Relaxed / Boxy</option>
+                  <option value="cropped">Cropped / Boxy</option>
                   <option value="oversized">Oversized</option>
                   <option value="straight">Straight</option>
+                  <option value="tapered">Tapered</option>
                   <option value="wide">Wide / Barrel</option>
                   <option value="baggy">Baggy / Balloon</option>
+                  <option value="flared">Flared / Bootcut</option>
                   <option value="slim">Slim / Fitted</option>
                   <option value="chunky">Chunky / Technical</option>
                   <option value="structured">Structured / Heritage</option>
@@ -520,66 +560,6 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL: AI & SYNC SETTINGS ==================== -->
-  <div id="modal-ai-settings" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
-    <div class="glass-card w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl p-5 shadow-2xl space-y-5">
-      <div class="flex items-center justify-between border-b border-white/10 pb-3">
-        <h3 class="text-base font-semibold text-zinc-100">Settings, Storage &amp; Cloud Sync</h3>
-        <button id="btn-close-ai-modal" class="rounded-lg p-1 text-zinc-400 hover:bg-zinc-800 hover:text-white">&times;</button>
-      </div>
-
-      <!-- Storage Meter -->
-      <div class="rounded-xl border border-white/10 bg-zinc-950 p-3.5 space-y-2">
-        <div class="flex items-center justify-between text-xs">
-          <span class="font-medium text-zinc-200">Device Storage Meter</span>
-          <span id="storage-usage-text" class="font-mono text-[11px] text-zinc-400">0.00 MB / 5.00 MB</span>
-        </div>
-        <div class="h-1.5 w-full overflow-hidden rounded-full bg-zinc-800">
-          <div id="storage-usage-bar" class="h-full rounded-full bg-zinc-200 transition-all duration-300" style="width: 2%"></div>
-        </div>
-        <p class="text-[11px] text-zinc-500">Photos auto-compress to 360px (WebP/JPEG) and upload to your private Supabase bucket when signed in.</p>
-      </div>
-
-      <div class="space-y-2.5 border-t border-white/10 pt-4">
-        <h4 class="text-xs font-semibold uppercase tracking-wider text-zinc-300">1. Photo Auto-Tagging</h4>
-        <p class="text-xs leading-relaxed text-zinc-400">
-          FitLab automatically uses your Cloudflare <code class="text-zinc-200">/api/tag</code> endpoint (with your server-side Gemini secret) and falls back to the local Smart Engine offline.
-        </p>
-        <input id="input-gemini-key" type="password" placeholder="Optional fallback Gemini key (AIza...)" class="w-full rounded-xl border border-white/10 bg-zinc-900 px-3 py-2 text-xs text-white focus:border-zinc-400 focus:outline-none" />
-      </div>
-
-      <div class="space-y-3 border-t border-white/10 pt-4">
-        <div class="flex items-center justify-between">
-          <h4 class="text-xs font-semibold uppercase tracking-wider text-zinc-300">2. Supabase Multi-User Backend</h4>
-          <span id="cloud-sync-status" class="rounded-full bg-zinc-800 px-2.5 py-0.5 text-[10px] font-medium text-zinc-400">Local Only</span>
-        </div>
-        <p class="text-xs leading-relaxed text-zinc-400">
-          Connects to <code class="text-zinc-200">closet_items</code>, <code class="text-zinc-200">saved_fits</code>, <code class="text-zinc-200">trip_capsules</code>, and the private <code class="text-zinc-200">closet-photos</code> bucket when signed in.
-        </p>
-        <div class="grid grid-cols-1 gap-2.5">
-          <div>
-            <label for="input-supa-url" class="mb-1 block text-[11px] font-medium text-zinc-300">Supabase Project URL</label>
-            <input id="input-supa-url" type="url" placeholder="https://qbdneifhvfcnnalmyyjy.supabase.co" class="w-full rounded-xl border border-white/10 bg-zinc-900 px-3 py-2 text-xs text-white focus:border-zinc-400 focus:outline-none" />
-          </div>
-          <div>
-            <label for="input-supa-key" class="mb-1 block text-[11px] font-medium text-zinc-300">Supabase Publishable / Anon Key</label>
-            <input id="input-supa-key" type="password" placeholder="sb_publishable_... or eyJ..." class="w-full rounded-xl border border-white/10 bg-zinc-900 px-3 py-2 text-xs text-white focus:border-zinc-400 focus:outline-none" />
-          </div>
-        </div>
-
-        <div class="flex flex-wrap gap-2">
-          <button id="btn-cloud-pull" type="button" class="rounded-xl border border-white/10 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-200 hover:bg-zinc-800">Pull from Cloud</button>
-          <button id="btn-cloud-push" type="button" class="rounded-xl border border-white/20 bg-zinc-800 px-3 py-1.5 text-xs font-medium text-zinc-100 hover:bg-zinc-700">Push Local to Cloud</button>
-        </div>
-      </div>
-
-      <div class="flex items-center justify-between border-t border-white/10 pt-3">
-        <button id="btn-clear-gemini-key" type="button" class="text-xs text-zinc-400 hover:text-zinc-200 hover:underline">Clear Keys</button>
-        <button id="btn-save-gemini-key" type="button" class="rounded-xl bg-zinc-100 px-4 py-2 text-xs font-semibold text-zinc-950 hover:bg-white">Save Settings</button>
-      </div>
-    </div>
-  </div>
-
   <!-- ==================== MODAL: IMPORT / EXPORT JSON ==================== -->
   <div id="modal-import-export" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
     <div class="glass-card w-full max-w-lg rounded-2xl p-5 shadow-2xl space-y-4">
@@ -637,6 +617,23 @@
   </div>
 
   <!-- Toast Notification -->
+  <!-- ==================== MODAL: EXPORT FIT CARD (4:5 PNG) ==================== -->
+  <div id="modal-export-card" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+    <div class="glass-card w-full max-w-sm rounded-2xl p-4 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-semibold text-zinc-100">Shareable Fit Card (4:5)</h3>
+        <button id="btn-close-export-card" type="button" class="rounded-lg p-1 text-zinc-400 hover:bg-zinc-800 hover:text-white">&times;</button>
+      </div>
+      <div class="overflow-hidden rounded-xl border border-white/10 bg-zinc-950">
+        <canvas id="fit-card-canvas" width="1080" height="1350" class="w-full h-auto block"></canvas>
+      </div>
+      <div class="flex gap-2">
+        <button id="btn-download-fit-card" type="button" class="flex-1 rounded-xl bg-zinc-100 px-4 py-2 text-xs font-semibold text-zinc-950 hover:bg-white">Download PNG</button>
+        <button id="btn-cancel-export-card" type="button" class="rounded-xl border border-white/10 bg-zinc-900 px-4 py-2 text-xs font-medium text-zinc-300 hover:text-white">Close</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="pointer-events-none fixed bottom-5 right-5 z-50 translate-y-4 rounded-xl border border-white/10 bg-zinc-900/95 px-4 py-2.5 text-xs font-medium text-zinc-100 opacity-0 shadow-xl transition-all duration-200"></div>
 
   <script>
@@ -668,6 +665,7 @@
       washedblack: 'Washed Black',
       charcoal: 'Charcoal / Dark Grey',
       lightgrey: 'Light Grey',
+      grey: 'Grey',
       white: 'Pure White',
       offwhite: 'Cream / Off-White',
       stone: 'Stone / Beige',
@@ -725,7 +723,7 @@
       smart: 'Smart Casual'
     };
 
-    const VALID_FITS = ['regular', 'relaxed', 'oversized', 'straight', 'wide', 'baggy', 'slim', 'chunky', 'structured'];
+    const VALID_FITS = ['regular', 'relaxed', 'cropped', 'oversized', 'straight', 'tapered', 'wide', 'baggy', 'flared', 'slim', 'chunky', 'structured'];
     const VALID_WEIGHTS = ['light', 'mid', 'heavy'];
     const VALID_DETAILS = ['solid', 'textured', 'patterned', 'distressed'];
     const VALID_COLLARS = ['none', 'crew', 'wide', 'polo', 'button'];
@@ -784,7 +782,10 @@
       weather: 'hot',
       closetFilter: 'all',
       closetVibeFilter: 'all',
+      studioViewMode: 'grid',
       closetPackedOnly: false,
+      closetSelectMode: false,
+      selectedClosetIds: new Set(),
       includeAccessories: true,
       includeEyewear: false,
       currentFit: null,
@@ -820,7 +821,11 @@
       const n = String(name || '').toLowerCase();
       if (/\b(relaxed)\b/.test(n) && (!f || f === 'regular' || f === 'slim')) return 'relaxed';
       if (VALID_FITS.includes(f)) return f;
-      if (f === 'fitted') return 'slim';
+      if (f === 'fitted' || f === 'athletic' || f === 'compression' || f === 'skinny') return 'slim';
+      if (f.startsWith('crop')) return 'cropped';
+      if (f.startsWith('taper')) return 'tapered';
+      if (f.startsWith('flare') || f === 'bootcut') return 'flared';
+      if (f === 'drop-shoulder' || f === 'dropped') return 'oversized';
       if (f.startsWith('wide')) return 'wide';
       return 'regular';
     }
@@ -1435,15 +1440,15 @@
       const t = String(rawText || '').toLowerCase();
       const out = { vibes: [] };
 
-      if (/\b(belt)\b/.test(t) && !/\b(built[- ]?in belt)\b/.test(t)) out.category = 'belt';
+      if (/\b(belt)\b/.test(t) && !/\b(built[- ]?in belt|belt bag)\b/.test(t)) out.category = 'belt';
       else if (/\b(shades|sunglasses|eyewear|glasses)\b/.test(t)) out.category = 'eyewear';
-      else if (/\b(watch|chronograph|tissot|casio|seiko)\b/.test(t)) out.category = 'accessory';
-      else if (/\b(bag|sling|slingbag|tote|backpack|crossbody|cap|hat|beanie)\b/.test(t)) out.category = 'bag';
-      else if (/\b(perfume|cologne|fragrance|elixir|edt|edp|mist|hawas|armaf|lattafa|kahf)\b/.test(t)) out.category = 'fragrance';
-      else if (/\b(shoe|sneaker|boot|derby|loafer|samba|martens|1460|1461|salomon|blazer|xt-quest)\b/.test(t)) out.category = 'footwear';
-      else if (/\b(flannel|jacket|overshirt|hoodie|cardigan|coat|windbreaker|vest)\b/.test(t)) out.category = 'outerwear';
-      else if (/\b(jean|jeans|pant|pants|trouser|khaki|khakis|sweatpant|sweatpants|cargo|chino|short|shorts|13mwz)\b/.test(t)) out.category = 'bottom';
-      else if (/\b(tee|t-shirt|tshirt|shirt|polo|sweater|knit|tank|longsleeve)\b/.test(t)) out.category = 'top';
+      else if (/\b(watch|chronograph|tissot|casio|seiko|necklace|chain|ring|bracelet|pendant|wallet|billfold)\b/.test(t)) out.category = 'accessory';
+      else if (/\b(bag|sling|slingbag|tote|backpack|crossbody|messenger|duffel|weekender|pouch|satchel|cap|hat|beanie)\b/.test(t)) out.category = 'bag';
+      else if (/\b(perfume|parfum|eau de|cologne|fragrance|elixir|edt|edp|mist|hawas|armaf|lattafa|kahf)\b/.test(t)) out.category = 'fragrance';
+      else if (/\b(shoes?|sneakers?|runners?|trainers?|boots?|derb(?:y|ies)|loafers?|mules?|slides?|sandals?|birkenstocks?|clogs?|wallabees?|samba|martens|1460|1461|salomon|xt-quest|new balance|990v\d|asics|gel-kayano|converse|chuck 70|vans|old skool|air force 1|af1|jordan|dunk)\b/.test(t) || (/\bblazer\s+(mid|low|77|vintage)\b/.test(t))) out.category = 'footwear';
+      else if (/\b(flannel|jacket|overshirt|hoodie|zip[- ]?up|cardigan|coat|overcoat|trench|peacoat|puffer|windbreaker|anorak|shell|parka|blouson|vest|gilet|trucker|chore|blazer)\b/.test(t)) out.category = 'outerwear';
+      else if (/\b(jeans?|pants?|trousers?|slacks|trunks|sweatpants?|joggers?|cargos?|chinos?|jorts|bermudas?|sweatshorts?|13mwz|denim)\b/.test(t) || (/\bkhakis?\b/.test(t) && !/\b(shirt|tee|t-shirt|tshirt|polo)\b/.test(t)) || (/\bshorts?\b/.test(t) && !/\bshort[- ]?sleeve\b/.test(t))) out.category = 'bottom';
+      else if (/\b(tee|t-shirt|tshirt|shirt|polo|henley|sweater|jumper|crewneck|sweatshirt|quarter[- ]?zip|half[- ]?zip|knit|tank|singlet|longsleeve|jersey|turtleneck|rash guard)\b/.test(t) || (/\btop\b/.test(t) && !/\b(low|mid|high)[- ]?top\b/.test(t))) out.category = 'top';
 
       const multiColorRules = [
         ['washedblack', /\b(washed black|faded black|charcoal black|vintage black)\b/],
@@ -1491,23 +1496,33 @@
         }
       }
 
-      if (/\b(barrel|horseshoe|curved)\b/.test(t)) out.fit = 'wide';
+      if (/\b(crop|cropped)\b/.test(t)) out.fit = 'cropped';
+      else if (/\b(flared|flare|bootcut)\b/.test(t)) out.fit = 'flared';
+      else if (/\b(tapered|taper|jogger|joggers)\b/.test(t)) out.fit = 'tapered';
+      else if (/\b(barrel|horseshoe|curved)\b/.test(t)) out.fit = 'wide';
       else if (/\b(balloon|baggy)\b/.test(t)) out.fit = 'baggy';
       else if (/\b(wide)\b/.test(t)) out.fit = 'wide';
-      else if (/\b(oversized|boxy)\b/.test(t)) out.fit = 'oversized';
+      else if (/\b(oversized|boxy|drop[- ]?shoulder|dropped shoulder)\b/.test(t)) out.fit = 'oversized';
       else if (/\b(straight|13mwz)\b/.test(t)) out.fit = 'straight';
-      else if (/\b(fitted|slim|tailored)\b/.test(t)) out.fit = 'slim';
+      else if (/\b(fitted|slim|tailored|compression|athletic|skinny|muscle)\b/.test(t)) out.fit = 'slim';
       else if (/\b(salomon|xt-quest|chunky)\b/.test(t)) out.fit = 'chunky';
       else if (/\b(1460|boot|structured|mie)\b/.test(t)) out.fit = 'structured';
       else if (/\b(relaxed|carpenter|cargo|pleated)\b/.test(t)) out.fit = 'relaxed';
-      else if (/\b(polo|1461|samba|belt|shades)\b/.test(t)) out.fit = 'regular';
+      else if (/\b(polo|1461|samba|belt|shades|henley)\b/.test(t)) out.fit = 'regular';
 
-      if (/\b(airism|air|polyester|linen|seersucker|mesh|breezy|ultra-light|lightweight|nylon)\b/.test(t)) out.weight = 'light';
-      else if (/\b(13mwz|carpenter|flannel|1460|boot|leather|selvedge|heavyweight|heavy|rigid|mie|canvas)\b/.test(t)) out.weight = 'heavy';
+      if (/\b(airism|air|polyester|linen|seersucker|mesh|breezy|ultra-light|lightweight|nylon|poplin|rayon|viscose|dri-fit|silk)\b/.test(t)) out.weight = 'light';
+      else if (/\b(13mwz|carpenter|flannel|1460|boot|leather|selvedge|heavyweight|heavy|rigid|mie|canvas|fleece|wool|twill|french terry|terry|denim|gore-tex)\b/.test(t)) out.weight = 'heavy';
       else if (out.category) out.weight = 'mid';
 
-      if (out.weight === 'light' || /\b(hot|humid|breathable|summer|tee|polo|shades)\b/.test(t)) out.climate = 'hot';
-      else if (out.weight === 'heavy' || /\b(cool|flannel|jacket|1460|boot|sweatpant)\b/.test(t)) out.climate = 'cool';
+      const isAllSeasonAcc = out.category === 'belt' || out.category === 'accessory' || out.category === 'bag';
+      if (/\b(slides?|sandals?|mules?|birkenstocks?|jorts|bermudas?|sweatshorts?|tank|singlet)\b/.test(t) || (/\bshorts?\b/.test(t) && !/\bshort[- ]?sleeve\b/.test(t))) {
+        out.climate = 'hot';
+        if (/\b(slides?|sandals?|tank|singlet)\b/.test(t)) out.weight = 'light';
+      } else if (isAllSeasonAcc) {
+        out.climate = 'all';
+        if (out.category === 'belt' && out.weight === 'heavy') out.weight = 'mid';
+      } else if (out.weight === 'light' || /\b(hot|humid|breathable|summer|tee|polo|shades)\b/.test(t)) out.climate = 'hot';
+      else if (out.weight === 'heavy' || /\b(cool|flannel|jacket|1460|boots?|sweatpants?)\b/.test(t)) out.climate = 'cool';
       else if (out.category) out.climate = 'all';
 
       if (/\b(paint|splatter|distressed|ripped|acid|faded)\b/.test(t)) out.detail = 'distressed';
@@ -1515,17 +1530,18 @@
       else if (/\b(panel|panelled|suede|corduroy|ribbed|knit|waffle)\b/.test(t)) out.detail = 'textured';
       else out.detail = 'solid';
 
-      if (/\b(polo)\b/.test(t)) out.collar = 'polo';
-      else if (/\b(flannel|button|oxford|overshirt|dress shirt)\b/.test(t)) out.collar = 'button';
-      else if (/\b(big neck|wide neck|scoop|open neck|boat)\b/.test(t)) out.collar = 'wide';
+      if (/\b(polo|camp collar|cuban)\b/.test(t)) out.collar = 'polo';
+      else if (/\b(flannel|button|oxford|overshirt|dress shirt|henley|mandarin)\b/.test(t)) out.collar = 'button';
+      else if (/\b(big neck|wide neck|scoop|open neck|boat|v[- ]?neck)\b/.test(t)) out.collar = 'wide';
+      else if (/\b(mock neck|turtleneck|quarter[- ]?zip|half[- ]?zip)\b/.test(t)) out.collar = 'crew';
       else if (out.category === 'top' || out.category === 'outerwear') out.collar = 'crew';
       else out.collar = 'none';
 
-      if (/\b(salomon|xt-quest|nylon|sling|technical|cargo)\b/.test(t)) out.vibes.push('gorpcore');
-      if (/\b(13mwz|martens|1460|mie|vintage|flannel|wrangler|samba)\b/.test(t)) out.vibes.push('heritage');
-      if (/\b(balloon|paint|baggy|oversized|blazer|shades|street)\b/.test(t)) out.vibes.push('street');
-      if (/\b(polo|1461|tissot|chronograph|dress|oxford|loafer|smart|elixir)\b/.test(t)) out.vibes.push('smart');
-      if (/\b(tee|t-shirt|tshirt|air|clean|minimal|basic|sweatpant)\b/.test(t)) out.vibes.push('basics');
+      if (/\b(salomon|xt-quest|nylon|sling|technical|cargo|gore-tex|anorak|shell)\b/.test(t)) out.vibes.push('gorpcore');
+      if (/\b(13mwz|martens|1460|mie|vintage|flannel|wrangler|samba|chore|selvedge|wool)\b/.test(t)) out.vibes.push('heritage');
+      if (/\b(crop|cropped|boxy|flared|flare|jorts|zip[- ]?up|balloon|paint|baggy|oversized|drop[- ]?shoulder|blazer|shades|street)\b/.test(t)) out.vibes.push('street');
+      if (/\b(polo|camp collar|cuban|linen|1461|tissot|chronograph|dress|oxford|loafer|quarter[- ]?zip|smart|elixir)\b/.test(t)) out.vibes.push('smart');
+      if (/\b(tee|t-shirt|tshirt|air|clean|minimal|basic|sweatpant|crewneck|henley)\b/.test(t)) out.vibes.push('basics');
       if (out.vibes.length === 0) out.vibes.push('basics');
 
       return out;
@@ -1702,7 +1718,14 @@
         }
         if (context.bottom.weight === 'light' && item.category === 'footwear' && item.weight === 'heavy') score -= 10;
         if (context.bottom.weight === 'heavy' && item.category === 'footwear' && item.fit === 'structured') score += 14;
-        if ((context.bottom.fit === 'wide' || context.bottom.fit === 'baggy') && item.category === 'top' && (item.fit === 'slim' || item.fit === 'relaxed')) score += 10;
+        if ((context.bottom.fit === 'wide' || context.bottom.fit === 'baggy' || context.bottom.fit === 'flared') && (item.category === 'top' || item.category === 'outerwear')) {
+          if (item.fit === 'cropped') score += 16;
+          else if (item.fit === 'slim' || item.fit === 'relaxed') score += 10;
+        }
+        if (context.bottom.fit === 'tapered' && item.category === 'top' && (item.fit === 'relaxed' || item.fit === 'regular' || item.fit === 'oversized')) score += 10;
+        if (item.category === 'footwear' && context.top && item.color === context.top.color && context.bottom.color !== item.color) {
+          score += 6;
+        }
         const bottomLoud = context.bottom.detail === 'patterned' || context.bottom.detail === 'distressed';
         const itemLoud = item.detail === 'patterned' || item.detail === 'distressed';
         if (bottomLoud && itemLoud) score -= 16;
@@ -1815,7 +1838,13 @@
         const topLabel = withFit(fit.top);
         const botLabel = withFit(fit.bottom);
         let silDesc = '';
-        if ((botFit === 'wide' || botFit === 'baggy') && (topFit === 'slim' || topFit === 'regular' || topFit === 'relaxed')) {
+        if (topFit === 'cropped' && (botFit === 'wide' || botFit === 'baggy' || botFit === 'flared' || botFit === 'straight')) {
+          silDesc = `The ${topLabel} hits higher at the waist (rule of thirds), letting the ${botLabel} lengthen the lower half cleanly.`;
+        } else if (botFit === 'flared') {
+          silDesc = `Pairing the ${topLabel} with the ${botLabel} keeps the upper torso structured so the flare anchors the silhouette.`;
+        } else if (botFit === 'tapered' && (topFit === 'relaxed' || topFit === 'oversized')) {
+          silDesc = `The ${topLabel} gives easy upper-body room while the ${botLabel} trims down cleanly toward the ankle.`;
+        } else if ((botFit === 'wide' || botFit === 'baggy') && (topFit === 'slim' || topFit === 'regular' || topFit === 'relaxed')) {
           silDesc = `A ${topLabel} keeps the upper body tidy to balance the generous volume of the ${botLabel}.`;
         } else if ((botFit === 'wide' || botFit === 'baggy') && topFit === 'oversized') {
           silDesc = `Doubling up an ${topLabel} with ${botLabel} leans into an intentional, relaxed streetwear drape.`;
@@ -1838,7 +1867,11 @@
       }
 
       const paletteNote = describeColorHarmony(wearablePieces);
-      if (paletteNote) lines.push({ title: 'Color Palette', body: paletteNote });
+      const isSandwiched = fit.top && fit.bottom && fit.footwear && fit.top.color === fit.footwear.color && fit.bottom.color !== fit.top.color;
+      if (paletteNote) {
+        const sandwichExtra = isSandwiched ? ` Matching your ${COLOR_LABELS[fit.top.color] || fit.top.color} top and footwear sandwiches the ${COLOR_LABELS[fit.bottom.color] || fit.bottom.color} bottom for a cohesive frame.` : '';
+        lines.push({ title: 'Color Palette', body: `${paletteNote}${sandwichExtra}` });
+      }
 
       if (fit.footwear) {
         const beltNote = fit.belt
@@ -1846,11 +1879,12 @@
               ? ` Matched with your ${fit.belt.name} to tie the leather/suede tones together.`
               : ` Finished with your ${fit.belt.name} to define the waistline cleanly.`)
           : '';
+        const isPluralShoe = /\b(sneakers?|boots?|loafers?|slides?|sandals?|mules?|shoes?|runners?|clogs?|derbies|trainers?|birkenstocks?)\b/i.test(fit.footwear.name || '');
         const shoeNote = fit.footwear.fit === 'chunky'
-          ? `The ${fit.footwear.name} grounds the hem with technical volume—fitting cleanly into a ${occLabels[occasion] || occasion} rotation.${beltNote}`
+          ? `The ${fit.footwear.name} ${isPluralShoe ? 'ground' : 'grounds'} the hem with technical volume—fitting cleanly into a ${occLabels[occasion] || occasion} rotation.${beltNote}`
           : fit.footwear.fit === 'structured'
-          ? `The ${fit.footwear.name} adds structured weight at the base for a sharp ${occLabels[occasion] || occasion} finish.${beltNote}`
-          : `The ${fit.footwear.name} anchors the silhouette with a versatile ${occLabels[occasion] || occasion} profile.${beltNote}`;
+          ? `The ${fit.footwear.name} ${isPluralShoe ? 'add' : 'adds'} structured weight at the base for a sharp ${occLabels[occasion] || occasion} finish.${beltNote}`
+          : `The ${fit.footwear.name} ${isPluralShoe ? 'anchor' : 'anchors'} the silhouette with a versatile ${occLabels[occasion] || occasion} profile.${beltNote}`;
         lines.push({ title: 'Footwear Anchor', body: shoeNote });
       }
 
@@ -1895,6 +1929,8 @@
         cues.push(weather === 'hot'
           ? 'Keep the outer layer unbuttoned and roll the cuffs once or twice for airflow.'
           : 'Wear the outer layer open to create a clean vertical line down the torso.');
+      } else if (fit.top?.fit === 'cropped') {
+        cues.push('Skip the tuck—let the cropped hem sit right at the waistband to keep the leg line long.');
       } else if (fit.top?.fit === 'oversized' || fit.top?.fit === 'relaxed') {
         cues.push('Leave the hem untucked for a clean boxy drape, or do a subtle front tuck to show the waistband.');
       } else if (fit.top) {
@@ -1945,7 +1981,7 @@
 
       const bottom = pickSlot('bottom', slotOff(0, 0));
       const top = pickSlot('top', slotOff(2, 0), { bottom });
-      const footwear = pickSlot('footwear', slotOff(3, 1), { bottom });
+      const footwear = pickSlot('footwear', slotOff(3, 1), { bottom, top });
 
       const hasBreezyLayer = weather === 'breezy' && activePool.some(i => i.category === 'outerwear' && !state.mutedIds.has(i.id) && i.weight !== 'heavy' && i.climate !== 'cool');
       const needsLayer = weather === 'cool' || occasion === 'smart' || hasBreezyLayer || (anchorItem?.category === 'outerwear') || (state.lockedSlots.outerwear && state.currentFit?.outerwear);
@@ -2070,6 +2106,149 @@
       renderGapPanel(occasion, weather);
     }
 
+    const WARM_COLOR_KEYS = new Set(['offwhite', 'cream', 'stone', 'khaki', 'tan', 'brown', 'chocolate', 'olive', 'forest', 'sage', 'burgundy', 'rust', 'gold']);
+    const COOL_COLOR_KEYS = new Set(['white', 'lightgrey', 'charcoal', 'grey', 'navy', 'indigo', 'rawindigo', 'lightblue', 'silver']);
+
+    function getFitToneMeta(fit) {
+      const pieces = [fit?.top, fit?.outerwear, fit?.bottom, fit?.footwear, fit?.accessory].filter(Boolean);
+      let warm = 0, cool = 0;
+      pieces.forEach(p => {
+        const c = (p.color || '').toLowerCase();
+        if (WARM_COLOR_KEYS.has(c)) warm++;
+        else if (COOL_COLOR_KEYS.has(c)) cool++;
+      });
+      const tone = warm > cool ? 'Warm Tone' : cool > warm ? 'Cool Tone' : 'Balanced Neutral';
+      const isSandwiched = !!(fit?.bottom && fit?.footwear && ((fit.top && fit.top.color === fit.footwear.color) || (fit.outerwear && fit.outerwear.color === fit.footwear.color)) && fit.bottom.color !== fit.footwear.color);
+      const isRuleOfThirds = !!(fit?.top?.fit === 'cropped' && ['wide', 'baggy', 'flared', 'straight'].includes(fit?.bottom?.fit));
+      return { tone, isSandwiched, isRuleOfThirds };
+    }
+
+    function renderGlanceStrip(fit) {
+      const strip = document.getElementById('fit-glance-strip');
+      const pillsEl = document.getElementById('fit-signal-pills');
+      const toneEl = document.getElementById('fit-undertone-label');
+      const barEl = document.getElementById('fit-ratio-bar');
+      if (!strip || !pillsEl || !toneEl || !barEl) return;
+
+      const core = [fit?.top, fit?.outerwear, fit?.bottom, fit?.footwear].filter(Boolean);
+      if (core.length === 0) { strip.classList.add('hidden'); return; }
+      strip.classList.remove('hidden');
+
+      const meta = getFitToneMeta(fit);
+      toneEl.textContent = meta.tone;
+
+      const pills = [];
+      if (meta.isRuleOfThirds) pills.push('Rule of Thirds');
+      if (meta.isSandwiched) pills.push('Color Sandwich');
+      if (fit?.top?.fit && fit?.bottom?.fit && !meta.isRuleOfThirds) {
+        pills.push(`${fit.top.fit} + ${fit.bottom.fit}`);
+      }
+      if (fit?.outerwear) pills.push('Layered');
+      pillsEl.innerHTML = pills.map(t => `<span class="rounded-md bg-zinc-800/90 px-2 py-0.5 text-[10px] font-medium text-zinc-200 capitalize">${escapeHtml(t)}</span>`).join('');
+
+      const base = fit.bottom || core[0];
+      const mid = fit.outerwear || fit.top || base;
+      const accent = fit.accessory || fit.footwear || mid;
+      const hexOf = (p) => p?.hex || COLOR_HEX[p?.color] || '#3f3f46';
+      barEl.innerHTML = `
+        <div style="width:60%;background:${hexOf(base)}" title="60% ${escapeHtml(COLOR_LABELS[base.color] || base.color)}"></div>
+        <div style="width:30%;background:${hexOf(mid)}" title="30% ${escapeHtml(COLOR_LABELS[mid.color] || mid.color)}"></div>
+        <div style="width:10%;background:${hexOf(accent)}" title="10% ${escapeHtml(COLOR_LABELS[accent.color] || accent.color)}"></div>
+      `;
+    }
+
+    function renderFlatlayView(fit) {
+      const container = document.getElementById('outfit-flatlay-view');
+      if (!container) return;
+      const itemNode = (item, sizeClass = 'h-28 w-28') => {
+        if (!item) return '';
+        const hex = item.hex || COLOR_HEX[item.color] || '#3f3f46';
+        const inner = item.photo
+          ? `<img src="${item.photo}" alt="${escapeHtml(item.name)}" class="max-h-full max-w-full object-contain rounded-lg" />`
+          : getGarmentSvg(item.category, hex);
+        return `
+          <div class="flex flex-col items-center text-center">
+            <div class="flex ${sizeClass} items-center justify-center rounded-xl bg-zinc-900/50 p-1.5 border border-white/5">${inner}</div>
+            <span class="mt-1 text-[11px] font-medium text-zinc-200 max-w-[130px] truncate">${escapeHtml(item.name)}</span>
+            <span class="text-[10px] text-zinc-500 capitalize">${escapeHtml(item.fit || '')}</span>
+          </div>
+        `;
+      };
+      const topRow = [fit.top, fit.outerwear, fit.accessory].filter(Boolean);
+      const bottomRow = [fit.bottom, fit.belt, fit.bag].filter(Boolean);
+      const footRow = [fit.footwear, fit.eyewear, fit.fragrance].filter(Boolean);
+      container.innerHTML = `
+        ${topRow.length ? `<div class="flex flex-wrap items-end justify-center gap-5">${topRow.map(i => itemNode(i, i.category === 'accessory' ? 'h-16 w-16' : (i.fit === 'cropped' ? 'h-24 w-28 sm:h-28 sm:w-32' : 'h-28 w-28 sm:h-32 sm:w-32'))).join('')}</div>` : ''}
+        ${bottomRow.length ? `<div class="flex flex-wrap items-center justify-center gap-5">${bottomRow.map(i => itemNode(i, i.category === 'bottom' ? 'h-36 w-36 sm:h-40 sm:w-40' : 'h-20 w-20')).join('')}</div>` : ''}
+        ${footRow.length ? `<div class="flex flex-wrap items-center justify-center gap-5">${footRow.map(i => itemNode(i, i.category === 'footwear' ? 'h-20 w-28' : 'h-16 w-16')).join('')}</div>` : ''}
+      `;
+    }
+
+    function drawStudioFitCard(fit) {
+      const canvas = document.getElementById('fit-card-canvas');
+      if (!canvas || !fit) return;
+      const c = canvas.getContext('2d');
+      const meta = getFitToneMeta(fit);
+      c.fillStyle = '#09090b';
+      c.fillRect(0, 0, 1080, 1350);
+      c.strokeStyle = 'rgba(255,255,255,0.12)';
+      c.lineWidth = 4;
+      c.strokeRect(48, 48, 984, 1254);
+
+      c.fillStyle = '#a1a1aa';
+      c.font = '600 26px -apple-system, BlinkMacSystemFont, sans-serif';
+      c.fillText('FITLAB', 96, 120);
+      c.textAlign = 'right';
+      c.fillText(meta.tone.toUpperCase(), 984, 120);
+      c.textAlign = 'left';
+
+      const vibeName = VIBE_LABELS[normalizeVibeKey(fit.occasion)] || fit.occasion || 'Styled Fit';
+      c.fillStyle = '#f4f4f5';
+      c.font = '700 58px -apple-system, BlinkMacSystemFont, sans-serif';
+      c.fillText(vibeName, 96, 200);
+
+      const pieces = [fit.top, fit.outerwear, fit.bottom, fit.footwear, fit.accessory, fit.belt, fit.bag, fit.fragrance].filter(Boolean).slice(0, 6);
+      let y = 290;
+      pieces.forEach(item => {
+        const hex = item.hex || COLOR_HEX[item.color] || '#3f3f46';
+        c.fillStyle = '#18181b';
+        c.beginPath();
+        c.roundRect(96, y, 888, 122, 24);
+        c.fill();
+        c.strokeStyle = 'rgba(255,255,255,0.08)';
+        c.lineWidth = 2;
+        c.stroke();
+
+        c.fillStyle = hex;
+        c.beginPath();
+        c.arc(164, y + 61, 28, 0, Math.PI * 2);
+        c.fill();
+        c.strokeStyle = 'rgba(255,255,255,0.3)';
+        c.stroke();
+
+        c.fillStyle = '#f4f4f5';
+        c.font = '600 30px -apple-system, BlinkMacSystemFont, sans-serif';
+        const nm = item.name.length > 34 ? item.name.slice(0, 33) + '…' : item.name;
+        c.fillText(nm, 222, y + 54);
+
+        c.fillStyle = '#a1a1aa';
+        c.font = '400 22px -apple-system, BlinkMacSystemFont, sans-serif';
+        c.fillText(`${(CATEGORY_LABELS[item.category] || item.category).toUpperCase()}  ·  ${(item.fit || '').toUpperCase()}  ·  ${(COLOR_LABELS[item.color] || item.color).toUpperCase()}`, 222, y + 90);
+        y += 140;
+      });
+
+      const footerTags = [];
+      if (meta.isRuleOfThirds) footerTags.push('Rule of Thirds');
+      if (meta.isSandwiched) footerTags.push('Color Sandwich');
+      footerTags.push('60 / 30 / 10 Balance');
+      c.fillStyle = '#d4d4d8';
+      c.font = '500 25px -apple-system, BlinkMacSystemFont, sans-serif';
+      c.fillText(footerTags.join('  ·  '), 96, 1185);
+      c.fillStyle = '#71717a';
+      c.font = '400 22px -apple-system, BlinkMacSystemFont, sans-serif';
+      c.fillText('fitlab-a1c.pages.dev', 96, 1245);
+    }
+
     function renderOutfitGrid(fit) {
       const grid = document.getElementById('outfit-pieces-grid');
       const paletteEl = document.getElementById('palette-strip');
@@ -2094,7 +2273,11 @@
         </span>
       `).join('<span class="text-zinc-700">&middot;</span>');
 
+      renderGlanceStrip(fit);
       if (slots.length === 0) {
+        const fv = document.getElementById('outfit-flatlay-view');
+        if (fv) { fv.innerHTML = ''; fv.classList.add('hidden'); fv.classList.remove('flex'); }
+        grid.classList.remove('hidden');
         grid.innerHTML = state.tripCapsule.active
           ? `<div class="col-span-full rounded-2xl border border-dashed border-white/10 p-8 text-center text-sm text-zinc-400">No packed items match this filter. Click <strong>Auto-Pack (5-3-2-1)</strong> above or switch <strong>Trip Mode: Off</strong>.</div>`
           : `<div class="col-span-full rounded-2xl border border-dashed border-white/10 p-8 text-center text-sm text-zinc-400 space-y-3"><p>Your closet is empty (or all matching pieces are skipped). Add pieces in Closet, sign in, or try the sample wardrobe.</p>${state.closet.length === 0 ? `<button type="button" class="btn-load-sample rounded-lg bg-zinc-100 px-3.5 py-2 text-xs font-semibold text-zinc-950 transition hover:bg-white">Load Sample Closet (12 pieces)</button>` : ''}</div>`;
@@ -2125,6 +2308,14 @@
           </div>
         `;
       }).join('');
+      renderFlatlayView(fit);
+      const flatlayEl = document.getElementById('outfit-flatlay-view');
+      if (flatlayEl) {
+        const isFlat = state.studioViewMode === 'flatlay';
+        grid.classList.toggle('hidden', isFlat);
+        flatlayEl.classList.toggle('hidden', !isFlat);
+        flatlayEl.classList.toggle('flex', isFlat);
+      }
     }
 
     function renderAnchorDropdown() {
@@ -2151,6 +2342,36 @@
       });
       document.getElementById('closet-count-badge').textContent = state.closet.length;
 
+      const bulkBar = document.getElementById('closet-bulk-bar');
+      const selectModeBtn = document.getElementById('btn-closet-select-mode');
+      const selCountEl = document.getElementById('closet-selected-count');
+      const delSelBtn = document.getElementById('btn-closet-delete-selected');
+      const selAllBtn = document.getElementById('btn-closet-select-all');
+      if (state.closet.length === 0) {
+        state.closetSelectMode = false;
+        state.selectedClosetIds.clear();
+      }
+      if (selectModeBtn) {
+        selectModeBtn.textContent = state.closetSelectMode ? 'Cancel' : 'Select';
+        selectModeBtn.className = state.closetSelectMode
+          ? 'rounded-md border border-zinc-400/50 bg-zinc-800 px-2.5 py-1 text-[11px] font-medium text-zinc-100 transition'
+          : 'rounded-md border border-white/10 bg-zinc-900 px-2.5 py-1 text-[11px] font-medium text-zinc-400 transition hover:text-zinc-100';
+      }
+      if (bulkBar) {
+        bulkBar.classList.toggle('hidden', !state.closetSelectMode);
+        bulkBar.classList.toggle('flex', state.closetSelectMode);
+      }
+      const selectedCount = state.selectedClosetIds.size;
+      if (selCountEl) selCountEl.textContent = `${selectedCount} selected`;
+      if (delSelBtn) {
+        delSelBtn.disabled = selectedCount === 0;
+        delSelBtn.textContent = selectedCount > 0 ? `Delete Selected (${selectedCount})` : 'Delete Selected';
+      }
+      if (selAllBtn) {
+        const allVisibleSelected = items.length > 0 && items.every(i => state.selectedClosetIds.has(i.id));
+        selAllBtn.textContent = allVisibleSelected ? 'Deselect All' : 'Select All';
+      }
+
       if (items.length === 0) {
         grid.innerHTML = state.closet.length === 0
           ? `<div class="col-span-full rounded-2xl border border-dashed border-white/10 p-10 text-center text-sm text-zinc-400 space-y-3"><p>Your closet is empty. Upload a piece, import from URL, or test with a sample wardrobe.</p><button type="button" class="btn-load-sample rounded-lg bg-zinc-100 px-3.5 py-2 text-xs font-semibold text-zinc-950 transition hover:bg-white">Load Sample Closet (12 pieces)</button></div>`
@@ -2161,6 +2382,7 @@
       grid.innerHTML = items.map(item => {
         const hex = item.hex || COLOR_HEX[item.color] || '#3f3f46';
         const isPacked = packedSet.has(item.id);
+        const isSelected = state.closetSelectMode && state.selectedClosetIds.has(item.id);
         const visual = item.photo
           ? `<div class="flex h-32 w-full items-center justify-center rounded-xl bg-zinc-950/70 border border-white/5 p-1.5"><img src="${item.photo}" alt="${escapeHtml(item.name)}" class="max-h-full max-w-full object-contain rounded-lg" /></div>`
           : `<div class="flex h-32 w-full items-center justify-center rounded-xl bg-zinc-950/70 border border-white/5">${getGarmentSvg(item.category, hex)}</div>`;
@@ -2173,25 +2395,34 @@
           item.collar && item.collar !== 'none' && item.collar !== 'crew' ? `${item.collar} neck` : null
         ].filter(Boolean).join(' · ');
 
-        return `
-          <div class="glass-card rounded-2xl p-3 flex flex-col justify-between transition ${isPacked ? 'border-emerald-400/40 ring-1 ring-emerald-400/20' : ''}">
-            <div>
-              <div class="mb-2 flex items-center justify-between gap-1">
-                <span class="rounded-md bg-zinc-800/90 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-zinc-300">${CATEGORY_LABELS[item.category] || item.category}</span>
-                <div class="flex items-center gap-1">
+        const cardRing = isSelected
+          ? 'border-rose-400/70 ring-1 ring-rose-400/40 bg-rose-500/5'
+          : isPacked
+          ? 'border-emerald-400/40 ring-1 ring-emerald-400/20'
+          : '';
+        const topControls = state.closetSelectMode
+          ? `<span class="flex h-5 w-5 items-center justify-center rounded-md border text-[11px] font-bold ${isSelected ? 'border-rose-400 bg-rose-500 text-white' : 'border-white/25 bg-zinc-900 text-transparent'}">&#10003;</span>`
+          : `<div class="flex items-center gap-1">
                   <button class="btn-pack-item rounded-md px-1.5 py-0.5 text-[10px] font-medium transition ${isPacked ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30' : 'text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100'}" data-id="${escapeHtml(item.id)}" title="Pack or unpack for Trip Capsule">${isPacked ? 'Packed' : '+ Pack'}</button>
                   <button class="btn-edit-item rounded-md px-1.5 py-0.5 text-[11px] text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100" data-id="${escapeHtml(item.id)}">Edit</button>
                   <button class="btn-delete-item rounded-md px-1.5 py-0.5 text-[11px] text-zinc-500 hover:bg-zinc-800 hover:text-rose-300" data-id="${escapeHtml(item.id)}">&times;</button>
-                </div>
+                </div>`;
+
+        return `
+          <div class="glass-card rounded-2xl p-3 flex flex-col justify-between transition ${state.closetSelectMode ? 'cursor-pointer select-none hover:border-white/30' : ''} ${cardRing}" data-select-id="${escapeHtml(item.id)}">
+            <div>
+              <div class="mb-2 flex items-center justify-between gap-1">
+                <span class="rounded-md bg-zinc-800/90 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-zinc-300">${CATEGORY_LABELS[item.category] || item.category}</span>
+                ${topControls}
               </div>
               ${visual}
               <h4 class="mt-2.5 text-xs font-semibold text-zinc-100">${escapeHtml(item.name)}</h4>
               <p class="mt-0.5 text-[11px] text-zinc-500 capitalize">${escapeHtml(item.color)} &middot; ${escapeHtml(item.fit)} &middot; ${escapeHtml(item.weight || 'mid')}${extraMeta ? ` &middot; ${escapeHtml(extraMeta)}` : ''}</p>
               <div class="mt-2 flex flex-wrap gap-1">${vibeBadges}</div>
             </div>
-            <div class="mt-2.5 flex items-center justify-end gap-2 pt-2 border-t border-white/5">
+            ${state.closetSelectMode ? '' : `<div class="mt-2.5 flex items-center justify-end gap-2 pt-2 border-t border-white/5">
               <button class="btn-style-this text-[11px] font-medium text-zinc-200 hover:underline" data-id="${escapeHtml(item.id)}">Style this &rarr;</button>
-            </div>
+            </div>`}
           </div>
         `;
       }).join('');
@@ -2227,6 +2458,7 @@
     function updateAiStatusUi() {
       const dot = document.getElementById('ai-status-dot');
       const label = document.getElementById('ai-mode-label');
+      if (!dot || !label) return;
       if (state.user) {
         dot.className = 'h-1.5 w-1.5 rounded-full bg-emerald-400';
         label.textContent = 'Synced';
@@ -2348,8 +2580,8 @@
           ? await (await fetch(fileOrDataUrl)).blob()
           : fileOrDataUrl;
         const resultBlob = await removeBackground(inputBlob, {
-          model: 'small',
-          output: { format: 'image/png', quality: 0.9 },
+          model: 'isnet_fp16',
+          output: { format: 'image/png', quality: 0.92 },
           progress: (key, current, total) => {
             if (!onStatus || !total) return;
             const pct = Math.min(100, Math.round((current / total) * 100));
@@ -2561,7 +2793,9 @@
       document.getElementById('preview-piece-photo').classList.add('hidden');
       document.getElementById('btn-remove-photo').classList.add('hidden');
       document.getElementById('btn-auto-tag-photo').classList.add('hidden');
+      state.preBgPhotoDataUrl = null;
       document.getElementById('btn-strip-bg-photo').classList.add('hidden');
+      document.getElementById('btn-undo-bg-photo').classList.add('hidden');
       document.getElementById('photo-upload-hint').textContent = 'Click to pick a photo from your device';
       document.getElementById('modal-add-piece').classList.remove('hidden');
       document.getElementById('modal-add-piece').classList.add('flex');
@@ -2600,13 +2834,17 @@
         preview.classList.remove('hidden');
         document.getElementById('btn-remove-photo').classList.remove('hidden');
         document.getElementById('btn-auto-tag-photo').classList.toggle('hidden', !isLocalData);
+        state.preBgPhotoDataUrl = null;
         document.getElementById('btn-strip-bg-photo').classList.toggle('hidden', !isLocalData);
+        document.getElementById('btn-undo-bg-photo').classList.add('hidden');
         document.getElementById('photo-upload-hint').textContent = isLocalData ? 'Photo saved — click to replace' : 'Cloud photo saved — click to upload new file';
       } else {
         preview.classList.add('hidden');
         document.getElementById('btn-remove-photo').classList.add('hidden');
         document.getElementById('btn-auto-tag-photo').classList.add('hidden');
+        state.preBgPhotoDataUrl = null;
         document.getElementById('btn-strip-bg-photo').classList.add('hidden');
+        document.getElementById('btn-undo-bg-photo').classList.add('hidden');
         document.getElementById('photo-upload-hint').textContent = 'Click to pick a photo from your device';
       }
       document.getElementById('modal-add-piece').classList.remove('hidden');
@@ -2624,6 +2862,7 @@
       // Auth Modal Events
       const openAuthModal = () => {
         updateAuthUi();
+        updateStorageMeter();
         document.getElementById('modal-auth').classList.remove('hidden');
         document.getElementById('modal-auth').classList.add('flex');
       };
@@ -2633,10 +2872,6 @@
       };
       document.getElementById('btn-open-auth').addEventListener('click', openAuthModal);
       document.getElementById('btn-close-auth-modal').addEventListener('click', closeAuthModal);
-      document.getElementById('btn-auth-open-settings').addEventListener('click', () => {
-        closeAuthModal();
-        document.getElementById('btn-open-ai-settings').click();
-      });
 
       document.getElementById('btn-auth-google').addEventListener('click', async () => {
         if (!supabaseClient) { showToast('Configure Supabase URL & Key in Settings first.'); return; }
@@ -2666,11 +2901,6 @@
         if (error) showToast(error.message);
         else if (data?.session) { closeAuthModal(); showToast('Account created & signed in!'); }
         else showToast('Check your email to confirm your account!');
-      });
-
-      document.getElementById('btn-auth-pull-now').addEventListener('click', async () => {
-        await pullFromSupabase(false);
-        closeAuthModal();
       });
 
       document.getElementById('btn-auth-migrate-local').addEventListener('click', async () => {
@@ -2820,6 +3050,32 @@
         showToast('Loaded 12 sample pieces — try Shuffle, Vibes & Weather!');
       });
 
+      const updateStudioViewButtons = () => {
+        const isFlat = state.studioViewMode === 'flatlay';
+        document.getElementById('btn-studio-grid').className = `rounded-md px-2.5 py-1 text-[11px] font-medium transition ${!isFlat ? 'bg-zinc-100 text-zinc-950' : 'text-zinc-400 hover:text-zinc-100'}`;
+        document.getElementById('btn-studio-flatlay').className = `rounded-md px-2.5 py-1 text-[11px] font-medium transition ${isFlat ? 'bg-zinc-100 text-zinc-950' : 'text-zinc-400 hover:text-zinc-100'}`;
+        if (state.currentFit) renderOutfitGrid(state.currentFit);
+      };
+      document.getElementById('btn-studio-grid').addEventListener('click', () => { state.studioViewMode = 'grid'; updateStudioViewButtons(); });
+      document.getElementById('btn-studio-flatlay').addEventListener('click', () => { state.studioViewMode = 'flatlay'; updateStudioViewButtons(); });
+
+      const exportCardModal = document.getElementById('modal-export-card');
+      const closeExportCard = () => { exportCardModal.classList.add('hidden'); exportCardModal.classList.remove('flex'); };
+      document.getElementById('btn-export-fit-card').addEventListener('click', () => {
+        if (!state.currentFit || !state.closet.length) { showToast('Add a piece first to export a Fit Card.'); return; }
+        drawStudioFitCard(state.currentFit);
+        exportCardModal.classList.remove('hidden');
+        exportCardModal.classList.add('flex');
+      });
+      document.getElementById('btn-close-export-card').addEventListener('click', closeExportCard);
+      document.getElementById('btn-cancel-export-card').addEventListener('click', closeExportCard);
+      document.getElementById('btn-download-fit-card').addEventListener('click', () => {
+        const link = document.createElement('a');
+        link.download = `fitlab-${state.occasion || 'outfit'}.png`;
+        link.href = document.getElementById('fit-card-canvas').toDataURL('image/png');
+        link.click();
+      });
+
       document.getElementById('btn-save-fit').addEventListener('click', () => {
         if (!state.currentFit) return;
         const newFit = { ...state.currentFit, id: 'fit_' + Date.now() };
@@ -2831,7 +3087,6 @@
       });
 
       // Add/Edit Piece Modal + Import URL
-      document.getElementById('btn-quick-add').addEventListener('click', openAddModal);
       document.getElementById('btn-closet-add').addEventListener('click', openAddModal);
       document.getElementById('btn-close-add-modal').addEventListener('click', closeAddModal);
       document.getElementById('btn-cancel-add').addEventListener('click', closeAddModal);
@@ -2914,9 +3169,11 @@
         const img = document.getElementById('preview-piece-photo');
         const useBgRemoval = document.getElementById('toggle-remove-bg').checked;
         try {
+          const rawCompressed = useBgRemoval ? await compressImageBlob(file, false) : null;
           let dataUrl = useBgRemoval
             ? await removeBgInBrowser(file, msg => { hintEl.textContent = msg; })
             : await compressImageBlob(file, false);
+          state.preBgPhotoDataUrl = useBgRemoval ? rawCompressed : null;
           hintEl.textContent = useBgRemoval ? 'Background removed — click to replace' : 'Photo ready — click to replace';
           state.pendingPhotoDataUrl = dataUrl;
           img.src = dataUrl;
@@ -2924,6 +3181,7 @@
           document.getElementById('btn-remove-photo').classList.remove('hidden');
           document.getElementById('btn-auto-tag-photo').classList.remove('hidden');
           document.getElementById('btn-strip-bg-photo').classList.remove('hidden');
+          document.getElementById('btn-undo-bg-photo').classList.toggle('hidden', !useBgRemoval);
           if (!state.editingId) {
             try {
               const usedAi = await autoTagPhotoSmart(dataUrl, msg => { hintEl.textContent = msg; });
@@ -2949,7 +3207,9 @@
         img.classList.add('hidden');
         document.getElementById('btn-remove-photo').classList.add('hidden');
         document.getElementById('btn-auto-tag-photo').classList.add('hidden');
+        state.preBgPhotoDataUrl = null;
         document.getElementById('btn-strip-bg-photo').classList.add('hidden');
+        document.getElementById('btn-undo-bg-photo').classList.add('hidden');
         document.getElementById('photo-upload-hint').textContent = 'Photo removed — click to pick a new photo or save without one';
       });
 
@@ -2964,10 +3224,13 @@
         const origText = btn.textContent;
         btn.disabled = true;
         btn.textContent = 'Working...';
+        const originalBeforeBg = state.pendingPhotoDataUrl;
         try {
-          const cutout = await removeBgInBrowser(state.pendingPhotoDataUrl, msg => { hintEl.textContent = msg; });
+          const cutout = await removeBgInBrowser(originalBeforeBg, msg => { hintEl.textContent = msg; });
+          state.preBgPhotoDataUrl = originalBeforeBg;
           state.pendingPhotoDataUrl = cutout;
           document.getElementById('preview-piece-photo').src = cutout;
+          document.getElementById('btn-undo-bg-photo').classList.remove('hidden');
           hintEl.textContent = 'AI background removed!';
           showToast('Background removed!');
         } catch (err) {
@@ -2979,6 +3242,16 @@
         }
       });
 
+      document.getElementById('btn-undo-bg-photo').addEventListener('click', () => {
+        if (!state.preBgPhotoDataUrl) return;
+        state.pendingPhotoDataUrl = state.preBgPhotoDataUrl;
+        state.preBgPhotoDataUrl = null;
+        document.getElementById('preview-piece-photo').src = state.pendingPhotoDataUrl;
+        document.getElementById('btn-undo-bg-photo').classList.add('hidden');
+        document.getElementById('photo-upload-hint').textContent = 'Restored original photo';
+        showToast('Original photo restored!');
+      });
+
       async function handleIncomingPhotoFile(file) {
         if (!file) return;
         const hintEl = document.getElementById('photo-upload-hint');
@@ -2986,9 +3259,11 @@
         const useBgRemoval = document.getElementById('toggle-remove-bg').checked;
         try {
           const isPngOrWebp = /image\/(png|webp)/i.test(file.type);
+          const rawCompressed = useBgRemoval ? await compressImageBlob(file, isPngOrWebp) : null;
           const dataUrl = useBgRemoval
             ? await removeBgInBrowser(file, msg => { hintEl.textContent = msg; })
             : await compressImageBlob(file, isPngOrWebp);
+          state.preBgPhotoDataUrl = useBgRemoval ? rawCompressed : null;
           hintEl.textContent = isPngOrWebp ? 'Cutout photo pasted — click to replace' : 'Photo ready — click to replace';
           state.pendingPhotoDataUrl = dataUrl;
           img.src = dataUrl;
@@ -2996,6 +3271,7 @@
           document.getElementById('btn-remove-photo').classList.remove('hidden');
           document.getElementById('btn-auto-tag-photo').classList.remove('hidden');
           document.getElementById('btn-strip-bg-photo').classList.remove('hidden');
+          document.getElementById('btn-undo-bg-photo').classList.toggle('hidden', !useBgRemoval);
           if (!state.editingId) {
             try {
               const usedAi = await autoTagPhotoSmart(dataUrl, msg => { hintEl.textContent = msg; });
@@ -3144,7 +3420,65 @@
         renderClosetGrid();
       });
 
+      const exitClosetSelectMode = () => {
+        state.closetSelectMode = false;
+        state.selectedClosetIds.clear();
+        renderClosetGrid();
+      };
+      document.getElementById('btn-closet-select-mode').addEventListener('click', () => {
+        if (state.closetSelectMode) { exitClosetSelectMode(); return; }
+        if (state.closet.length === 0) { showToast('No pieces to select yet.'); return; }
+        state.closetSelectMode = true;
+        state.selectedClosetIds.clear();
+        renderClosetGrid();
+      });
+      document.getElementById('btn-closet-cancel-select').addEventListener('click', exitClosetSelectMode);
+      document.getElementById('btn-closet-select-all').addEventListener('click', () => {
+        const packedSet = new Set(state.tripCapsule.packedIds);
+        const visible = state.closet.filter(i => {
+          const catOk = state.closetFilter === 'all' || i.category === state.closetFilter;
+          const vibeOk = state.closetVibeFilter === 'all' || (Array.isArray(i.vibes) && i.vibes.includes(state.closetVibeFilter));
+          const packOk = !state.closetPackedOnly || packedSet.has(i.id);
+          return catOk && vibeOk && packOk;
+        });
+        const allSelected = visible.length > 0 && visible.every(i => state.selectedClosetIds.has(i.id));
+        if (allSelected) visible.forEach(i => state.selectedClosetIds.delete(i.id));
+        else visible.forEach(i => state.selectedClosetIds.add(i.id));
+        renderClosetGrid();
+      });
+      document.getElementById('btn-closet-delete-selected').addEventListener('click', () => {
+        const ids = [...state.selectedClosetIds];
+        if (ids.length === 0) return;
+        const ok = window.confirm(`Delete ${ids.length} selected piece${ids.length === 1 ? '' : 's'} from your closet?`);
+        if (!ok) return;
+        const idSet = new Set(ids);
+        const removed = state.closet.filter(i => idSet.has(i.id));
+        state.closet = state.closet.filter(i => !idSet.has(i.id));
+        ids.forEach(id => state.mutedIds.delete(id));
+        state.tripCapsule.packedIds = state.tripCapsule.packedIds.filter(pid => !idSet.has(pid));
+        if (state.tripCapsule.packedIds.length === 0) state.tripCapsule.active = false;
+        saveTripCapsule();
+        safeSave(STORAGE_KEYS.closet, state.closet);
+        removed.forEach(item => deleteClosetItemFromCloud(item.id, item?.photoPath));
+        state.closetSelectMode = false;
+        state.selectedClosetIds.clear();
+        renderTripCapsuleBar();
+        renderClosetGrid();
+        renderAnchorDropdown();
+        generateOutfit(false);
+        showToast(`Deleted ${removed.length} piece${removed.length === 1 ? '' : 's'}.`);
+      });
+
       document.getElementById('closet-grid').addEventListener('click', e => {
+        if (state.closetSelectMode) {
+          const card = e.target.closest('[data-select-id]');
+          if (!card) return;
+          const id = card.dataset.selectId;
+          if (state.selectedClosetIds.has(id)) state.selectedClosetIds.delete(id);
+          else state.selectedClosetIds.add(id);
+          renderClosetGrid();
+          return;
+        }
         const packBtn = e.target.closest('.btn-pack-item');
         if (packBtn) { togglePackItem(packBtn.dataset.id); return; }
         const editBtn = e.target.closest('.btn-edit-item');
@@ -3157,6 +3491,8 @@
         if (delBtn) {
           const id = delBtn.dataset.id;
           const target = state.closet.find(i => i.id === id);
+          if (!target) return;
+          if (!window.confirm(`Delete "${target.name}" from your closet?`)) return;
           state.closet = state.closet.filter(i => i.id !== id);
           state.mutedIds.delete(id);
           state.tripCapsule.packedIds = state.tripCapsule.packedIds.filter(pid => pid !== id);
@@ -3291,66 +3627,12 @@
         showToast(`Added ${count} piece(s) to your closet!`);
       });
 
-      // AI & Cloud Settings Modal
-      const saveCloudInputs = () => {
-        state.geminiKey = document.getElementById('input-gemini-key').value.trim();
-        state.supaUrl = (document.getElementById('input-supa-url').value.trim() || DEFAULT_SUPA_URL).replace(/\/+$/, '');
-        state.supaKey = document.getElementById('input-supa-key').value.trim() || DEFAULT_SUPA_KEY;
-        try {
-          localStorage.setItem(STORAGE_KEYS.apiKey, state.geminiKey);
-          localStorage.setItem(STORAGE_KEYS.supaUrl, state.supaUrl);
-          localStorage.setItem(STORAGE_KEYS.supaKey, state.supaKey);
-        } catch (e) {}
-        initSupabaseClient();
-      };
-
-      document.getElementById('btn-open-ai-settings').addEventListener('click', () => {
-        updateStorageMeter();
-        document.getElementById('input-gemini-key').value = state.geminiKey;
-        document.getElementById('input-supa-url').value = state.supaUrl;
-        document.getElementById('input-supa-key').value = state.supaKey;
-        if (!state.user) setCloudStatus(state.supaUrl && state.supaKey ? 'Sign In Required' : 'Local Only');
-        document.getElementById('modal-ai-settings').classList.remove('hidden');
-        document.getElementById('modal-ai-settings').classList.add('flex');
-      });
-      document.getElementById('btn-close-ai-modal').addEventListener('click', () => {
-        document.getElementById('modal-ai-settings').classList.add('hidden');
-        document.getElementById('modal-ai-settings').classList.remove('flex');
-      });
-      document.getElementById('btn-cloud-pull').addEventListener('click', async () => { saveCloudInputs(); await pullFromSupabase(false); updateAiStatusUi(); });
-      document.getElementById('btn-cloud-push').addEventListener('click', async () => { saveCloudInputs(); await pushAllLocalToSupabase(false); updateAiStatusUi(); });
-      document.getElementById('btn-save-gemini-key').addEventListener('click', async () => {
-        saveCloudInputs();
-        updateAiStatusUi();
-        document.getElementById('modal-ai-settings').classList.add('hidden');
-        document.getElementById('modal-ai-settings').classList.remove('flex');
-        if (state.user) await pullFromSupabase(false);
-        else showToast('Settings saved! Click Sign In to sync with your account.');
-      });
-      document.getElementById('btn-clear-gemini-key').addEventListener('click', () => {
-        state.geminiKey = ''; state.supaUrl = DEFAULT_SUPA_URL; state.supaKey = DEFAULT_SUPA_KEY;
-        document.getElementById('input-gemini-key').value = '';
-        document.getElementById('input-supa-url').value = DEFAULT_SUPA_URL;
-        document.getElementById('input-supa-key').value = DEFAULT_SUPA_KEY;
-        try {
-          localStorage.removeItem(STORAGE_KEYS.apiKey);
-          localStorage.removeItem(STORAGE_KEYS.supaUrl);
-          localStorage.removeItem(STORAGE_KEYS.supaKey);
-        } catch (e) {}
-        initSupabaseClient();
-        setCloudStatus('Local Only');
-        updateAiStatusUi();
-        document.getElementById('modal-ai-settings').classList.add('hidden');
-        document.getElementById('modal-ai-settings').classList.remove('flex');
-        showToast('Cleared AI & Cloud keys.');
-      });
-
       const modalIds = [
         'modal-auth',
         'modal-add-piece',
-        'modal-ai-settings',
         'modal-import-export',
-        'modal-batch-upload'
+        'modal-batch-upload',
+        'modal-export-card'
       ];
       const hideModal = (modal) => {
         if (!modal) return;
