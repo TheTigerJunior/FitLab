@@ -3092,7 +3092,7 @@
           try {
             const file = new File([blob], filename, { type: 'image/png' });
             if (isIOS && navigator.canShare && navigator.canShare({ files: [file] })) {
-              await navigator.share({ files: [file], title: 'FitLab Fit Card' });
+              await navigator.share({ files: [file] });
               return;
             }
           } catch (err) {
