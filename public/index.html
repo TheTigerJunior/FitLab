@@ -207,24 +207,6 @@
           </div>
         </details>
 
-        <!-- Secondary Panels: Alternatives & Gap Finder -->
-        <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <div id="alternatives-panel" class="glass-card rounded-2xl p-4 space-y-3 hidden">
-            <div class="flex items-center justify-between border-b border-white/10 pb-2">
-              <h3 class="text-xs font-semibold text-zinc-200">Second-Best Alternatives</h3>
-              <span class="rounded-full bg-zinc-800 px-2 py-0.5 text-[10px] font-medium text-zinc-400">In-Closet</span>
-            </div>
-            <div id="alternatives-list" class="space-y-2 text-xs"></div>
-          </div>
-
-          <div id="gap-panel" class="glass-card rounded-2xl p-4 space-y-3">
-            <div class="flex items-center justify-between border-b border-white/10 pb-2">
-              <h3 class="text-xs font-semibold text-zinc-200">Missing Piece Idea</h3>
-              <span class="rounded-full bg-zinc-800 px-2 py-0.5 text-[10px] font-medium text-zinc-400">Gap Finder</span>
-            </div>
-            <div id="gap-content" class="space-y-2 text-xs text-zinc-300"></div>
-          </div>
-        </div>
       </div>
     </section>
 
@@ -238,7 +220,7 @@
             <button class="closet-filter rounded-lg px-3 py-1.5 text-xs font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-100" data-cat="outerwear">Layers</button>
             <button class="closet-filter rounded-lg px-3 py-1.5 text-xs font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-100" data-cat="bottom">Bottoms</button>
             <button class="closet-filter rounded-lg px-3 py-1.5 text-xs font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-100" data-cat="footwear">Footwear</button>
-            <button class="closet-filter rounded-lg px-3 py-1.5 text-xs font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-100" data-cat="accessory">Watches</button>
+            <button class="closet-filter rounded-lg px-3 py-1.5 text-xs font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-100" data-cat="accessory">Accessories</button>
             <button class="closet-filter rounded-lg px-3 py-1.5 text-xs font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-100" data-cat="belt">Belts</button>
             <button class="closet-filter rounded-lg px-3 py-1.5 text-xs font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-100" data-cat="bag">Bags &amp; Caps</button>
             <button class="closet-filter rounded-lg px-3 py-1.5 text-xs font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-100" data-cat="eyewear">Eyewear</button>
@@ -419,7 +401,7 @@
               <option value="outerwear">Layer / Outerwear</option>
               <option value="bottom">Bottom</option>
               <option value="footwear">Footwear</option>
-              <option value="accessory">Watch / Jewelry</option>
+              <option value="accessory">Accessory</option>
               <option value="belt">Belt</option>
               <option value="bag">Bag / Cap</option>
               <option value="eyewear">Eyewear / Shades</option>
@@ -443,20 +425,42 @@
             <option value="lightgrey">Light Grey</option>
             <option value="white">Pure White</option>
             <option value="offwhite">Cream / Off-White</option>
+            <option value="pearl">Pearl / Ivory</option>
             <option value="stone">Stone / Beige</option>
             <option value="khaki">Khaki</option>
             <option value="tan">Tan / Camel</option>
             <option value="brown">Brown</option>
             <option value="chocolate">Chocolate</option>
+            <option value="tortoiseshell">Tortoiseshell / Havana</option>
             <option value="navy">Navy</option>
             <option value="rawindigo">Dark Blue / Raw Indigo</option>
             <option value="indigo">Mid-Wash Indigo</option>
+            <option value="royalblue">Royal Blue / Cobalt</option>
             <option value="lightblue">Light Wash Blue</option>
+            <option value="teal">Teal / Turquoise</option>
+            <option value="mint">Mint Green</option>
             <option value="sage">Sage Green</option>
             <option value="olive">Olive</option>
             <option value="forest">Forest Green</option>
-            <option value="burgundy">Burgundy / Red</option>
+            <option value="emerald">Emerald Green</option>
+            <option value="camo">Camo</option>
+            <option value="yellow">Yellow / Mustard</option>
+            <option value="neon">Neon / Volt</option>
+            <option value="orange">Orange</option>
+            <option value="rust">Rust / Terracotta</option>
+            <option value="coral">Coral</option>
+            <option value="red">Red</option>
+            <option value="burgundy">Burgundy / Maroon</option>
+            <option value="pink">Pink / Blush</option>
+            <option value="purple">Purple / Lavender</option>
             <option value="silver">Silver / Metallic</option>
+            <option value="gunmetal">Gunmetal</option>
+            <option value="gold">Gold</option>
+            <option value="rosegold">Rose Gold</option>
+            <option value="champagne">Champagne</option>
+            <option value="bronze">Bronze</option>
+            <option value="copper">Copper</option>
+            <option value="clear">Clear / Transparent</option>
           </select>
         </div>
 
@@ -657,7 +661,29 @@
       olive: '#4d5d42',
       forest: '#2b3e30',
       burgundy: '#6e2630',
-      silver: '#cbd5e1'
+      red: '#b91c1c',
+      coral: '#e07a5f',
+      orange: '#c2591a',
+      rust: '#9a4630',
+      yellow: '#d4a017',
+      neon: '#b5e61d',
+      mint: '#8ecfb2',
+      emerald: '#1b6b4f',
+      teal: '#2c7a7b',
+      royalblue: '#2b4ea2',
+      pink: '#d88ca4',
+      purple: '#6b4c7a',
+      camo: '#556046',
+      tortoiseshell: '#6f4528',
+      pearl: '#f0ece2',
+      champagne: '#e6d5b8',
+      silver: '#cbd5e1',
+      gunmetal: '#4e535a',
+      gold: '#d4af37',
+      rosegold: '#b76e79',
+      bronze: '#8c6239',
+      copper: '#b87333',
+      clear: '#d4d4d8'
     };
 
     const COLOR_LABELS = {
@@ -680,8 +706,30 @@
       sage: 'Sage Green',
       olive: 'Olive',
       forest: 'Forest Green',
-      burgundy: 'Burgundy / Red',
-      silver: 'Silver / Metallic'
+      burgundy: 'Burgundy / Maroon',
+      red: 'Red',
+      coral: 'Coral',
+      orange: 'Orange',
+      rust: 'Rust / Terracotta',
+      yellow: 'Yellow / Mustard',
+      neon: 'Neon / Volt',
+      mint: 'Mint Green',
+      emerald: 'Emerald Green',
+      teal: 'Teal / Turquoise',
+      royalblue: 'Royal Blue / Cobalt',
+      pink: 'Pink / Blush',
+      purple: 'Purple / Lavender',
+      camo: 'Camo',
+      tortoiseshell: 'Tortoiseshell / Havana',
+      pearl: 'Pearl / Ivory',
+      champagne: 'Champagne',
+      silver: 'Silver / Metallic',
+      gunmetal: 'Gunmetal',
+      gold: 'Gold',
+      rosegold: 'Rose Gold',
+      bronze: 'Bronze',
+      copper: 'Copper',
+      clear: 'Clear / Transparent'
     };
 
     function hexToHsl(hex) {
@@ -708,7 +756,7 @@
       outerwear: 'Layer',
       bottom: 'Bottom',
       footwear: 'Footwear',
-      accessory: 'Watch',
+      accessory: 'Accessory',
       belt: 'Belt',
       bag: 'Bag / Cap',
       eyewear: 'Eyewear',
@@ -906,7 +954,7 @@
         id: item.id || ('imp_' + Date.now() + '_' + idx),
         name: String(item.name || 'Unnamed Piece'),
         category: cat,
-        color: COLOR_HEX[item.color] ? item.color : (predicted.color || 'black'),
+        color: COLOR_HEX[item.color] ? item.color : (predicted.color || ''),
         fit: item.fit ? normalizeFit(item.fit, item.name) : (predicted.fit || 'regular'),
         weight: VALID_WEIGHTS.includes(item.weight) ? item.weight : (predicted.weight || 'mid'),
         climate: ['hot', 'all', 'cool'].includes(item.climate) ? item.climate : (predicted.climate || 'all'),
@@ -1387,8 +1435,10 @@
       const warnings = [];
 
       if (items.length > 0 && shoes.length === 0) warnings.push('No footwear packed yet.');
-      if (tops.length > 0 && bottoms.length > 0 && combos < 6) {
-        warnings.push(`Only ${combos} top × bottom combo${combos === 1 ? '' : 's'}—add 1 more top or bottom for a full week.`);
+      const days = Math.max(2, Number(state.tripCapsule.days) || 7);
+      const minCombos = Math.max(2, days - 1);
+      if (tops.length > 0 && bottoms.length > 0 && combos < minCombos) {
+        warnings.push(`Only ${combos} top × bottom combo${combos === 1 ? '' : 's'}—add another top or bottom for a ${days}-day trip.`);
       }
       if (belts.length > 0 && bottoms.length > 0 && bottoms.every(b => hasBuiltInOrElasticWaist(b))) {
         warnings.push('All packed bottoms have built-in or elastic waists—you can leave the separate belt behind.');
@@ -1439,7 +1489,7 @@
           summaryEl.classList.add('hidden');
         } else {
           summaryEl.classList.remove('hidden');
-          const breakdown = `${stats.tops} Top${stats.tops === 1 ? '' : 's'} · ${stats.bottoms} Bottom${stats.bottoms === 1 ? '' : 's'} · ${stats.shoes} Shoe${stats.shoes === 1 ? '' : 's'}${stats.layers ? ` · ${stats.layers} Layer` : ''} → <strong class="text-zinc-200">${stats.combos} outfit combos</strong>`;
+          const breakdown = `${stats.tops} Top${stats.tops === 1 ? '' : 's'} · ${stats.bottoms} Bottom${stats.bottoms === 1 ? '' : 's'} · ${stats.shoes} Shoe${stats.shoes === 1 ? '' : 's'}${stats.layers ? ` · ${stats.layers} Layer${stats.layers === 1 ? '' : 's'}` : ''} → <strong class="text-zinc-200">${stats.combos} outfit combos</strong>`;
           const warnHtml = stats.warnings.map(w => `<div class="text-amber-300/90">• ${escapeHtml(w)}</div>`).join('');
           summaryEl.innerHTML = `<div>${breakdown}</div>${warnHtml}`;
         }
@@ -1463,7 +1513,30 @@
       return String(str || '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
     }
 
-    function getGarmentSvg(category, colorHex) {
+    function getAccessorySubtype(itemOrName) {
+      const text = (typeof itemOrName === 'string'
+        ? itemOrName
+        : `${itemOrName?.name || ''} ${itemOrName?.notes || ''}`).toLowerCase();
+      if (/\b(watch|chronograph|wristwatch|smartwatch|g-?shock|tissot|casio|seiko|rolex|omega|tudor|hamilton|longines|citizen|orient)\b/.test(text)) return 'watch';
+      if (/\b(socks?)\b/.test(text)) return 'socks';
+      if (/\b(scarf|scarves)\b/.test(text)) return 'scarf';
+      if (/\b(gloves?|mittens?)\b/.test(text)) return 'gloves';
+      if (/\b(neckties?|ties?)\b/.test(text)) return 'tie';
+      if (/\b(wallet|billfold|cardholder)\b/.test(text)) return 'wallet';
+      if (/\b(rings?|necklace|chain|bracelet|pendant|earrings?|cufflinks?)\b/.test(text)) return 'jewelry';
+      return 'accessory';
+    }
+
+    function getItemDisplayLabel(item) {
+      if (!item) return '';
+      if (item.category === 'accessory') {
+        const map = { watch: 'Watch', socks: 'Socks', scarf: 'Scarf', gloves: 'Gloves', tie: 'Tie', wallet: 'Wallet', jewelry: 'Jewelry', accessory: 'Accessory' };
+        return map[getAccessorySubtype(item)] || 'Accessory';
+      }
+      return CATEGORY_LABELS[item.category] || item.category;
+    }
+
+    function getGarmentSvg(category, colorHex, itemName = '') {
       const stroke = colorHex === '#f4f4f5' || colorHex === '#cbd5e1' ? '#27272a' : 'rgba(255,255,255,0.22)';
       if (category === 'top') return `<svg viewBox="0 0 64 64" class="h-12 w-12"><path d="M20 12l6 4h12l6-4 10 8-5 10-5-3v25H20V27l-5 3-5-10 10-8z" fill="${colorHex}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/></svg>`;
       if (category === 'outerwear') return `<svg viewBox="0 0 64 64" class="h-12 w-12"><path d="M18 12l8 4h12l8-4 8 10-5 28h-7V28h-20v22h-7L10 22l8-10z" fill="${colorHex}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/><line x1="32" y1="16" x2="32" y2="50" stroke="${stroke}" stroke-width="2"/></svg>`;
@@ -1473,7 +1546,15 @@
       if (category === 'eyewear') return `<svg viewBox="0 0 64 64" class="h-12 w-12"><rect x="10" y="24" width="18" height="14" rx="4" fill="${colorHex}" stroke="${stroke}" stroke-width="2"/><rect x="36" y="24" width="18" height="14" rx="4" fill="${colorHex}" stroke="${stroke}" stroke-width="2"/><line x1="28" y1="29" x2="36" y2="29" stroke="${stroke}" stroke-width="2.5"/></svg>`;
       if (category === 'bag') return `<svg viewBox="0 0 64 64" class="h-12 w-12"><path d="M22 22v-4a10 10 0 0 1 20 0v4" fill="none" stroke="${stroke}" stroke-width="2.5"/><rect x="14" y="22" width="36" height="28" rx="5" fill="${colorHex}" stroke="${stroke}" stroke-width="2"/></svg>`;
       if (category === 'fragrance') return `<svg viewBox="0 0 64 64" class="h-12 w-12"><rect x="26" y="10" width="12" height="8" rx="2" fill="#a1a1aa"/><rect x="18" y="20" width="28" height="32" rx="5" fill="${colorHex}" stroke="${stroke}" stroke-width="2"/></svg>`;
-      return `<svg viewBox="0 0 64 64" class="h-12 w-12"><circle cx="32" cy="32" r="14" fill="${colorHex}" stroke="${stroke}" stroke-width="2.5"/><path d="M26 10h12v8H26zM26 46h12v8H26z" fill="#52525b"/></svg>`;
+      const sub = getAccessorySubtype(itemName);
+      if (sub === 'socks') return `<svg viewBox="0 0 64 64" class="h-12 w-12"><path d="M26 12h14v24l8 6a6 6 0 0 1-4 10H24a6 6 0 0 1-4-8l6-5V12z" fill="${colorHex}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/><line x1="26" y1="20" x2="40" y2="20" stroke="${stroke}" stroke-width="2"/></svg>`;
+      if (sub === 'scarf') return `<svg viewBox="0 0 64 64" class="h-12 w-12"><path d="M18 14h28a6 6 0 0 1 0 12H18a6 6 0 0 1 0-12z" fill="${colorHex}" stroke="${stroke}" stroke-width="2"/><path d="M36 26h10v24l-5-3-5 3V26z" fill="${colorHex}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/></svg>`;
+      if (sub === 'jewelry') return `<svg viewBox="0 0 64 64" class="h-12 w-12"><circle cx="32" cy="36" r="14" fill="none" stroke="${colorHex}" stroke-width="5"/><circle cx="32" cy="36" r="14" fill="none" stroke="${stroke}" stroke-width="1.5"/><path d="M27 17l5-5 5 5-5 5-5-5z" fill="#e4e4e7" stroke="${stroke}" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
+      if (sub === 'tie') return `<svg viewBox="0 0 64 64" class="h-12 w-12"><path d="M27 10h10l-3 9h-4l-3-9zM29 20h6l4 24-7 10-7-10 4-24z" fill="${colorHex}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/></svg>`;
+      if (sub === 'wallet') return `<svg viewBox="0 0 64 64" class="h-12 w-12"><rect x="12" y="18" width="40" height="28" rx="4" fill="${colorHex}" stroke="${stroke}" stroke-width="2"/><rect x="38" y="28" width="16" height="8" rx="2" fill="#52525b" stroke="${stroke}" stroke-width="1.5"/><circle cx="43" cy="32" r="1.5" fill="#e4e4e7"/></svg>`;
+      if (sub === 'gloves') return `<svg viewBox="0 0 64 64" class="h-12 w-12"><path d="M22 30V16a3 3 0 0 1 6 0v10m0-12a3 3 0 0 1 6 0v12m0-10a3 3 0 0 1 6 0v16l5-4a3 3 0 0 1 4 4l-9 14H22l-4-14a4 4 0 0 1 4-2z" fill="${colorHex}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/></svg>`;
+      if (sub === 'watch') return `<svg viewBox="0 0 64 64" class="h-12 w-12"><circle cx="32" cy="32" r="14" fill="${colorHex}" stroke="${stroke}" stroke-width="2.5"/><path d="M26 10h12v8H26zM26 46h12v8H26z" fill="#52525b"/></svg>`;
+      return `<svg viewBox="0 0 64 64" class="h-12 w-12"><path d="M32 14l16 18-16 18-16-18 16-18z" fill="${colorHex}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/><circle cx="32" cy="32" r="4" fill="#d4d4d8" opacity="0.65"/></svg>`;
     }
 
     // ==================== LOCAL SMART ENGINE AUTO-TAGGER ====================
@@ -1481,13 +1562,13 @@
       const t = String(rawText || '').toLowerCase();
       const out = { vibes: [] };
 
-      if (/\b(belt)\b/.test(t) && !/\b(built[- ]?in belt|belt bag)\b/.test(t)) out.category = 'belt';
-      else if (/\b(shades|sunglasses|eyewear|glasses)\b/.test(t)) out.category = 'eyewear';
-      else if (/\b(watch|chronograph|tissot|casio|seiko|necklace|chain|ring|bracelet|pendant|wallet|billfold)\b/.test(t)) out.category = 'accessory';
-      else if (/\b(bag|sling|slingbag|tote|backpack|crossbody|messenger|duffel|weekender|pouch|satchel|cap|hat|beanie)\b/.test(t)) out.category = 'bag';
-      else if (/\b(perfume|parfum|eau de|cologne|fragrance|elixir|edt|edp|mist|hawas|armaf|lattafa|kahf)\b/.test(t)) out.category = 'fragrance';
-      else if (/\b(shoes?|sneakers?|runners?|trainers?|boots?|derb(?:y|ies)|loafers?|mules?|slides?|sandals?|birkenstocks?|clogs?|wallabees?|samba|gazelle|campus|spezial|club c|reebok|martens|1460|1461|salomon|xt-quest|new balance|990v\d|asics|gel-kayano|converse|chuck 70|vans|old skool|air force 1|af1|jordan|dunk)\b/.test(t) || (/\bblazer\s+(mid|low|77|vintage)\b/.test(t))) out.category = 'footwear';
-      else if (/\b(flannel|jacket|overshirt|hoodie|hooded sweatshirt|zip[- ]?up|cardigan|coat|overcoat|trench|peacoat|puffer|windbreaker|anorak|shell|parka|blouson|vest|gilet|trucker|chore|blazer)\b/.test(t)) out.category = 'outerwear';
+      if (/\b(belt)\b/.test(t) && !/\b(built[- ]?in belt|belt[- ]?bag|watch[- ]?strap)\b/.test(t)) out.category = 'belt';
+      else if (/\b(shades|sunglasses|eyeglasses|eyewear|glasses|ray-?ban|oakley|persol|oliver peoples|retrosuperfuture|gentle monster|wayfarer|clubmaster|aviator|holbrook|sutro|frogskins|radar ev)\b/.test(t)) out.category = 'eyewear';
+      else if (/\b(watch|chronograph|tissot|casio|seiko|rolex|omega|cartier|tudor|hamilton|longines|citizen|orient|datejust|submariner|explorer|gmt-master|oyster perpetual|speedmaster|seamaster|aqua terra|santos|pelagos|black bay|murph|khaki field|skx007|alpinist|presage|prospex|necklace|chain|ring|bracelet|pendant|earrings?|pocket square|wallet|billfold)\b/.test(t)) out.category = 'accessory';
+      else if (/\b(bag|sling|slingbag|tote|backpack|crossbody|messenger|duffel|duffle|weekender|briefcase|rover pack|daypack|rucksack|pouch|satchel|cap|hat|beanie)\b/.test(t)) out.category = 'bag';
+      else if (/\b(perfume|parfum|eau de|cologne|fragrance|elixir|edt|edp|mist|hawas|armaf|lattafa|kahf|bleu de chanel|allure homme|egoiste|creed|aventus|green irish tweed|silver mountain water|tom ford|oud wood|tobacco vanille|ombre leather|acqua di gio|stronger with you|versace|dylan blue|sauvage|maison margiela|replica|byredo|le labo|santal 33)\b/.test(t)) out.category = 'fragrance';
+      else if (/\b(shoes?|sneakers?|runners?|trainers?|boots?|slippers?|derb(?:y|ies)|loafers?|mules?|slides?|sandals?|birkenstocks?|clogs?|wallabees?|samba|gazelle|campus|spezial|club c|reebok|martens|1460|1461|salomon|xt-quest|xt-6|new balance|990v\d|1906r|asics|gel-kayano|gel-1130|converse|chuck 70|vans|old skool|air force 1|af1|jordan|dunk|vomero|p-6000|cortez|killshot|pegasus|stan smith|superstar|ultraboost|forum low|yeezy|cloud 5|cloudmonster|on running|onitsuka tiger|mexico 66)\b/.test(t) || (/\bblazer\s+(mid|low|77|vintage)\b/.test(t))) out.category = 'footwear';
+      else if (/\b(flannel|jacket|overshirt|shacket|track top|hoodie|hoody|hooded sweatshirt|zip[- ]?up|cardigan|coat|overcoat|trench|trenchcoat|peacoat|waistcoat|puffer|nuptse|windbreaker|anorak|shell|parka|blouson|vest|gilet|trucker|chore|blazer)\b/.test(t)) out.category = 'outerwear';
       else if (/\b(jeans?|pants?|trousers?|slacks|trunks|sweatpants?|joggers?|cargos?|chinos?|jorts|bermudas?|sweatshorts?|13mwz|denim)\b/.test(t) || (/\bkhakis?\b/.test(t) && !/\b(shirt|tee|t-shirt|tshirt|polo)\b/.test(t)) || (/\bshorts?\b/.test(t) && !/\bshort[- ]?sleeve\b/.test(t))) out.category = 'bottom';
       else if (/\b(tee|t-shirt|tshirt|shirt|oxford|button[- ]?down|button[- ]?up|polo|henley|sweater|jumper|crewneck|sweatshirt|quarter[- ]?zip|half[- ]?zip|knit|tank|singlet|longsleeve|jersey|turtleneck|rash guard)\b/.test(t) || (/\btop\b/.test(t) && !/\b(low|mid|high)[- ]?top\b/.test(t))) out.category = 'top';
 
@@ -1553,7 +1634,7 @@
       else if (/\b(relaxed|carpenter|cargo|pleated)\b/.test(t)) out.fit = 'relaxed';
       else if (/\b(polo|1461|samba|belt|shades|henley)\b/.test(t)) out.fit = 'regular';
 
-      if (/\b(down|puffer|nuptse|waxed|sherpa|double knee|874|raw indigo|13mwz|carpenter|flannel|1460|boots?|leather|selvedge|heavyweight|heavy|rigid|mie|canvas|wool|twill|french terry|terry|denim|gore-tex|501|505|517)\b/.test(t) || (/\bfleece\b/.test(t) && !/\btech fleece\b/.test(t))) out.weight = 'heavy';
+      if (/\b(down|puffer|nuptse|waxed|sherpa|double knee|874|raw indigo|13mwz|carpenter|flannel|1460|boots?|leather|selvedge|heavyweight|heavy|rigid|mie|canvas|wool|merino|cashmere|twill|french terry|terry|denim|gore-tex|beta lt|501|505|517)\b/.test(t) || (/\bfleece\b/.test(t) && !/\btech fleece\b/.test(t))) out.weight = 'heavy';
       else if (/\b(airism|air|polyester|linen|seersucker|mesh|breezy|ultra-light|lightweight|nylon|poplin|rayon|viscose|dri-fit|silk)\b/.test(t)) out.weight = 'light';
       else if (out.category) out.weight = 'mid';
 
@@ -1565,7 +1646,7 @@
         out.climate = 'all';
         if (out.category === 'belt' && out.weight === 'heavy') out.weight = 'mid';
       } else if (out.weight === 'light' || /\b(hot|humid|breathable|summer|tee|polo|shades|acqua di gio|profondo|fresh|citrus|aquatic)\b/.test(t)) out.climate = 'hot';
-      else if (out.weight === 'heavy' || /\b(cool|heattech|down|puffer|nuptse|flannel|jacket|1460|boots?|sweatpants?)\b/.test(t)) out.climate = 'cool';
+      else if (out.weight === 'heavy' || /\b(cool|heattech|down|puffer|nuptse|flannel|jacket|hoodie|hoody|beanie|corduroy|brushed|better sweater|tech fleece|slippers?|1460|boots?|sweatpants?)\b/.test(t)) out.climate = 'cool';
       else if (out.category) out.climate = 'all';
 
       if (/\b(paint|splatter|distressed|ripped|acid|faded)\b/.test(t)) out.detail = 'distressed';
@@ -1581,35 +1662,74 @@
       else if (out.category === 'top' || out.category === 'outerwear') out.collar = 'crew';
       else out.collar = 'none';
 
-      if (/\b(salomon|xt-quest|asics|gel-kayano|nylon|sling|technical|cargo|gore-tex|anorak|shell)\b/.test(t)) out.vibes.push('gorpcore');
-      if (/\b(13mwz|martens|1460|mie|vintage|flannel|wrangler|samba|chore|selvedge|wool)\b/.test(t)) out.vibes.push('heritage');
-      if (/\b(crop|cropped|boxy|flared|flare|jorts|zip[- ]?up|balloon|paint|baggy|oversized|drop[- ]?shoulder|blazer|shades|street)\b/.test(t)) out.vibes.push('street');
-      if (/\b(polo|camp collar|cuban|linen|1461|tissot|chronograph|dress|oxford|loafer|quarter[- ]?zip|smart|elixir)\b/.test(t)) out.vibes.push('smart');
+      if (/\b(salomon|xt-quest|xt-6|asics|gel-kayano|gel-1130|1906r|arc'?teryx|patagonia|gramicci|montbell|gamma lt|beta lt|atom hoody|cerium|nylon|sling|technical|cargo|gore-tex|anorak|shell)\b/.test(t)) out.vibes.push('gorpcore');
+      if (/\b(13mwz|martens|1460|mie|vintage|flannel|wrangler|samba|spezial|chore|selvedge|wool|ranger|alpinist|skx007|murph|khaki field|hamilton|red wing|barbour|filson|carhartt|dickies|501|jazz club|cuff bracelet)\b/.test(t)) out.vibes.push('heritage');
+      if (/\b(crop|cropped|boxy|flared|flare|jorts|zip[- ]?up|balloon|paint|baggy|oversized|drop[- ]?shoulder|blazer|shades|street|casioak|gm-b2100|box logo|track top|firebird|gazelle|mexico 66|cuban link)\b/.test(t)) out.vibes.push('street');
+      if (/\b(polo|camp collar|open collar|resort shirt|cuban|linen|1461|tissot|chronograph|dress|oxford|loafers?|chelsea|button[- ]?down|button[- ]?up|tailored|pleated|abc classic|overcoat|trench|signet|pearl|pocket square|huggie|y eau de parfum|rolex|omega|cartier|tudor|longines|seiko 5|presage|datejust|submariner|explorer|gmt-master|oyster perpetual|speedmaster|seamaster|aqua terra|santos|pelagos|black bay|quarter[- ]?zip|smart|elixir)\b/.test(t)) out.vibes.push('smart');
       if (/\b(tee|t-shirt|tshirt|air|clean|minimal|basic|sweatpant|crewneck|henley)\b/.test(t)) out.vibes.push('basics');
       if (out.vibes.length === 0) out.vibes.push('basics');
 
       return out;
     }
 
-    const GARMENT_RE=/\b(tee|t-shirt|tshirt|shirt|hoodie|sweatshirt|jacket|shorts?|pants|jeans|trousers|joggers?|polo|jersey|tank|singlet|cardigan|coat|vest|sweater)\b/;
+    const GARMENT_RE=/\b(tee|t-shirt|tshirt|shirt|hoodie|hoody|sweatshirt|jacket|windbreaker|overshirt|shacket|anorak|parka|puffer|gilet|trench|trenchcoat|peacoat|waistcoat|blouson|blazer|flannel|shorts?|pants|jeans|trousers|joggers?|sweatpants?|chinos?|cargos?|jorts|bermudas?|polo|jersey|tank|singlet|cardigan|coat|vest|sweater|crewneck|jumper|henley|turtleneck|zip[- ]?up|beanie|cap|hat|bag|backpack|tote|sling|wallet|belt|sunglasses|shades|watch)\b/;
     const SHOE_BRAND_RE=/\b(new balance|jordan brand|jordan|reebok|vans|converse|asics|campus|salomon|dunk)\b/g;
-    const OUT_OF_PALETTE=/\b(mint|neon|lime|lemon|teal|turquoise|pink|purple|violet|lilac|lavender|yellow|mustard|orange|coral|magenta)\b/;
+    const OUT_OF_PALETTE=/\b(lime|rainbow|tie[- ]?dye)\b/;
     const FRAGRANCE_GUARD_RE=/\b(perfume|parfum|eau de|cologne|fragrance|elixir|edt|edp|body mist|hair mist)\b/;
     const ACCESSORY_ITEM_RE=/\b(socks?|neckties?|scarf|scarves|gloves?|mittens?)\b/;
     const COLOR_RULES=[ // earliest mention wins; ties -> first rule listed
-     ['washedblack',/\b(washed black|faded black|vintage black)\b/],['offwhite',/\b(off[- ]?white|natural white|ecru|cream|sail|ivory|chalk)\b/],
-     ['lightgrey',/\b(light gr[ae]y|heather gr[ae]y|ash gr[ae]y|marl gr[ae]y)\b/],['charcoal',/\b(dark gr[ae]y|charcoal gr[ae]y|charcoal|graphite|slate)\b/],
-     ['rawindigo',/\b(dark blue|raw indigo|deep indigo|dark wash|rinse wash|raw denim)\b/],['lightblue',/\b(light blue|light wash|ice blue|sky blue|pale blue|baby blue|bleached)\b/],
-     ['indigo',/\b(mid blue|mid wash|medium wash|vintage blue)\b/],['forest',/\b(forest green|forest|dark green|deep olive|hunter green)\b/],
-     ['sage',/\b(sage green|sage|light olive|muted green)\b/],['chocolate',/\b(dark brown|chocolate|espresso)\b/],
-     ['stone',/\b(stone|beige|sand|oatmeal|taupe)\b/],['khaki',/\bkhakis?\b/],['tan',/\b(tan|camel|tobacco|cognac)\b/],['navy',/\b(navy blue|navy|midnight blue)\b/],
-     ['white',/\bwhite\b/],['black',/\bblack\b/],['charcoal',/\bgr[ae]y\b/],['indigo',/\b(indigo|blue)\b/],['olive',/\b(olive|green)\b/],
-     ['brown',/\bbrown\b/],['burgundy',/\b(red|burgundy|oxblood|cherry|maroon)\b/],['silver',/\b(silver|steel|metallic)\b/]];
+     ['rosegold',/\brose\s*gold\b/],
+     ['champagne',/\bchampagne\b/],
+     ['pearl',/\bpearl\b/],
+     ['gunmetal',/\b(gunmetal|pewter)\b/],
+     ['bronze',/\bbronze\b/],
+     ['copper',/\bcopper\b/],
+     ['gold',/\bgold\b/],
+     ['tortoiseshell',/\b(tortoise[- ]?shell|tortoise|havana)\b/],
+     ['clear',/\b(clear|transparent)\b/],
+     ['camo',/\bcamo(?:uflage)?\b/],
+     ['washedblack',/\b(washed black|faded black|vintage black|off[- ]?black)\b/],
+     ['offwhite',/\b(off[- ]?white|natural white|ecru|cream|sail|ivory|chalk|vanilla)\b/],
+     ['lightgrey',/\b(light gr[ae]y|heather gr[ae]y|ash gr[ae]y|marl gr[ae]y)\b/],
+     ['charcoal',/\b(dark gr[ae]y|charcoal gr[ae]y|charcoal|graphite|slate)\b/],
+     ['rawindigo',/\b(dark blue|raw indigo|deep indigo|dark wash|rinse wash|raw denim)\b/],
+     ['lightblue',/\b(light blue|light wash|ice blue|sky blue|pale blue|baby blue|university blue|bleached)\b/],
+     ['royalblue',/\b(royal blue|cobalt|sapphire)\b/],
+     ['teal',/\b(teal|turquoise|aqua)\b/],
+     ['mint',/\bmint(?: green)?\b/],
+     ['emerald',/\bemerald(?: green)?\b/],
+     ['indigo',/\b(mid blue|mid wash|medium wash|vintage blue)\b/],
+     ['forest',/\b(forest green|forest|dark green|deep olive|hunter green)\b/],
+     ['sage',/\b(sage green|sage|light olive|muted green)\b/],
+     ['chocolate',/\b(dark brown|chocolate|espresso)\b/],
+     ['stone',/\b(stone|beige|sand|oatmeal|taupe|latte)\b/],
+     ['khaki',/\bkhakis?\b/],
+     ['tan',/\b(tan|camel|tobacco|cognac|honey)\b/],
+     ['navy',/\b(navy blue|navy|midnight blue)\b/],
+     ['rust',/\b(rust|terracotta)\b/],
+     ['coral',/\b(coral|salmon)\b/],
+     ['orange',/\b(burnt orange|orange)\b/],
+     ['neon',/\b(neon|volt)\b/],
+     ['yellow',/\b(butter yellow|mustard|ochre|yellow)\b/],
+     ['pink',/\b(dusty pink|blush pink|blush|magenta|pink)\b/],
+     ['purple',/\b(purple|plum|lavender|lilac|violet|bilberry|mauve)\b/],
+     ['burgundy',/\b(burgundy|oxblood|maroon|wine)\b/],
+     ['red',/\b(bright red|cherry red|cherry|crimson|red)\b/],
+     ['white',/\bwhite\b/],
+     ['black',/\bblack\b/],
+     ['charcoal',/\bgr[ae]y\b/],
+     ['indigo',/\b(indigo|blue)\b/],
+     ['olive',/\b(olive|moss green|lincoln green|green)\b/],
+     ['brown',/\b(brown|chestnut|bark|mocha)\b/],
+     ['silver',/\b(silver|steel|metallic)\b/]];
     function predictTagsFromText(raw){
       let t=String(raw||'').toLowerCase().replace(/_+/g,' ');
       // 1) Malay vocab -> English (longest first)
-      [[/\bseluar pendek\b/g,'shorts'],[/\bjam tangan\b/g,'watch'],[/\bseluar\b/g,'pants'],[/\bkasut\b/g,'shoes'],[/\bbaju (melayu|kurung)\b/g,'shirt'],[/\bbaju\b/g,'shirt'],
-       [/\btopi\b/g,'cap'],[/\bbeg\b/g,'bag'],[/\bhitam\b/g,'black'],[/\bputih\b/g,'white'],[/\bbiru\b/g,'blue'],[/\bmerah\b/g,'red'],[/\bhijau\b/g,'green'],
+      [[/\bseluar pendek\b/g,'shorts'],[/\bjam tangan\b/g,'watch'],[/\bcermin mata hitam\b/g,'sunglasses'],[/\bcermin mata\b/g,'sunglasses'],[/\bminyak wangi\b/g,'perfume'],[/\btali pinggang\b/g,'belt'],
+       [/\bkemeja\b/g,'button down shirt'],[/\bjaket\b/g,'jacket'],[/\bselipar\b/g,'sandals'],[/\bstokin\b/g,'socks'],[/\bdompet\b/g,'wallet'],
+       [/\bseluar\b/g,'pants'],[/\bkasut\b/g,'shoes'],[/\bbaju (melayu|kurung)\b/g,'shirt'],[/\bbaju\b/g,'shirt'],
+       [/\btopi\b/g,'cap'],[/\bbeg\b/g,'bag'],[/\bkelabu muda\b/g,'light grey'],[/\bbiru gelap\b/g,'navy'],[/\bbiru muda\b/g,'light blue'],[/\bkurta\b/g,'shirt'],[/\bsongkok\b/g,'cap'],
+       [/\bhitam\b/g,'black'],[/\bputih\b/g,'white'],[/\bbiru\b/g,'blue'],[/\bmerah\b/g,'red'],[/\bhijau\b/g,'green'],
        [/\b(kelabu|kelabu gelap)\b/g,'grey'],[/\bcoklat\b/g,'brown']].forEach(([r,s])=>t=t.replace(r,s));
       // 2) neutralise phrases that mislead keyword rules
       t=t.replace(/\b(stone|sand|enzyme)[- ]?wash(ed)?\b/g,' ').replace(/\b(light|dark|mid|medium)-wash\b/g,'$1 wash')
@@ -1619,16 +1739,35 @@
          .replace(/\bflip[- ]?flops?\b/g,'sandals').replace(/\bsmart ?watch\b|\bwristwatch(?:es)?\b|\bg-?shock\b/g,'watch')
          .replace(/\b(puma|speedcat|hoka|air max)\b/g,'$1 sneakers');
       if(GARMENT_RE.test(t)&&!FRAGRANCE_GUARD_RE.test(t)) t=t.replace(/\bmist\b/g,' '); // "mist blue jeans" is not fragrance
+      const isPoloBrandOnly=/\bpolo ralph lauren\b/.test(t);
+      if(isPoloBrandOnly) t=t.replace(/\bpolo ralph lauren\b/g,'ralph lauren');
+      if(/\bhamilton brown\b/.test(t)) t=t.replace(/\bhamilton\b/g,' ');
+      if(/\bcartier tank\b/.test(t)) t=t.replace(/\btank\b/g,' ');
+      if(/\bretrosuperfuture\b/.test(t)) t=t.replace(/\bflat top\b/g,' ');
+      if(/\bpatagonia snap-t\b/.test(t)&&/\bfleece\b/.test(t)) t=t.replace(/\bpullover\b/g,'jacket');
+      if(/\bpouch\b/.test(t)&&/\b(hoodie|hoody|jacket|coat|sweatshirt)\b/.test(t)) t=t.replace(/\bpouch\b/g,' ');
+      if(/\bchain[- ]?(mail|strap)\b/.test(t)) t=t.replace(/\bchain\b/g,' ');
+      if(/\bwatch[- ]?strap\b/.test(t)) t=t.replace(/\bbelt\b/g,' ');
       if(GARMENT_RE.test(t)) t=t.replace(SHOE_BRAND_RE,' ');          // brand word must not beat a garment word
-      const isWatchCap=/\bwatch\s+(cap|beanie)\b/.test(t);
+      const isWatchCap=/\bwatch[- ]+(cap|beanie)\b/.test(t);
       const isBottomWithFlannel=/\b(trousers?|pants?|slacks|shorts?)\b/.test(t)&&/\bflannel\b/.test(t)&&!/\b(jacket|overshirt|coat|shacket)\b/.test(t);
-      const isButtonUpTop=/\b(button[- ]?down|button[- ]?up|oxford)\b/.test(t)&&!/\b(pants?|jeans?|trousers?|shorts?|jacket|overshirt|coat)\b/.test(t);
+      const isButtonUpTop=/\b(button[- ]?down|button[- ]?up|oxford)\b/.test(t)&&!/\b(pants?|jeans?|trousers?|shorts?|jacket|overshirt|coat|shoes?|boots?|loafers?|derb(?:y|ies)|sneakers?|trainers?|runners?)\b/.test(t);
       const isShirtLike=/\b(shirt|tee|t-shirt|tshirt|top)\b/.test(t)&&/\b(denim|cargo)\b/.test(t)&&!/\b(pants|jeans|trousers|jacket|overshirt)\b/.test(t)&&!/\bshorts?\b/.test(t.replace(/\bshort[- ]?sleeve\b/g,' '));
       const isFlannelShirt=/\bflannel\b/.test(t)&&/\b(shirt|polo)\b/.test(t)&&!/\b(jacket|overshirt|coat|shacket|vest)\b/.test(t);
       const isTieAcc=/\bties?\b/.test(t)&&!/\btie[- ]?(dye|waist|front|back|strap)\b/.test(t)&&!/\b(tee|t-shirt|tshirt|shirt|polo|hoodie|jacket|coat|pants|jeans|shorts?)\b/.test(t);
+      const isShellBottom=/\b(shorts?|pants?|trousers?|joggers?)\b/.test(t)&&/\bshell\b/.test(t)&&!/\b(jacket|parka|anorak|coat|windbreaker)\b/.test(t);
+      const isDenimTop=/\b(sweater|crewneck|jumper|sweatshirt|hoodie|hoody)\b/.test(t)&&/\bdenim\b/.test(t)&&!/\b(jeans?|pants?|trousers?|shorts?|jorts)\b/.test(t);
+      const isCollarless=/\b(collarless|no collar)\b/.test(t);
+      const isLightweightWool=/\b(lightweight|ultra-light|thin|summer)\b/.test(t)&&/\b(wool|merino|denim)\b/.test(t);
+      const isThermalTee=/\b(heattech|thermal)\b/.test(t);
       const out=predictTagsFromTextV1(t);
       if(isWatchCap) out.category='bag';
-      if(isBottomWithFlannel) out.category='bottom';
+      if(isBottomWithFlannel||isShellBottom) out.category='bottom';
+      if(isDenimTop) out.category='top';
+      if(isCollarless) out.collar='none';
+      if(isLightweightWool){ out.weight='light'; out.climate='hot'; }
+      if(isThermalTee||/\bbeanie\b/.test(t)){ out.climate='cool'; }
+      if((/\blinen\b/.test(t)||/\bcamp collar\b/.test(t))&&out.category==='top'&&!/\b(heavyweight|winter|wool|cashmere|thermal)\b/.test(t)){ out.climate='hot'; }
       if(isButtonUpTop){ out.category='top'; if(out.collar==='none'||out.collar==='crew') out.collar='button'; }
       if(isShirtLike||isFlannelShirt){
         out.category='top';
@@ -1644,8 +1783,11 @@
         else if(!/\b(wool|thermal|winter)\b/.test(t)) out.climate='all';
       }
       // 3) colour: earliest mention wins (original let a multi-word rule beat an earlier plain colour)
-      const tc=t.replace(/\bstone island\b/g,'')
+      const tc=t.replace(/\b(stone island|red wing|golden goose|black diamond|white mountaineering|pink floyd|mint condition|lemonade|black bay|khaki field)\b/g,' ')
+                .replace(/\boff[- ]?white\b(?=[\s\S]*\b(white|black|navy|indigo|blue|olive|green|brown|charcoal|gr[ae]y|red|burgundy|tan|khaki|stone|silver|gold|pink|purple|orange|yellow|teal|rust)\b)/g,' ')
+                .replace(/\b(silver|red|orange|white|black|purple|green|blue)\s+(tab|label)\b/g,' ')
                 .replace(/\b(silver|gold|brass|steel)\s+(buckle|zip|zipper|hardware|snap|button|eyelet)\b/g,' ')
+                .replace(/\bsapphire\s+(solar|crystal|glass)\b/g,' ')
                 .replace(/\bblue\s+light\b/g,' ');
       let best=null,bestIdx=Infinity;
       for(const [name,re] of COLOR_RULES){const m=re.exec(tc);if(m&&m.index<bestIdx){bestIdx=m.index;best=name}}
@@ -1663,7 +1805,7 @@
       if(out.category==='outerwear'&&/\bcoat\b/.test(t)&&!/\b(peacoat|chore coat)\b/.test(t)&&out.collar==='crew')out.collar='none';
       if(out.category==='outerwear'&&/\bbiker\b/.test(t)&&out.weight==='mid')out.weight='heavy';
       if(out.category==='footwear'&&!out.fit&&/\bgel[- ]?kayano\b/.test(t))out.fit='chunky';
-      if(out.category==='eyewear'&&/\b(sunglasses|shades)\b/.test(t))out.climate='hot';
+      if(out.category==='eyewear'&&/\b(sunglasses|shades|aviator|sutro)\b/.test(t))out.climate='hot';
       if(out.category==='top'&&out.weight==='heavy'&&out.climate==='hot'&&/\b(wool|fleece|flannel|knit)\b/.test(t))out.climate='cool';
       return out;
     }
@@ -1777,7 +1919,7 @@
     }
 
     // ==================== SMART STYLIST ENGINE ====================
-    const NEUTRAL_COLORS = new Set(['black', 'white', 'ecru', 'grey', 'charcoal', 'navy', 'indigo', 'denim', 'brown', 'tan', 'khaki', 'olive', 'cream']);
+    const NEUTRAL_COLORS = new Set(['black', 'washedblack', 'white', 'offwhite', 'ecru', 'pearl', 'champagne', 'grey', 'lightgrey', 'charcoal', 'navy', 'indigo', 'rawindigo', 'lightblue', 'denim', 'brown', 'chocolate', 'tan', 'khaki', 'stone', 'olive', 'cream', 'silver', 'gunmetal', 'gold', 'rosegold', 'bronze', 'copper', 'clear']);
 
     function getColorPairScore(itemA, itemB) {
       if (!itemA || !itemB) return 0;
@@ -1787,7 +1929,7 @@
       if (cA === cB) return 2;
       const aNeutral = NEUTRAL_COLORS.has(cA);
       const bNeutral = NEUTRAL_COLORS.has(cB);
-      if ((cA === 'black' && cB === 'navy') || (cA === 'navy' && cB === 'black')) return -4;
+      if (((cA === 'black' || cA === 'washedblack') && cB === 'navy') || (cA === 'navy' && (cB === 'black' || cB === 'washedblack'))) return -4;
       if (aNeutral || bNeutral) return 4;
 
       const hslA = hexToHsl(itemA.hex || COLOR_HEX[cA] || '#3f3f46');
@@ -1813,6 +1955,7 @@
       } else if (weather === 'cool') {
         if (item.climate === 'cool') score += 18;
         else if (item.climate === 'all') score += 10;
+        else if (item.climate === 'hot') score -= 16;
         if (item.weight === 'heavy') score += 10;
       } else {
         score += item.climate === 'all' ? 14 : 10;
@@ -1863,8 +2006,17 @@
       }
 
 
+      if (item.category === 'accessory' && !anchorItem) {
+        const accSub = getAccessorySubtype(item);
+        if (accSub === 'watch') score += 18;
+        else if (accSub === 'socks') score -= 12;
+        else if (accSub === 'scarf' && weather === 'hot') score -= 18;
+      }
+
       if (item.category === 'belt' && context.footwear) {
+        const brownFamily = new Set(['brown', 'chocolate', 'tan', 'khaki']);
         if (item.color === context.footwear.color) score += 28;
+        else if (brownFamily.has(item.color) && brownFamily.has(context.footwear.color)) score += 16;
         else if (item.color === 'black' || item.color === 'brown') score += 8;
         else score -= 18;
       }
@@ -1970,7 +2122,7 @@
         } else if ((botFit === 'wide' || botFit === 'baggy') && topFit === 'oversized') {
           silDesc = `Doubling up an ${topLabel} with ${botLabel} leans into an intentional, relaxed streetwear drape.`;
         } else if (botFit === 'straight' && (topFit === 'relaxed' || topFit === 'oversized')) {
-          silDesc = `The boxy ${topLabel} adds easy upper-body volume over the clean vertical line of the ${botLabel}.`;
+          silDesc = `The ${topFit === 'oversized' ? 'boxy ' : ''}${topLabel} adds easy upper-body volume over the clean vertical line of the ${botLabel}.`;
         } else {
           silDesc = `Pairing the ${topLabel} with ${botLabel} builds a clean, proportional column.`;
         }
@@ -1997,7 +2149,7 @@
       if (fit.footwear) {
         const beltNote = fit.belt
           ? (fit.belt.color === fit.footwear.color
-              ? ` Matched with your ${fit.belt.name} to tie the leather/suede tones together.`
+              ? ` Matched with your ${fit.belt.name} to tie the belt and footwear tones together.`
               : ` Finished with your ${fit.belt.name} to define the waistline cleanly.`)
           : '';
         const isPluralShoe = /\b(sneakers?|boots?|loafers?|slides?|sandals?|mules?|shoes?|runners?|clogs?|derbies|trainers?|birkenstocks?)\b/i.test(fit.footwear.name || '');
@@ -2012,7 +2164,7 @@
       if (fit.outerwear) {
         const isWarmOuter = fit.outerwear.climate === 'cool' || fit.outerwear.weight === 'heavy';
         const layerBody = (weather === 'hot' && isWarmOuter)
-          ? `Anchored ${fit.outerwear.name} in ${weatherLabels[weather]}—wear it open over a breathable base layer with cuffed sleeves so it doesn't trap heat.`
+          ? `Anchored ${fit.outerwear.name} in ${weatherLabels[weather]}—${/\bvest|gilet\b/i.test(fit.outerwear.name || '') ? 'layer it open over a breathable tee so it stays airy.' : 'wear it open over a breathable base layer so it doesn\'t trap heat.'}`
           : `Added ${fit.outerwear.name} as a practical outer layer suited for ${weatherLabels[weather] || weather}.`;
         lines.push({ title: 'Layering & Climate', body: layerBody });
       } else {
@@ -2028,7 +2180,19 @@
       }
 
       const extras = [];
-      if (fit.accessory) extras.push(`${fit.accessory.name} adds subtle wrist hardware`);
+      if (fit.accessory) {
+        const accSub = getAccessorySubtype(fit.accessory);
+        const accDesc = {
+          watch: 'adds subtle wrist hardware',
+          socks: 'ties the hem and footwear together',
+          scarf: 'adds texture and warmth around the neck',
+          jewelry: 'adds a subtle metallic accent',
+          tie: 'sharpens the collar line',
+          gloves: 'keeps hands warm in cooler air',
+          wallet: 'keeps daily pocket carry minimal'
+        }[accSub] || 'rounds out the look';
+        extras.push(`${fit.accessory.name} ${accDesc}`);
+      }
       if (fit.bag) extras.push(`${fit.bag.name} keeps daily carry hands-free`);
       if (fit.eyewear) extras.push(`${fit.eyewear.name} sharpens the upper-face framing`);
       if (extras.length) {
@@ -2105,8 +2269,16 @@
       const footwear = pickSlot('footwear', slotOff(3, 1), { bottom, top });
 
       const hasBreezyLayer = weather === 'breezy' && activePool.some(i => i.category === 'outerwear' && !state.mutedIds.has(i.id) && i.weight !== 'heavy' && i.climate !== 'cool');
-      const needsLayer = weather === 'cool' || occasion === 'smart' || hasBreezyLayer || (anchorItem?.category === 'outerwear') || (state.lockedSlots.outerwear && state.currentFit?.outerwear);
-      const outerwear = needsLayer ? pickSlot('outerwear', slotOff(3, 0), { bottom, top }) : null;
+      const needsLayer = weather === 'cool' || (occasion === 'smart' && weather !== 'hot') || hasBreezyLayer || (anchorItem?.category === 'outerwear') || (state.lockedSlots.outerwear && state.currentFit?.outerwear);
+      let outerwear = needsLayer ? pickSlot('outerwear', slotOff(3, 0), { bottom, top }) : null;
+      if (outerwear && weather === 'breezy' && !state.lockedSlots.outerwear && anchorItem?.category !== 'outerwear' && (outerwear.weight === 'heavy' || outerwear.climate === 'cool')) {
+        const lightLayers = activePool.filter(i => i.category === 'outerwear' && !state.mutedIds.has(i.id) && i.weight !== 'heavy' && i.climate !== 'cool');
+        if (lightLayers.length) {
+          const targetV = getTargetVibes(occasion);
+          lightLayers.sort((a, b) => scoreItem(b, occasion, weather, anchorItem, targetV, { bottom, top }) - scoreItem(a, occasion, weather, anchorItem, targetV, { bottom, top }));
+          outerwear = lightLayers[slotOff(3, 0) % lightLayers.length];
+        }
+      }
 
       const showAcc = state.includeAccessories;
       const accessory = (showAcc || anchorItem?.category === 'accessory') ? pickSlot('accessory', slotOff(0, 0)) : null;
@@ -2205,17 +2377,12 @@
       contentEl.classList.remove('hidden');
       badgeEl.textContent = state.tripCapsule.active ? 'Smart Engine · Trip Bag' : 'Smart Engine';
       const hasAny = [fit.top, fit.outerwear, fit.bottom, fit.footwear, fit.accessory, fit.belt, fit.bag, fit.eyewear, fit.fragrance].some(Boolean);
-      const gapPanel = document.getElementById('gap-panel');
-      const altPanel = document.getElementById('alternatives-panel');
       if (!hasAny) {
-        if (gapPanel) gapPanel.classList.add('hidden');
-        if (altPanel) altPanel.classList.add('hidden');
         contentEl.innerHTML = state.tripCapsule.active
           ? `<div class="rounded-xl bg-zinc-900/70 p-3 border border-white/5 text-xs text-zinc-400">Your Trip Capsule is empty or doesn't match this filter. Click <strong>Auto-Pack (5-3-2-1)</strong> or tap <strong>Pack</strong> on items in your <strong>Closet</strong>.</div>`
           : `<div class="rounded-xl bg-zinc-900/70 p-3 border border-white/5 text-xs text-zinc-400">Add a few pieces in the <strong>Closet</strong> tab (or load the sample closet to test FitLab right away).</div>`;
         return;
       }
-      if (gapPanel) gapPanel.classList.remove('hidden');
       const ruleLines = buildRuleReasoning(fit, occasion, weather);
       contentEl.innerHTML = ruleLines.map(l => `
         <div class="rounded-xl bg-zinc-900/70 p-3 border border-white/5">
@@ -2223,8 +2390,6 @@
           <p class="text-xs leading-relaxed text-zinc-400">${escapeHtml(l.body)}</p>
         </div>
       `).join('');
-      renderAlternativesPanel(fit, occasion, weather);
-      renderGapPanel(occasion, weather);
     }
 
     const WARM_COLOR_KEYS = new Set(['offwhite', 'cream', 'stone', 'khaki', 'tan', 'brown', 'chocolate', 'olive', 'forest', 'sage', 'burgundy', 'rust', 'gold']);
@@ -2286,7 +2451,7 @@
         const hex = item.hex || COLOR_HEX[item.color] || '#3f3f46';
         const inner = item.photo
           ? `<img src="${item.photo}" alt="${escapeHtml(item.name)}" class="max-h-full max-w-full object-contain rounded-lg" />`
-          : getGarmentSvg(item.category, hex);
+          : getGarmentSvg(item.category, hex, item.name);
         return `
           <div class="flex flex-col items-center text-center">
             <div class="flex ${sizeClass} items-center justify-center rounded-xl bg-zinc-900/50 p-1.5 border border-white/5">${inner}</div>
@@ -2363,7 +2528,7 @@
 
         c.fillStyle = '#a1a1aa';
         c.font = `400 ${metaFont}px -apple-system, BlinkMacSystemFont, sans-serif`;
-        c.fillText(`${(CATEGORY_LABELS[item.category] || item.category).toUpperCase()}  ·  ${(item.fit || '').toUpperCase()}  ·  ${(COLOR_LABELS[item.color] || item.color).toUpperCase()}`, 214, y + (compact ? cardH * 0.78 : 88));
+        c.fillText(`${getItemDisplayLabel(item).toUpperCase()}  ·  ${(item.fit || '').toUpperCase()}  ·  ${(COLOR_LABELS[item.color] || item.color).toUpperCase()}`, 214, y + (compact ? cardH * 0.78 : 88));
         y += step;
       });
 
@@ -2418,13 +2583,13 @@
         const hex = item.hex || COLOR_HEX[item.color] || '#3f3f46';
         const visual = item.photo
           ? `<div class="flex h-28 w-full items-center justify-center rounded-xl bg-zinc-950/70 border border-white/5 p-1.5"><img src="${item.photo}" alt="${escapeHtml(item.name)}" class="max-h-full max-w-full object-contain rounded-lg" /></div>`
-          : `<div class="flex h-28 w-full items-center justify-center rounded-xl bg-zinc-950/70 border border-white/5">${getGarmentSvg(item.category, hex)}</div>`;
+          : `<div class="flex h-28 w-full items-center justify-center rounded-xl bg-zinc-950/70 border border-white/5">${getGarmentSvg(item.category, hex, item.name)}</div>`;
         const isLocked = !!state.lockedSlots[item.category];
         return `
           <div class="glass-card rounded-2xl p-3 flex flex-col justify-between transition ${isLocked ? 'border-zinc-300/60 ring-1 ring-zinc-300/20' : 'hover:border-white/20'}">
             <div>
               <div class="mb-2 flex items-center justify-between gap-1">
-                <span class="rounded-md bg-zinc-800/90 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-zinc-300">${CATEGORY_LABELS[item.category]}</span>
+                <span class="rounded-md bg-zinc-800/90 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-zinc-300">${escapeHtml(getItemDisplayLabel(item))}</span>
                 <div class="flex items-center gap-0.5">
                   <button class="btn-lock-slot rounded-md px-1.5 py-0.5 text-[10px] font-medium transition ${isLocked ? 'bg-zinc-100 text-zinc-950' : 'text-zinc-500 hover:bg-zinc-800 hover:text-zinc-200'}" data-cat="${item.category}" title="Lock this piece">${isLocked ? 'Locked' : 'Lock'}</button>
                   <button class="btn-swap-slot inline-flex items-center justify-center rounded-md px-1.5 py-0.5 text-zinc-500 hover:bg-zinc-800 hover:text-zinc-100" data-cat="${item.category}" title="Swap this piece" aria-label="Swap this piece"><svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
@@ -2513,7 +2678,7 @@
         const isSelected = state.closetSelectMode && state.selectedClosetIds.has(item.id);
         const visual = item.photo
           ? `<div class="flex h-32 w-full items-center justify-center rounded-xl bg-zinc-950/70 border border-white/5 p-1.5"><img src="${item.photo}" alt="${escapeHtml(item.name)}" class="max-h-full max-w-full object-contain rounded-lg" /></div>`
-          : `<div class="flex h-32 w-full items-center justify-center rounded-xl bg-zinc-950/70 border border-white/5">${getGarmentSvg(item.category, hex)}</div>`;
+          : `<div class="flex h-32 w-full items-center justify-center rounded-xl bg-zinc-950/70 border border-white/5">${getGarmentSvg(item.category, hex, item.name)}</div>`;
 
         const vibeBadges = (item.vibes || ['basics'])
           .map(v => `<span class="rounded bg-zinc-900 px-1.5 py-0.5 text-[10px] text-zinc-300 border border-white/5">${escapeHtml(VIBE_LABELS[v] || v)}</span>`)
@@ -2540,7 +2705,7 @@
           <div class="glass-card rounded-2xl p-3 flex flex-col justify-between transition ${state.closetSelectMode ? 'cursor-pointer select-none hover:border-white/30' : ''} ${cardRing}" data-select-id="${escapeHtml(item.id)}">
             <div>
               <div class="mb-2 flex items-center justify-between gap-1">
-                <span class="rounded-md bg-zinc-800/90 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-zinc-300">${CATEGORY_LABELS[item.category] || item.category}</span>
+                <span class="rounded-md bg-zinc-800/90 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-zinc-300">${escapeHtml(getItemDisplayLabel(item))}</span>
                 ${topControls}
               </div>
               ${visual}
@@ -3930,8 +4095,11 @@
         showToast('Current full closet loaded into box.');
       });
       document.getElementById('btn-reset-starter').addEventListener('click', () => {
+        if (!window.confirm('Clear your entire local closet?')) return;
         state.closet = [];
         state.mutedIds.clear();
+        state.lockedSlots = {};
+        state.currentFit = null;
         state.tripCapsule.packedIds = [];
         state.tripCapsule.active = false;
         saveTripCapsule();
@@ -3948,24 +4116,24 @@
         try {
           const parsed = JSON.parse(document.getElementById('textarea-io-json').value);
           if (!Array.isArray(parsed)) throw new Error('Must be a JSON array');
-          const normalized = parsed.map((item, idx) => normalizeItem(item, idx));
           let updatedCount = 0;
           let addedCount = 0;
           const nextCloset = [...state.closet];
           const touched = [];
-          normalized.forEach(imp => {
+          parsed.forEach((rawImp, idx) => {
+            const imp = normalizeItem(rawImp, idx);
             const matchIdx = nextCloset.findIndex(existing =>
-              (imp.id && existing.id === imp.id) ||
-              existing.name.trim().toLowerCase() === imp.name.trim().toLowerCase()
+              (rawImp.id && existing.id === rawImp.id) ||
+              (existing.name.trim().toLowerCase() === imp.name.trim().toLowerCase() && existing.category === imp.category)
             );
             if (matchIdx !== -1) {
-              nextCloset[matchIdx] = {
-                ...nextCloset[matchIdx],
-                ...imp,
-                id: nextCloset[matchIdx].id,
-                photo: imp.photo || nextCloset[matchIdx].photo || null
-              };
-              touched.push(nextCloset[matchIdx]);
+              const prev = nextCloset[matchIdx];
+              const merged = { ...prev, id: prev.id, photo: imp.photo || prev.photo || null };
+              for (const k of ['name','category','color','fit','weight','climate','detail','collar','vibes','notes','photoPath','sourceUrl','hex']) {
+                if (rawImp[k] !== undefined && rawImp[k] !== null && rawImp[k] !== '') merged[k] = imp[k];
+              }
+              nextCloset[matchIdx] = merged;
+              touched.push(merged);
               updatedCount += 1;
             } else {
               nextCloset.unshift(imp);
@@ -3974,7 +4142,7 @@
             }
           });
           state.closet = nextCloset;
-          safeSave(STORAGE_KEYS.closet, state.closet);
+          if (!safeSave(STORAGE_KEYS.closet, state.closet)) return;
           touched.forEach(it => upsertClosetItemToCloud(it));
           renderTripCapsuleBar();
           renderClosetGrid();
@@ -3987,123 +4155,8 @@
       });
     }
 
-    // ==================== SECOND-BEST ALTERNATIVES & GAP FINDER ====================
-    function renderAlternativesPanel(fit, occasion, weather) {
-      const panel = document.getElementById('alternatives-panel');
-      const list = document.getElementById('alternatives-list');
-      if (!panel || !list) return;
-
-      const activePool = getActiveClosetPool();
-      const targetVibes = getTargetVibes(occasion);
-      const slotsToCheck = ['top', 'bottom', 'footwear', 'outerwear'];
-      const rows = [];
-
-      slotsToCheck.forEach(cat => {
-        const currentItem = fit[cat];
-        if (!currentItem) return;
-        const pool = activePool.filter(i => i.category === cat && !state.mutedIds.has(i.id) && i.id !== currentItem.id);
-        if (!pool.length) return;
-        const ranked = pool
-          .map(item => ({ item, score: scoreItem(item, occasion, weather, null, targetVibes, { bottom: fit.bottom, footwear: fit.footwear }) }))
-          .sort((a, b) => b.score - a.score);
-        const runnerUp = ranked[0].item;
-        rows.push(`
-          <div class="flex items-center justify-between gap-2 rounded-xl border border-white/5 bg-zinc-900/70 px-3 py-2">
-            <div class="min-w-0">
-              <div class="flex items-center gap-1.5">
-                <span class="rounded bg-zinc-800 px-1.5 py-0.5 text-[9px] uppercase tracking-wider text-zinc-400">${CATEGORY_LABELS[cat]}</span>
-                <span class="truncate font-medium text-zinc-200">${escapeHtml(runnerUp.name)}</span>
-              </div>
-              <p class="mt-0.5 truncate text-[10px] text-zinc-500 capitalize">${escapeHtml(runnerUp.color)} &middot; ${escapeHtml(runnerUp.fit)} &middot; swap for ${escapeHtml(currentItem.name)}</p>
-            </div>
-            <button type="button" class="btn-swap-runnerup shrink-0 rounded-lg bg-zinc-800 px-2.5 py-1 text-[10px] font-medium text-zinc-100 hover:bg-zinc-700" data-cat="${cat}" data-id="${escapeHtml(runnerUp.id)}">Swap</button>
-          </div>
-        `);
-      });
-
-      if (!rows.length) { panel.classList.add('hidden'); return; }
-      panel.classList.remove('hidden');
-      list.innerHTML = rows.join('');
-    }
-
-    function renderGapPanel(occasion, weather) {
-      const container = document.getElementById('gap-content');
-      if (!container) return;
-
-      const items = getActiveClosetPool();
-      const hasLightBottom = items.some(i => i.category === 'bottom' && (i.weight === 'light' || i.climate === 'hot'));
-      const hasLayer = items.some(i => i.category === 'outerwear');
-      const hasCollar = items.some(i => i.category === 'top' && (i.collar === 'polo' || i.collar === 'button'));
-      const hasSmartShoe = items.some(i => i.category === 'footwear' && (i.fit === 'structured' || (i.vibes || []).includes('smart')));
-      const hasGorpShoe = items.some(i => i.category === 'footwear' && (i.fit === 'chunky' || (i.vibes || []).includes('gorpcore')));
-      const hasBelt = items.some(i => i.category === 'belt');
-
-      let suggestion = null;
-      if (occasion === 'smart' && !hasCollar) {
-        suggestion = { name: 'Navy Knit Polo or Crisp Oxford Shirt', reason: 'Unlocks sharper Smart Casual pairings with your existing trousers and footwear.' };
-      } else if (occasion === 'smart' && !hasSmartShoe) {
-        suggestion = { name: 'Black Leather Derby or Loafer', reason: 'Grounds Smart Casual fits with structured weight instead of sneakers.' };
-      } else if (weather === 'cool' && !hasLayer) {
-        suggestion = { name: 'Charcoal Work Jacket or Textured Overshirt', reason: 'Gives you a clean layering piece for cool weather and heavy AC.' };
-      } else if (weather === 'hot' && !hasLightBottom) {
-        suggestion = { name: 'Black Lightweight Pleated Wide Pants', reason: 'Adds breathable drape for warm, humid days without sacrificing silhouette.' };
-      } else if (occasion === 'gorpcore' && !hasGorpShoe) {
-        suggestion = { name: 'Technical Trail Runner (Neutral Grey/White)', reason: 'Anchors wide pants and sling bags for an authentic gorpcore profile.' };
-      } else if (!hasBelt) {
-        suggestion = { name: 'Minimal Black Leather Belt', reason: 'Ties tucked tops and leather footwear together across everyday and evening fits.' };
-      } else if (!hasLayer) {
-        suggestion = { name: 'Olive Cotton Overshirt', reason: 'Works as an open third piece over tees for instant depth across 3+ vibes.' };
-      } else {
-        suggestion = { name: 'Ecru / Off-White Heavyweight Boxy Tee', reason: 'Softens dark monochrome outfits and pairs effortlessly with indigo, black, and olive bottoms.' };
-      }
-
-      container.innerHTML = `
-        <div class="rounded-xl border border-white/5 bg-zinc-900/70 p-3 space-y-2">
-          <div class="text-xs font-semibold text-zinc-100">${escapeHtml(suggestion.name)}</div>
-          <p class="text-[11px] leading-relaxed text-zinc-400">${escapeHtml(suggestion.reason)}</p>
-        </div>
-      `;
-    }
-
-    function setupPrototypeEvents() {
-      document.getElementById('alternatives-list').addEventListener('click', e => {
-        const btn = e.target.closest('.btn-swap-runnerup');
-        if (!btn || !state.currentFit) return;
-        const cat = btn.dataset.cat;
-        const item = state.closet.find(i => i.id === btn.dataset.id);
-        if (!item) return;
-
-        const anchorSelect = document.getElementById('select-anchor');
-        const anchorItem = anchorSelect.value !== 'auto' ? state.closet.find(i => i.id === anchorSelect.value) : null;
-        if (anchorItem && anchorItem.category === cat) anchorSelect.value = 'auto';
-
-        state.currentFit[cat] = item;
-        state.lockedSlots[cat] = true;
-
-        if ((cat === 'bottom' || cat === 'footwear') && !state.lockedSlots.belt && (!anchorItem || anchorItem.category !== 'belt')) {
-          const newBottom = state.currentFit.bottom;
-          const newFootwear = state.currentFit.footwear;
-          const skipBelt = isElasticOrDrawstringBottom(newBottom);
-          if (!state.includeAccessories || skipBelt) {
-            state.currentFit.belt = null;
-          } else {
-            const targetVibes = getTargetVibes(state.occasion);
-            state.currentFit.belt = pickRanked('belt', state.occasion, state.weather, null, targetVibes, state.slotOffsets.belt || 0, {
-              bottom: newBottom,
-              footwear: newFootwear
-            });
-          }
-        }
-
-        renderOutfitGrid(state.currentFit);
-        renderReasoning(state.currentFit, state.occasion, state.weather);
-        showToast(`Swapped to ${item.name}!`);
-      });
-    }
-
     initState();
     setupEvents();
-    setupPrototypeEvents();
     initSupabaseClient();
     updateAiStatusUi();
     renderTripCapsuleBar();
