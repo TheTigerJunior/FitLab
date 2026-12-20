@@ -495,7 +495,7 @@
               <div>
                 <label for="input-piece-climate" class="mb-1 block text-xs font-medium text-zinc-300">Climate</label>
                 <select id="input-piece-climate" class="w-full rounded-xl border border-white/10 bg-zinc-900 px-2.5 py-2 text-xs text-white focus:border-zinc-400 focus:outline-none">
-                  <option value="hot">Warm / Breathable</option>
+                  <option value="hot">Warm / Light</option>
                   <option value="all">All-Weather</option>
                   <option value="cool">Cool / AC / Layer</option>
                 </select>
@@ -2410,7 +2410,7 @@
         grid.classList.remove('hidden');
         grid.innerHTML = state.tripCapsule.active
           ? `<div class="col-span-full rounded-2xl border border-dashed border-white/10 p-8 text-center text-sm text-zinc-400">No packed items match this filter. Click <strong>Auto-Pack (5-3-2-1)</strong> above or switch <strong>Trip Mode: Off</strong>.</div>`
-          : `<div class="col-span-full rounded-2xl border border-dashed border-white/10 p-8 text-center text-sm text-zinc-400 space-y-3"><p>Your closet is empty (or all matching pieces are skipped). Add pieces in Closet, sign in, or try the sample wardrobe.</p>${state.closet.length === 0 ? `<button type="button" class="btn-load-sample rounded-lg bg-zinc-100 px-3.5 py-2 text-xs font-semibold text-zinc-950 transition hover:bg-white">Load Sample Closet (12 pieces)</button>` : ''}</div>`;
+          : `<div class="col-span-full rounded-2xl border border-dashed border-white/10 p-8 text-center text-sm text-zinc-400 space-y-3"><p>Your closet is empty (or all matching pieces are skipped). Add pieces in Closet, sign in, or try the sample wardrobe.</p>${state.closet.length === 0 ? `<button type="button" class="btn-load-sample rounded-lg bg-zinc-100 px-3.5 py-2 text-xs font-semibold text-zinc-950 transition hover:bg-white">Load Sample Closet (${SAMPLE_CLOSET.length} pieces)</button>` : ''}</div>`;
         return;
       }
 
@@ -2427,7 +2427,7 @@
                 <span class="rounded-md bg-zinc-800/90 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-zinc-300">${CATEGORY_LABELS[item.category]}</span>
                 <div class="flex items-center gap-0.5">
                   <button class="btn-lock-slot rounded-md px-1.5 py-0.5 text-[10px] font-medium transition ${isLocked ? 'bg-zinc-100 text-zinc-950' : 'text-zinc-500 hover:bg-zinc-800 hover:text-zinc-200'}" data-cat="${item.category}" title="Lock this piece">${isLocked ? 'Locked' : 'Lock'}</button>
-                  <button class="btn-swap-slot rounded-md px-1.5 py-0.5 text-[11px] text-zinc-500 hover:bg-zinc-800 hover:text-zinc-100" data-cat="${item.category}" title="Swap this piece">&#x21bb;</button>
+                  <button class="btn-swap-slot inline-flex items-center justify-center rounded-md px-1.5 py-0.5 text-zinc-500 hover:bg-zinc-800 hover:text-zinc-100" data-cat="${item.category}" title="Swap this piece" aria-label="Swap this piece"><svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
                   <button class="btn-dismiss-slot rounded-md px-1.5 py-0.5 text-[11px] text-zinc-500 hover:bg-zinc-800 hover:text-rose-300" data-cat="${item.category}" title="Skip this piece for session">&times;</button>
                 </div>
               </div>
@@ -2502,7 +2502,7 @@
 
       if (items.length === 0) {
         grid.innerHTML = state.closet.length === 0
-          ? `<div class="col-span-full rounded-2xl border border-dashed border-white/10 p-10 text-center text-sm text-zinc-400 space-y-3"><p>Your closet is empty. Upload a piece, import from URL, or test with a sample wardrobe.</p><button type="button" class="btn-load-sample rounded-lg bg-zinc-100 px-3.5 py-2 text-xs font-semibold text-zinc-950 transition hover:bg-white">Load Sample Closet (12 pieces)</button></div>`
+          ? `<div class="col-span-full rounded-2xl border border-dashed border-white/10 p-10 text-center text-sm text-zinc-400 space-y-3"><p>Your closet is empty. Upload a piece, import from URL, or test with a sample wardrobe.</p><button type="button" class="btn-load-sample rounded-lg bg-zinc-100 px-3.5 py-2 text-xs font-semibold text-zinc-950 transition hover:bg-white">Load Sample Closet (${SAMPLE_CLOSET.length} pieces)</button></div>`
           : `<div class="col-span-full rounded-2xl border border-dashed border-white/10 p-10 text-center text-sm text-zinc-500">No items match this filter.</div>`;
         return;
       }
@@ -2900,9 +2900,11 @@
 
     const userEditedTagFields = new Set();
     let autoFilledTagFields = new Set();
+    let lastTypedName = '';
     function resetNameTagState() {
       userEditedTagFields.clear();
       autoFilledTagFields = new Set();
+      lastTypedName = '';
     }
 
     function openAddModal() {
@@ -3179,7 +3181,7 @@
         renderClosetGrid();
         renderAnchorDropdown();
         generateOutfit(false);
-        showToast('Loaded 12 sample pieces — try Shuffle, Vibes & Weather!');
+        showToast(`Loaded ${SAMPLE_CLOSET.length} sample pieces — try Shuffle, Vibes & Weather!`);
       });
 
       const updateStudioViewButtons = () => {
@@ -3351,16 +3353,27 @@
         if (!val) {
           resetAutoFilledFields();
           userEditedTagFields.clear();
+          lastTypedName = '';
           badge.classList.add('hidden');
           updateAdvancedTagsSummary();
           return;
         }
         if (val.length < 3) {
           resetAutoFilledFields();
+          lastTypedName = val;
           badge.classList.add('hidden');
           updateAdvancedTagsSummary();
           return;
         }
+        if (lastTypedName.length >= 3) {
+          const prevWords = new Set(lastTypedName.toLowerCase().split(/\s+/).filter(w => w.length >= 2));
+          const currWords = val.toLowerCase().split(/\s+/).filter(w => w.length >= 2);
+          if (prevWords.size && currWords.length && !currWords.some(w => prevWords.has(w))) {
+            userEditedTagFields.clear();
+            autoFilledTagFields = new Set();
+          }
+        }
+        lastTypedName = val;
         const pred = predictTagsFromText(`${val} ${document.getElementById('input-piece-notes').value}`);
         const validCheck = {
           category: v => Boolean(CATEGORY_LABELS[v]),
