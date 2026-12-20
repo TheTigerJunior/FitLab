@@ -3066,10 +3066,12 @@
     const userEditedTagFields = new Set();
     let autoFilledTagFields = new Set();
     let lastTypedName = '';
+    let lastPredSnapshot = {};
     function resetNameTagState() {
       userEditedTagFields.clear();
       autoFilledTagFields = new Set();
       lastTypedName = '';
+      lastPredSnapshot = {};
     }
 
     function openAddModal() {
@@ -3123,6 +3125,9 @@
       document.getElementById('input-piece-detail').value = VALID_DETAILS.includes(item.detail) ? item.detail : 'solid';
       document.getElementById('input-piece-collar').value = VALID_COLLARS.includes(item.collar) ? item.collar : 'none';
       document.getElementById('input-piece-notes').value = item.notes || '';
+      resetNameTagState();
+      lastTypedName = (item.name || '').trim();
+      lastPredSnapshot = lastTypedName.length >= 3 ? predictTagsFromText(`${lastTypedName} ${item.notes || ''}`) : {};
       const normVibes = normalizeVibesList(item.vibes, ['basics']);
       document.querySelectorAll('#vibe-checkboxes input').forEach(cb => { cb.checked = normVibes.includes(cb.value); });
       updateAdvancedTagsSummary();
@@ -3512,30 +3517,35 @@
         });
       });
       nameInputEl.addEventListener('input', e => {
-        if (state.editingId) return;
+        const isEditing = Boolean(state.editingId);
         const val = e.target.value.trim();
         const badge = document.getElementById('smart-predict-badge');
         if (!val) {
-          resetAutoFilledFields();
+          if (!isEditing) resetAutoFilledFields();
           userEditedTagFields.clear();
           lastTypedName = '';
+          lastPredSnapshot = {};
           badge.classList.add('hidden');
           updateAdvancedTagsSummary();
           return;
         }
         if (val.length < 3) {
-          resetAutoFilledFields();
+          if (!isEditing) resetAutoFilledFields();
           lastTypedName = val;
+          lastPredSnapshot = {};
           badge.classList.add('hidden');
           updateAdvancedTagsSummary();
           return;
         }
+        let replacedTitle = false;
         if (lastTypedName.length >= 3) {
           const prevWords = new Set(lastTypedName.toLowerCase().split(/\s+/).filter(w => w.length >= 2));
           const currWords = val.toLowerCase().split(/\s+/).filter(w => w.length >= 2);
           if (prevWords.size && currWords.length && !currWords.some(w => prevWords.has(w))) {
             userEditedTagFields.clear();
             autoFilledTagFields = new Set();
+            lastPredSnapshot = {};
+            replacedTitle = true;
           }
         }
         lastTypedName = val;
@@ -3549,29 +3559,47 @@
           detail: v => VALID_DETAILS.includes(v),
           collar: v => VALID_COLLARS.includes(v)
         };
-        const nextAuto = new Set();
+        const nextAuto = new Set(autoFilledTagFields);
         const filtered = {};
+        let appliedAny = false;
         for (const field of Object.keys(NAME_TAG_DEFAULTS)) {
           if (userEditedTagFields.has(field)) continue;
           const v = pred[field];
+          const prevV = lastPredSnapshot[field];
           if (v && validCheck[field](v)) {
-            filtered[field] = v;
-            nextAuto.add(field);
+            if (!isEditing || replacedTitle || v !== prevV) {
+              filtered[field] = v;
+              nextAuto.add(field);
+              appliedAny = true;
+            }
           } else if (autoFilledTagFields.has(field)) {
             setTagField(field, NAME_TAG_DEFAULTS[field]);
+            nextAuto.delete(field);
+            appliedAny = true;
           }
         }
         if (!userEditedTagFields.has('vibes')) {
-          if (Array.isArray(pred.vibes) && pred.vibes.length) {
-            filtered.vibes = pred.vibes;
-            nextAuto.add('vibes');
+          const nextVibes = Array.isArray(pred.vibes) ? pred.vibes : [];
+          const prevVibes = Array.isArray(lastPredSnapshot.vibes) ? lastPredSnapshot.vibes : [];
+          const vibesChanged = nextVibes.join(',') !== prevVibes.join(',');
+          if (nextVibes.length) {
+            if (!isEditing || replacedTitle || vibesChanged) {
+              filtered.vibes = nextVibes;
+              nextAuto.add('vibes');
+              appliedAny = true;
+            }
           } else if (autoFilledTagFields.has('vibes')) {
             document.querySelectorAll('#vibe-checkboxes input').forEach(cb => { cb.checked = cb.value === 'basics'; });
+            nextAuto.delete('vibes');
+            appliedAny = true;
           }
         }
         autoFilledTagFields = nextAuto;
-        applyFormPredictions(filtered);
-        badge.classList.remove('hidden');
+        lastPredSnapshot = pred;
+        if (appliedAny) {
+          applyFormPredictions(filtered);
+          badge.classList.remove('hidden');
+        }
       });
 
       document.getElementById('btn-retag-from-name').addEventListener('click', () => {
