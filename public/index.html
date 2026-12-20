@@ -741,18 +741,59 @@
     };
 
     const SAMPLE_CLOSET = [
-      { id: 'sample_top_1', name: 'White Heavyweight Boxy Tee', category: 'top', color: 'white', fit: 'relaxed', weight: 'mid', climate: 'all', detail: 'solid', collar: 'crew', vibes: ['basics', 'street'] },
-      { id: 'sample_top_2', name: 'Navy Knit Polo', category: 'top', color: 'navy', fit: 'regular', weight: 'mid', climate: 'all', detail: 'textured', collar: 'polo', vibes: ['smart', 'heritage'] },
-      { id: 'sample_top_3', name: 'Olive Technical Overshirt', category: 'outerwear', color: 'olive', fit: 'relaxed', weight: 'light', climate: 'all', detail: 'solid', collar: 'button', vibes: ['gorpcore', 'street', 'basics'] },
-      { id: 'sample_outer_2', name: 'Charcoal Wool Work Jacket', category: 'outerwear', color: 'charcoal', fit: 'structured', weight: 'heavy', climate: 'cool', detail: 'textured', collar: 'button', vibes: ['heritage', 'smart'] },
-      { id: 'sample_bot_1', name: 'Black Pleated Wide Trousers', category: 'bottom', color: 'black', fit: 'wide', weight: 'light', climate: 'hot', detail: 'solid', collar: 'none', vibes: ['smart', 'basics', 'street'] },
-      { id: 'sample_bot_2', name: 'Indigo Straight Selvedge Denim', category: 'bottom', color: 'indigo', fit: 'straight', weight: 'heavy', climate: 'all', detail: 'solid', collar: 'none', vibes: ['heritage', 'basics'] },
-      { id: 'sample_shoe_1', name: 'Black Leather Derby', category: 'footwear', color: 'black', fit: 'structured', weight: 'mid', climate: 'all', detail: 'solid', collar: 'none', vibes: ['smart', 'heritage'] },
-      { id: 'sample_shoe_2', name: 'Grey Technical Trail Runner', category: 'footwear', color: 'grey', fit: 'chunky', weight: 'mid', climate: 'all', detail: 'textured', collar: 'none', vibes: ['gorpcore', 'street', 'basics'] },
-      { id: 'sample_acc_1', name: 'Silver Steel Field Watch', category: 'accessory', color: 'grey', fit: 'regular', weight: 'mid', climate: 'all', detail: 'solid', collar: 'none', vibes: ['basics', 'heritage', 'smart'] },
+      // Tops (10)
+      { id: 'sample_top_1', name: 'White Heavyweight Boxy Tee', category: 'top', color: 'white', fit: 'oversized', weight: 'heavy', climate: 'all', detail: 'solid', collar: 'crew', vibes: ['basics', 'street'] },
+      { id: 'sample_top_2', name: 'Black Minimal Crewneck Tee', category: 'top', color: 'black', fit: 'regular', weight: 'mid', climate: 'hot', detail: 'solid', collar: 'crew', vibes: ['basics', 'street'] },
+      { id: 'sample_top_3', name: 'Heather Grey Oversized T-Shirt', category: 'top', color: 'lightgrey', fit: 'oversized', weight: 'mid', climate: 'hot', detail: 'solid', collar: 'crew', vibes: ['basics', 'street'] },
+      { id: 'sample_top_4', name: 'Navy Knit Polo Shirt', category: 'top', color: 'navy', fit: 'regular', weight: 'mid', climate: 'all', detail: 'textured', collar: 'polo', vibes: ['smart', 'heritage', 'basics'] },
+      { id: 'sample_top_5', name: 'Light Blue Oxford Button-Down Shirt', category: 'top', color: 'lightblue', fit: 'regular', weight: 'mid', climate: 'all', detail: 'solid', collar: 'button', vibes: ['smart', 'heritage', 'basics'] },
+      { id: 'sample_top_6', name: 'White Linen Camp Collar Shirt', category: 'top', color: 'white', fit: 'relaxed', weight: 'light', climate: 'hot', detail: 'solid', collar: 'button', vibes: ['smart', 'basics'] },
+      { id: 'sample_top_7', name: 'Burgundy Plaid Flannel Shirt', category: 'top', color: 'burgundy', fit: 'relaxed', weight: 'heavy', climate: 'cool', detail: 'patterned', collar: 'button', vibes: ['heritage', 'street'] },
+      { id: 'sample_top_8', name: 'Forest Green Heavyweight Crewneck Sweatshirt', category: 'top', color: 'forest', fit: 'relaxed', weight: 'heavy', climate: 'cool', detail: 'solid', collar: 'crew', vibes: ['basics', 'heritage', 'street'] },
+      { id: 'sample_top_9', name: 'Charcoal Dri-Fit Athletic Tee', category: 'top', color: 'charcoal', fit: 'slim', weight: 'light', climate: 'hot', detail: 'solid', collar: 'crew', vibes: ['gorpcore', 'basics'] },
+      { id: 'sample_top_10', name: 'Off-White Ribbed Tank Top', category: 'top', color: 'offwhite', fit: 'slim', weight: 'light', climate: 'hot', detail: 'textured', collar: 'none', vibes: ['basics', 'street'] },
+      // Outerwear (6)
+      { id: 'sample_outer_1', name: 'Grey Zip-Up Fleece Hoodie', category: 'outerwear', color: 'charcoal', fit: 'relaxed', weight: 'heavy', climate: 'cool', detail: 'solid', collar: 'none', vibes: ['basics', 'street'] },
+      { id: 'sample_outer_2', name: 'Olive Technical Overshirt', category: 'outerwear', color: 'olive', fit: 'relaxed', weight: 'light', climate: 'all', detail: 'solid', collar: 'button', vibes: ['gorpcore', 'street', 'basics'] },
+      { id: 'sample_outer_3', name: 'Raw Indigo Denim Trucker Jacket', category: 'outerwear', color: 'rawindigo', fit: 'regular', weight: 'heavy', climate: 'cool', detail: 'solid', collar: 'button', vibes: ['heritage', 'street'] },
+      { id: 'sample_outer_4', name: 'Charcoal Wool Work Jacket', category: 'outerwear', color: 'charcoal', fit: 'structured', weight: 'heavy', climate: 'cool', detail: 'textured', collar: 'button', vibes: ['heritage', 'smart'] },
+      { id: 'sample_outer_5', name: 'Navy Lightweight Nylon Windbreaker', category: 'outerwear', color: 'navy', fit: 'relaxed', weight: 'light', climate: 'all', detail: 'solid', collar: 'none', vibes: ['gorpcore', 'street', 'basics'] },
+      { id: 'sample_outer_6', name: 'Black Down Puffer Jacket', category: 'outerwear', color: 'black', fit: 'relaxed', weight: 'heavy', climate: 'cool', detail: 'solid', collar: 'none', vibes: ['street', 'gorpcore', 'basics'] },
+      // Bottoms (8)
+      { id: 'sample_bot_1', name: 'Indigo Straight Selvedge Jeans', category: 'bottom', color: 'indigo', fit: 'straight', weight: 'heavy', climate: 'all', detail: 'solid', collar: 'none', vibes: ['heritage', 'basics'] },
+      { id: 'sample_bot_2', name: 'Light Wash Baggy Jeans', category: 'bottom', color: 'lightblue', fit: 'baggy', weight: 'heavy', climate: 'all', detail: 'solid', collar: 'none', vibes: ['street', 'basics'] },
+      { id: 'sample_bot_3', name: 'Black Pleated Wide Trousers', category: 'bottom', color: 'black', fit: 'wide', weight: 'mid', climate: 'all', detail: 'solid', collar: 'none', vibes: ['smart', 'basics', 'street'] },
+      { id: 'sample_bot_4', name: 'Khaki Tapered Chino Pants', category: 'bottom', color: 'khaki', fit: 'tapered', weight: 'mid', climate: 'all', detail: 'solid', collar: 'none', vibes: ['smart', 'heritage', 'basics'] },
+      { id: 'sample_bot_5', name: 'Olive Ripstop Cargo Pants', category: 'bottom', color: 'olive', fit: 'relaxed', weight: 'mid', climate: 'all', detail: 'solid', collar: 'none', vibes: ['gorpcore', 'street'] },
+      { id: 'sample_bot_6', name: 'Ash Grey Fleece Sweatpants', category: 'bottom', color: 'lightgrey', fit: 'relaxed', weight: 'heavy', climate: 'cool', detail: 'solid', collar: 'none', vibes: ['basics', 'street'] },
+      { id: 'sample_bot_7', name: 'Stone Bermuda Chino Shorts', category: 'bottom', color: 'stone', fit: 'regular', weight: 'mid', climate: 'hot', detail: 'solid', collar: 'none', vibes: ['smart', 'basics'] },
+      { id: 'sample_bot_8', name: 'Black Nylon Athletic Shorts', category: 'bottom', color: 'black', fit: 'relaxed', weight: 'light', climate: 'hot', detail: 'solid', collar: 'none', vibes: ['gorpcore', 'basics', 'street'] },
+      // Footwear (6)
+      { id: 'sample_shoe_1', name: 'White Leather Low Sneakers', category: 'footwear', color: 'white', fit: 'regular', weight: 'mid', climate: 'all', detail: 'solid', collar: 'none', vibes: ['basics', 'smart', 'street'] },
+      { id: 'sample_shoe_2', name: 'Grey Technical Trail Runners', category: 'footwear', color: 'charcoal', fit: 'chunky', weight: 'mid', climate: 'all', detail: 'textured', collar: 'none', vibes: ['gorpcore', 'street', 'basics'] },
+      { id: 'sample_shoe_3', name: 'Black Leather Derby Shoes', category: 'footwear', color: 'black', fit: 'structured', weight: 'heavy', climate: 'all', detail: 'solid', collar: 'none', vibes: ['smart', 'heritage'] },
+      { id: 'sample_shoe_4', name: 'Dark Brown Chelsea Boots', category: 'footwear', color: 'chocolate', fit: 'structured', weight: 'heavy', climate: 'cool', detail: 'solid', collar: 'none', vibes: ['heritage', 'smart'] },
+      { id: 'sample_shoe_5', name: 'Navy Suede Low Sneakers', category: 'footwear', color: 'navy', fit: 'regular', weight: 'mid', climate: 'all', detail: 'textured', collar: 'none', vibes: ['heritage', 'basics', 'smart'] },
+      { id: 'sample_shoe_6', name: 'Black Minimalist Pool Slides', category: 'footwear', color: 'black', fit: 'regular', weight: 'light', climate: 'hot', detail: 'solid', collar: 'none', vibes: ['basics', 'street'] },
+      // Accessories (5)
+      { id: 'sample_acc_1', name: 'Silver Steel Field Watch', category: 'accessory', color: 'silver', fit: 'regular', weight: 'mid', climate: 'all', detail: 'solid', collar: 'none', vibes: ['basics', 'heritage', 'smart'] },
+      { id: 'sample_acc_2', name: 'Black Digital Resin Watch', category: 'accessory', color: 'black', fit: 'regular', weight: 'mid', climate: 'all', detail: 'solid', collar: 'none', vibes: ['gorpcore', 'street', 'basics'] },
+      { id: 'sample_acc_3', name: 'White Ribbed Crew Socks', category: 'accessory', color: 'white', fit: 'regular', weight: 'mid', climate: 'all', detail: 'textured', collar: 'none', vibes: ['basics', 'street'] },
+      { id: 'sample_acc_4', name: 'Black Ankle Socks', category: 'accessory', color: 'black', fit: 'regular', weight: 'mid', climate: 'all', detail: 'solid', collar: 'none', vibes: ['basics', 'smart'] },
+      { id: 'sample_acc_5', name: 'Charcoal Wool Knit Scarf', category: 'accessory', color: 'charcoal', fit: 'regular', weight: 'heavy', climate: 'cool', detail: 'textured', collar: 'none', vibes: ['heritage', 'smart', 'basics'] },
+      // Belts (2)
       { id: 'sample_belt_1', name: 'Black Minimal Leather Belt', category: 'belt', color: 'black', fit: 'regular', weight: 'mid', climate: 'all', detail: 'solid', collar: 'none', vibes: ['smart', 'heritage', 'basics'] },
+      { id: 'sample_belt_2', name: 'Dark Brown Suede Belt', category: 'belt', color: 'chocolate', fit: 'regular', weight: 'mid', climate: 'all', detail: 'textured', collar: 'none', vibes: ['heritage', 'smart'] },
+      // Bags & Headwear (3)
       { id: 'sample_bag_1', name: 'Black Ripstop Crossbody Sling', category: 'bag', color: 'black', fit: 'regular', weight: 'light', climate: 'all', detail: 'solid', collar: 'none', vibes: ['gorpcore', 'street', 'basics'] },
-      { id: 'sample_scent_1', name: 'Bergamot & Vetiver EDP', category: 'fragrance', color: 'white', fit: 'regular', weight: 'light', climate: 'hot', detail: 'solid', collar: 'none', vibes: ['basics', 'smart'] }
+      { id: 'sample_bag_2', name: 'Ecru Heavy Canvas Tote Bag', category: 'bag', color: 'offwhite', fit: 'regular', weight: 'mid', climate: 'all', detail: 'solid', collar: 'none', vibes: ['basics', 'heritage', 'street'] },
+      { id: 'sample_bag_3', name: 'Navy Corduroy Dad Cap', category: 'bag', color: 'navy', fit: 'regular', weight: 'mid', climate: 'all', detail: 'textured', collar: 'none', vibes: ['street', 'basics', 'gorpcore'] },
+      // Eyewear (2)
+      { id: 'sample_eye_1', name: 'Black Acetate Sunglasses', category: 'eyewear', color: 'black', fit: 'regular', weight: 'mid', climate: 'hot', detail: 'solid', collar: 'none', vibes: ['street', 'basics', 'smart'] },
+      { id: 'sample_eye_2', name: 'Silver Wire Aviator Shades', category: 'eyewear', color: 'silver', fit: 'regular', weight: 'light', climate: 'hot', detail: 'solid', collar: 'none', vibes: ['heritage', 'smart'] },
+      // Fragrances (2)
+      { id: 'sample_scent_1', name: 'Fresh Citrus Aquatic EDP', category: 'fragrance', color: 'white', fit: 'regular', weight: 'light', climate: 'hot', detail: 'solid', collar: 'none', vibes: ['basics', 'smart', 'gorpcore'] },
+      { id: 'sample_scent_2', name: 'Woody Amber Evening Elixir', category: 'fragrance', color: 'black', fit: 'regular', weight: 'mid', climate: 'cool', detail: 'solid', collar: 'none', vibes: ['smart', 'heritage', 'street'] }
     ];
 
     const SUPPORTS_WEBP_ENCODE = (() => {
@@ -813,7 +854,7 @@
         if (/\b(bag|sling|tote|backpack|cap|hat)\b/.test(n)) return 'bag';
         return 'accessory';
       }
-      return 'top';
+      return (predictTagsFromText(`${name} ${c}`).category) || 'top';
     }
 
     function normalizeFit(rawFit, name = '') {
@@ -1436,7 +1477,7 @@
     }
 
     // ==================== LOCAL SMART ENGINE AUTO-TAGGER ====================
-    function predictTagsFromText(rawText) {
+    function predictTagsFromTextV1(rawText) {
       const t = String(rawText || '').toLowerCase();
       const out = { vibes: [] };
 
@@ -1512,7 +1553,7 @@
       else if (/\b(relaxed|carpenter|cargo|pleated)\b/.test(t)) out.fit = 'relaxed';
       else if (/\b(polo|1461|samba|belt|shades|henley)\b/.test(t)) out.fit = 'regular';
 
-      if (/\b(down|puffer|nuptse|waxed|sherpa|double knee|874|raw indigo|13mwz|carpenter|flannel|1460|boot|leather|selvedge|heavyweight|heavy|rigid|mie|canvas|wool|twill|french terry|terry|denim|gore-tex|501|505|517)\b/.test(t) || (/\bfleece\b/.test(t) && !/\btech fleece\b/.test(t))) out.weight = 'heavy';
+      if (/\b(down|puffer|nuptse|waxed|sherpa|double knee|874|raw indigo|13mwz|carpenter|flannel|1460|boots?|leather|selvedge|heavyweight|heavy|rigid|mie|canvas|wool|twill|french terry|terry|denim|gore-tex|501|505|517)\b/.test(t) || (/\bfleece\b/.test(t) && !/\btech fleece\b/.test(t))) out.weight = 'heavy';
       else if (/\b(airism|air|polyester|linen|seersucker|mesh|breezy|ultra-light|lightweight|nylon|poplin|rayon|viscose|dri-fit|silk)\b/.test(t)) out.weight = 'light';
       else if (out.category) out.weight = 'mid';
 
@@ -1547,6 +1588,83 @@
       if (/\b(tee|t-shirt|tshirt|air|clean|minimal|basic|sweatpant|crewneck|henley)\b/.test(t)) out.vibes.push('basics');
       if (out.vibes.length === 0) out.vibes.push('basics');
 
+      return out;
+    }
+
+    const GARMENT_RE=/\b(tee|t-shirt|tshirt|shirt|hoodie|sweatshirt|jacket|shorts?|pants|jeans|trousers|joggers?|polo|jersey|tank|singlet|cardigan|coat|vest|sweater)\b/;
+    const SHOE_BRAND_RE=/\b(new balance|jordan brand|jordan|reebok|vans|converse|asics|campus|salomon|dunk)\b/g;
+    const OUT_OF_PALETTE=/\b(mint|neon|lime|lemon|teal|turquoise|pink|purple|violet|lilac|lavender|yellow|mustard|orange|coral|magenta)\b/;
+    const FRAGRANCE_GUARD_RE=/\b(perfume|parfum|eau de|cologne|fragrance|elixir|edt|edp|body mist|hair mist)\b/;
+    const ACCESSORY_ITEM_RE=/\b(socks?|neckties?|scarf|scarves|gloves?|mittens?)\b/;
+    const COLOR_RULES=[ // earliest mention wins; ties -> first rule listed
+     ['washedblack',/\b(washed black|faded black|vintage black)\b/],['offwhite',/\b(off[- ]?white|natural white|ecru|cream|sail|ivory|chalk)\b/],
+     ['lightgrey',/\b(light gr[ae]y|heather gr[ae]y|ash gr[ae]y|marl gr[ae]y)\b/],['charcoal',/\b(dark gr[ae]y|charcoal gr[ae]y|charcoal|graphite|slate)\b/],
+     ['rawindigo',/\b(dark blue|raw indigo|deep indigo|dark wash|rinse wash|raw denim)\b/],['lightblue',/\b(light blue|light wash|ice blue|sky blue|pale blue|baby blue|bleached)\b/],
+     ['indigo',/\b(mid blue|mid wash|medium wash|vintage blue)\b/],['forest',/\b(forest green|forest|dark green|deep olive|hunter green)\b/],
+     ['sage',/\b(sage green|sage|light olive|muted green)\b/],['chocolate',/\b(dark brown|chocolate|espresso)\b/],
+     ['stone',/\b(stone|beige|sand|oatmeal|taupe)\b/],['khaki',/\bkhakis?\b/],['tan',/\b(tan|camel|tobacco|cognac)\b/],['navy',/\b(navy blue|navy|midnight blue)\b/],
+     ['white',/\bwhite\b/],['black',/\bblack\b/],['charcoal',/\bgr[ae]y\b/],['indigo',/\b(indigo|blue)\b/],['olive',/\b(olive|green)\b/],
+     ['brown',/\bbrown\b/],['burgundy',/\b(red|burgundy|oxblood|cherry|maroon)\b/],['silver',/\b(silver|steel|metallic)\b/]];
+    function predictTagsFromText(raw){
+      let t=String(raw||'').toLowerCase().replace(/_+/g,' ');
+      // 1) Malay vocab -> English (longest first)
+      [[/\bseluar pendek\b/g,'shorts'],[/\bjam tangan\b/g,'watch'],[/\bseluar\b/g,'pants'],[/\bkasut\b/g,'shoes'],[/\bbaju (melayu|kurung)\b/g,'shirt'],[/\bbaju\b/g,'shirt'],
+       [/\btopi\b/g,'cap'],[/\bbeg\b/g,'bag'],[/\bhitam\b/g,'black'],[/\bputih\b/g,'white'],[/\bbiru\b/g,'blue'],[/\bmerah\b/g,'red'],[/\bhijau\b/g,'green'],
+       [/\b(kelabu|kelabu gelap)\b/g,'grey'],[/\bcoklat\b/g,'brown']].forEach(([r,s])=>t=t.replace(r,s));
+      // 2) neutralise phrases that mislead keyword rules
+      t=t.replace(/\b(stone|sand|enzyme)[- ]?wash(ed)?\b/g,' ').replace(/\b(light|dark|mid|medium)-wash\b/g,'$1 wash')
+         .replace(/\bring[- ]?spun\b/g,' ').replace(/\bchain[- ]?stitch(ed)?\b/g,' ').replace(/\bcap[- ]?sleeves?\b/g,' short sleeve ')
+         .replace(/\bbelt loops?\b/g,' ').replace(/\bshades of\b/g,' ')
+         .replace(/\braincoat\b/g,'rain jacket').replace(/\bpullover\b/g,'sweater').replace(/\bleggings?\b/g,'pants')
+         .replace(/\bflip[- ]?flops?\b/g,'sandals').replace(/\bsmart ?watch\b|\bwristwatch(?:es)?\b|\bg-?shock\b/g,'watch')
+         .replace(/\b(puma|speedcat|hoka|air max)\b/g,'$1 sneakers');
+      if(GARMENT_RE.test(t)&&!FRAGRANCE_GUARD_RE.test(t)) t=t.replace(/\bmist\b/g,' '); // "mist blue jeans" is not fragrance
+      if(GARMENT_RE.test(t)) t=t.replace(SHOE_BRAND_RE,' ');          // brand word must not beat a garment word
+      const isWatchCap=/\bwatch\s+(cap|beanie)\b/.test(t);
+      const isBottomWithFlannel=/\b(trousers?|pants?|slacks|shorts?)\b/.test(t)&&/\bflannel\b/.test(t)&&!/\b(jacket|overshirt|coat|shacket)\b/.test(t);
+      const isButtonUpTop=/\b(button[- ]?down|button[- ]?up|oxford)\b/.test(t)&&!/\b(pants?|jeans?|trousers?|shorts?|jacket|overshirt|coat)\b/.test(t);
+      const isShirtLike=/\b(shirt|tee|t-shirt|tshirt|top)\b/.test(t)&&/\b(denim|cargo)\b/.test(t)&&!/\b(pants|jeans|trousers|jacket|overshirt)\b/.test(t)&&!/\bshorts?\b/.test(t.replace(/\bshort[- ]?sleeve\b/g,' '));
+      const isFlannelShirt=/\bflannel\b/.test(t)&&/\b(shirt|polo)\b/.test(t)&&!/\b(jacket|overshirt|coat|shacket|vest)\b/.test(t);
+      const isTieAcc=/\bties?\b/.test(t)&&!/\btie[- ]?(dye|waist|front|back|strap)\b/.test(t)&&!/\b(tee|t-shirt|tshirt|shirt|polo|hoodie|jacket|coat|pants|jeans|shorts?)\b/.test(t);
+      const out=predictTagsFromTextV1(t);
+      if(isWatchCap) out.category='bag';
+      if(isBottomWithFlannel) out.category='bottom';
+      if(isButtonUpTop){ out.category='top'; if(out.collar==='none'||out.collar==='crew') out.collar='button'; }
+      if(isShirtLike||isFlannelShirt){
+        out.category='top';
+        if(/\bpolo\b/.test(t)) out.collar='polo';
+        else if(/\b(button[- ]?down|button[- ]?up|oxford|work shirt|dress shirt|camp shirt|open collar|cuban|flannel|henley|mandarin)\b/.test(t)) out.collar='button';
+        else if((out.collar==='none'||out.collar==='crew')&&!/\b(tee|t-shirt|tshirt)\b/.test(t)) out.collar='button';
+        else if(out.collar==='none') out.collar='crew';
+      }
+      if((ACCESSORY_ITEM_RE.test(t)&&!GARMENT_RE.test(t)&&!/\b(sneakers?|shoes?|boots?|trainers?|runners?)\b/.test(t))||isTieAcc){
+        out.category='accessory';
+        out.collar='none';
+        if(/\b(scarf|scarves|gloves?|mittens?)\b/.test(t)) out.climate='cool';
+        else if(!/\b(wool|thermal|winter)\b/.test(t)) out.climate='all';
+      }
+      // 3) colour: earliest mention wins (original let a multi-word rule beat an earlier plain colour)
+      const tc=t.replace(/\bstone island\b/g,'')
+                .replace(/\b(silver|gold|brass|steel)\s+(buckle|zip|zipper|hardware|snap|button|eyelet)\b/g,' ')
+                .replace(/\bblue\s+light\b/g,' ');
+      let best=null,bestIdx=Infinity;
+      for(const [name,re] of COLOR_RULES){const m=re.exec(tc);if(m&&m.index<bestIdx){bestIdx=m.index;best=name}}
+      if(best==null&&/\bsuede\b/.test(tc))best='brown';                // material word only as fallback when no explicit color
+      if(best==null&&/\b(denim|washed|jeans?|jorts?)\b/.test(t))best='indigo';
+      const oop=OUT_OF_PALETTE.exec(tc);
+      if(oop&&oop.index<bestIdx)best=null;                              // "mint green" is not olive: leave for photo / user
+      if(best)out.color=best;else delete out.color;
+      // 4) weight/climate/fit false friends
+      if(out.category==='bottom'&&/\bjeans?\b/.test(t)&&out.weight==='mid'&&!/\b(lightweight|thin|stretch|linen)\b/.test(t))out.weight='heavy';
+      if(out.category==='footwear'&&!out.fit&&/\bboots?\b/.test(t))out.fit='structured';
+      if(out.category==='footwear'&&/\bair (force|max|jordan|\d)/.test(t)){out.weight='mid';out.climate='all';}
+      if(out.category==='bag'&&out.weight==='heavy')out.weight='mid';
+      if(out.category==='top'&&/\bshirt\b/.test(t)&&!/\b(sweatshirt|t-?shirt|tee|polo|jersey|overshirt|shacket|thermal|waffle|compression)\b/.test(t)&&out.collar==='crew')out.collar='button';
+      if(out.category==='outerwear'&&/\bcoat\b/.test(t)&&!/\b(peacoat|chore coat)\b/.test(t)&&out.collar==='crew')out.collar='none';
+      if(out.category==='outerwear'&&/\bbiker\b/.test(t)&&out.weight==='mid')out.weight='heavy';
+      if(out.category==='footwear'&&!out.fit&&/\bgel[- ]?kayano\b/.test(t))out.fit='chunky';
+      if(out.category==='eyewear'&&/\b(sunglasses|shades)\b/.test(t))out.climate='hot';
+      if(out.category==='top'&&out.weight==='heavy'&&out.climate==='hot'&&/\b(wool|fleece|flannel|knit)\b/.test(t))out.climate='cool';
       return out;
     }
 
@@ -2494,13 +2612,13 @@
             const canvas = document.createElement('canvas');
             canvas.width = w; canvas.height = h;
             const ctx = canvas.getContext('2d');
-            if (!keepTransparency || !SUPPORTS_WEBP_ENCODE) {
+            if (!keepTransparency) {
               ctx.fillStyle = '#121215';
               ctx.fillRect(0, 0, w, h);
             }
             ctx.drawImage(img, 0, 0, w, h);
-            if (keepTransparency && SUPPORTS_WEBP_ENCODE) {
-              resolve(canvas.toDataURL('image/webp', 0.78));
+            if (keepTransparency) {
+              resolve(SUPPORTS_WEBP_ENCODE ? canvas.toDataURL('image/webp', 0.78) : canvas.toDataURL('image/png'));
             } else {
               resolve(canvas.toDataURL('image/jpeg', 0.72));
             }
@@ -2516,13 +2634,16 @@
     function stripBackgroundFastFromDataUrl(dataUrl, tolerance = 44) {
       return new Promise(resolve => {
         const img = new Image();
+        if (/^https?:\/\//i.test(String(dataUrl || ''))) img.crossOrigin = 'anonymous';
         img.onload = () => {
           const w = img.width, h = img.height;
+          if (!w || !h) return resolve(dataUrl);
           const canvas = document.createElement('canvas');
           canvas.width = w; canvas.height = h;
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0);
-          const imgData = ctx.getImageData(0, 0, w, h);
+          let imgData;
+          try { imgData = ctx.getImageData(0, 0, w, h); } catch (e) { return resolve(dataUrl); }
           const d = imgData.data;
           const corners = [0, (w - 1) * 4, ((h - 1) * w) * 4, ((h - 1) * w + (w - 1)) * 4];
           let bgR = 0, bgG = 0, bgB = 0;
@@ -2552,18 +2673,11 @@
             if (y > 0) pushIfBg(x, y - 1);
             if (y < h - 1) pushIfBg(x, y + 1);
           }
+          let kept = 0;
+          for (let p = 0; p < w * h; p++) if (d[p * 4 + 3] >= 128) kept++;
+          if (kept < w * h * 0.05) return resolve(dataUrl); // avoid wiping same-color garment
           ctx.putImageData(imgData, 0, 0);
-          if (SUPPORTS_WEBP_ENCODE) {
-            resolve(canvas.toDataURL('image/webp', 0.78));
-          } else {
-            const out = document.createElement('canvas');
-            out.width = w; out.height = h;
-            const octx = out.getContext('2d');
-            octx.fillStyle = '#121215';
-            octx.fillRect(0, 0, w, h);
-            octx.drawImage(canvas, 0, 0);
-            resolve(out.toDataURL('image/jpeg', 0.72));
-          }
+          resolve(SUPPORTS_WEBP_ENCODE ? canvas.toDataURL('image/webp', 0.78) : canvas.toDataURL('image/png'));
         };
         img.onerror = () => resolve(dataUrl);
         img.src = dataUrl;
@@ -2784,6 +2898,13 @@
       });
     }
 
+    const userEditedTagFields = new Set();
+    let autoFilledTagFields = new Set();
+    function resetNameTagState() {
+      userEditedTagFields.clear();
+      autoFilledTagFields = new Set();
+    }
+
     function openAddModal() {
       state.editingId = null;
       state.pendingPhotoDataUrl = null;
@@ -2807,6 +2928,7 @@
       document.getElementById('btn-strip-bg-photo').classList.add('hidden');
       document.getElementById('btn-undo-bg-photo').classList.add('hidden');
       document.getElementById('photo-upload-hint').textContent = 'Click to pick a photo from your device';
+      resetNameTagState();
       document.getElementById('modal-add-piece').classList.remove('hidden');
       document.getElementById('modal-add-piece').classList.add('flex');
     }
@@ -3169,6 +3291,12 @@
             state.pendingPhotoDataUrl = data.imageUrl;
             img.src = data.imageUrl;
             img.classList.remove('hidden');
+            document.getElementById('btn-remove-photo').classList.remove('hidden');
+            document.getElementById('btn-auto-tag-photo').classList.remove('hidden');
+            document.getElementById('btn-strip-bg-photo').classList.remove('hidden');
+            const pred = predictTagsFromText(`${data.title || ''} ${data.description || ''}`);
+            applyFormPredictions(pred);
+            document.getElementById('smart-predict-badge').classList.remove('hidden');
             hintEl.textContent = 'Imported product details & image URL!';
           } else {
             const pred = predictTagsFromText(`${data.title || ''} ${data.description || ''}`);
@@ -3184,13 +3312,88 @@
         }
       });
 
-      document.getElementById('input-piece-name').addEventListener('input', e => {
+      const NAME_TAG_DEFAULTS = {
+        category: 'top', color: 'black', fit: 'regular',
+        weight: 'mid', climate: 'all', detail: 'solid', collar: 'none'
+      };
+      const nameInputEl = document.getElementById('input-piece-name');
+      const setTagField = (field, val) => {
+        const el = document.getElementById(`input-piece-${field}`);
+        if (el) el.value = val;
+      };
+      const resetAutoFilledFields = () => {
+        for (const field of autoFilledTagFields) {
+          if (!userEditedTagFields.has(field)) setTagField(field, NAME_TAG_DEFAULTS[field]);
+        }
+        autoFilledTagFields = new Set();
+        if (!userEditedTagFields.has('vibes')) {
+          document.querySelectorAll('#vibe-checkboxes input').forEach(cb => { cb.checked = cb.value === 'basics'; });
+        }
+      };
+      Object.keys(NAME_TAG_DEFAULTS).forEach(field => {
+        const el = document.getElementById(`input-piece-${field}`);
+        if (!el) return;
+        el.addEventListener('change', () => {
+          userEditedTagFields.add(field);
+          autoFilledTagFields.delete(field);
+        });
+      });
+      document.querySelectorAll('#vibe-checkboxes input').forEach(cb => {
+        cb.addEventListener('change', () => {
+          userEditedTagFields.add('vibes');
+          autoFilledTagFields.delete('vibes');
+        });
+      });
+      nameInputEl.addEventListener('input', e => {
         if (state.editingId) return;
         const val = e.target.value.trim();
-        if (val.length < 3) return;
+        const badge = document.getElementById('smart-predict-badge');
+        if (!val) {
+          resetAutoFilledFields();
+          userEditedTagFields.clear();
+          badge.classList.add('hidden');
+          updateAdvancedTagsSummary();
+          return;
+        }
+        if (val.length < 3) {
+          resetAutoFilledFields();
+          badge.classList.add('hidden');
+          updateAdvancedTagsSummary();
+          return;
+        }
         const pred = predictTagsFromText(`${val} ${document.getElementById('input-piece-notes').value}`);
-        applyFormPredictions(pred);
-        document.getElementById('smart-predict-badge').classList.remove('hidden');
+        const validCheck = {
+          category: v => Boolean(CATEGORY_LABELS[v]),
+          color: v => Boolean(COLOR_HEX[v]),
+          fit: v => VALID_FITS.includes(v),
+          weight: v => VALID_WEIGHTS.includes(v),
+          climate: v => ['hot', 'all', 'cool'].includes(v),
+          detail: v => VALID_DETAILS.includes(v),
+          collar: v => VALID_COLLARS.includes(v)
+        };
+        const nextAuto = new Set();
+        const filtered = {};
+        for (const field of Object.keys(NAME_TAG_DEFAULTS)) {
+          if (userEditedTagFields.has(field)) continue;
+          const v = pred[field];
+          if (v && validCheck[field](v)) {
+            filtered[field] = v;
+            nextAuto.add(field);
+          } else if (autoFilledTagFields.has(field)) {
+            setTagField(field, NAME_TAG_DEFAULTS[field]);
+          }
+        }
+        if (!userEditedTagFields.has('vibes')) {
+          if (Array.isArray(pred.vibes) && pred.vibes.length) {
+            filtered.vibes = pred.vibes;
+            nextAuto.add('vibes');
+          } else if (autoFilledTagFields.has('vibes')) {
+            document.querySelectorAll('#vibe-checkboxes input').forEach(cb => { cb.checked = cb.value === 'basics'; });
+          }
+        }
+        autoFilledTagFields = nextAuto;
+        applyFormPredictions(filtered);
+        badge.classList.remove('hidden');
       });
 
       document.getElementById('btn-retag-from-name').addEventListener('click', () => {
@@ -3423,6 +3626,7 @@
           renderClosetGrid();
           renderAnchorDropdown();
           closeAddModal();
+          resetNameTagState();
           showToast(`Updated "${payload.name}".`);
         } else {
           const newPiece = { id: 'item_' + Date.now(), ...payload };
@@ -3433,6 +3637,7 @@
           renderAnchorDropdown();
           generateOutfit(false);
           closeAddModal();
+          resetNameTagState();
           showToast(`Added "${newPiece.name}" to your closet.`);
         }
       });
