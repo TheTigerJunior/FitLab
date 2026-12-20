@@ -1789,11 +1789,13 @@
         category: item.category,
         climate: item.climate || undefined,
         vibes: Array.isArray(item.vibes) && item.vibes.length ? item.vibes.slice(0, 2) : undefined,
+        src: item.name,
         updatedAt: Date.now()
       };
       learnedTags[terms[0]] = entry;
       if (terms.length > 1 && terms[1].length >= 4) {
-        if (!learnedTags[terms[1]] || learnedTags[terms[1]].category === item.category) {
+        const existing = learnedTags[terms[1]];
+        if (!existing || existing.category === item.category || existing.src === item.name) {
           learnedTags[terms[1]] = entry;
         }
       }
@@ -1823,6 +1825,7 @@
               category: item.category,
               climate: item.climate || undefined,
               vibes: Array.isArray(item.vibes) && item.vibes.length ? item.vibes.slice(0, 2) : undefined,
+              src: item.name,
               updatedAt: Date.now()
             };
             changed = true;
