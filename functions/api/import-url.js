@@ -25,13 +25,18 @@ function isSafeHttpUrl(raw) {
     if (u.protocol !== 'https:' && u.protocol !== 'http:') return false;
     const host = u.hostname.toLowerCase();
     // Block obvious internal/private addresses
+    const bareHost = host.replace(/^\[|\]$/g, '');
     if (
-      host === 'localhost' ||
-      host.endsWith('.local') ||
-      host.startsWith('127.') ||
-      host.startsWith('10.') ||
-      host.startsWith('192.168.') ||
-      host === '169.254.169.254'
+      bareHost === 'localhost' ||
+      bareHost === '0.0.0.0' ||
+      bareHost === '::1' ||
+      bareHost.endsWith('.local') ||
+      bareHost.startsWith('127.') ||
+      bareHost.startsWith('10.') ||
+      bareHost.startsWith('192.168.') ||
+      bareHost.startsWith('169.254.') ||
+      /^172\.(1[6-9]|2\d|3[01])\./.test(bareHost) ||
+      /^(fc|fd|fe80:)/i.test(bareHost)
     ) {
       return false;
     }
@@ -47,6 +52,31 @@ function extractMeta(html, property) {
   const re2 = new RegExp(`<meta[^>]+content=["']([^"']+)["'][^>]+(?:property|name)=["']${escaped}["']`, 'i');
   const m = html.match(re1) || html.match(re2);
   return m ? decodeHtmlEntities(m[1].trim()) : null;
+}
+
+function extractJsonLdProduct(html) {
+  const re = /<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;
+  let m;
+  while ((m = re.exec(html)) !== null) {
+    try {
+      const parsed = JSON.parse(m[1].trim());
+      const list = Array.isArray(parsed)
+        ? parsed
+        : Array.isArray(parsed?.['@graph']) ? parsed['@graph'] : [parsed];
+      for (const node of list) {
+        const t = node?.['@type'];
+        if (t === 'Product' || (Array.isArray(t) && t.includes('Product'))) {
+          const img = Array.isArray(node.image) ? node.image[0] : (node.image?.url || node.image);
+          return {
+            title: typeof node.name === 'string' ? decodeHtmlEntities(node.name.trim()) : '',
+            description: typeof node.description === 'string' ? decodeHtmlEntities(node.description.trim()) : '',
+            image: typeof img === 'string' ? img.trim() : '',
+          };
+        }
+      }
+    } catch {}
+  }
+  return { title: '', description: '', image: '' };
 }
 
 function extractTitle(html) {
@@ -105,7 +135,7 @@ export async function onRequestPost({ request }) {
     const pageResp = await fetch(targetUrl, {
       redirect: 'follow',
       headers: {
-        'User-Agent': 'Mozilla/5.0 (compatible; FitLabBot/1.0)',
+        'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1',
         'Accept': 'text/html,application/xhtml+xml',
       },
     });
@@ -115,40 +145,46 @@ export async function onRequestPost({ request }) {
     }
 
     const html = await pageResp.text();
+    const ld = extractJsonLdProduct(html);
     const title =
       extractMeta(html, 'og:title') ||
       extractMeta(html, 'twitter:title') ||
+      ld.title ||
       extractTitle(html) ||
       '';
     const description =
       extractMeta(html, 'og:description') ||
       extractMeta(html, 'description') ||
+      ld.description ||
       '';
     const rawImage =
       extractMeta(html, 'og:image:secure_url') ||
       extractMeta(html, 'og:image') ||
-      extractMeta(html, 'twitter:image');
+      extractMeta(html, 'twitter:image') ||
+      ld.image;
 
     const imageUrl = resolveUrl(rawImage, pageResp.url || targetUrl);
 
     let imageDataUrl = null;
     if (includeImageData && imageUrl && isSafeHttpUrl(imageUrl)) {
-      const imgResp = await fetch(imageUrl, {
-        headers: {
-          'User-Agent': 'Mozilla/5.0 (compatible; FitLabBot/1.0)',
-          'Referer': targetUrl,
-        },
-      });
-      if (imgResp.ok) {
-        const contentType = imgResp.headers.get('content-type') || 'image/jpeg';
-        const contentLength = Number(imgResp.headers.get('content-length') || 0);
-        if (contentType.startsWith('image/') && (!contentLength || contentLength <= MAX_IMAGE_BYTES)) {
-          const buf = await imgResp.arrayBuffer();
-          if (buf.byteLength <= MAX_IMAGE_BYTES) {
-            imageDataUrl = `data:${contentType.split(';')[0]};base64,${arrayBufferToBase64(buf)}`;
+      try {
+        const imgResp = await fetch(imageUrl, {
+          headers: {
+            'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1',
+            'Referer': targetUrl,
+          },
+        });
+        if (imgResp.ok) {
+          const contentType = imgResp.headers.get('content-type') || 'image/jpeg';
+          const contentLength = Number(imgResp.headers.get('content-length') || 0);
+          if (contentType.startsWith('image/') && (!contentLength || contentLength <= MAX_IMAGE_BYTES)) {
+            const buf = await imgResp.arrayBuffer();
+            if (buf.byteLength <= MAX_IMAGE_BYTES) {
+              imageDataUrl = `data:${contentType.split(';')[0]};base64,${arrayBufferToBase64(buf)}`;
+            }
           }
         }
-      }
+      } catch {}
     }
 
     return json({
