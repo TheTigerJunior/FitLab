@@ -1571,7 +1571,7 @@
       else if (/\b(shades|sunglasses|eyeglasses|eyewear|glasses|ray-?ban|oakley|persol|oliver peoples|retrosuperfuture|gentle monster|wayfarer|clubmaster|aviator|holbrook|sutro|frogskins|radar ev)\b/.test(t)) out.category = 'eyewear';
       else if (/\b(watch|chronograph|tissot|casio|seiko|rolex|omega|cartier|tudor|hamilton|longines|citizen|orient|datejust|submariner|explorer|gmt-master|oyster perpetual|speedmaster|seamaster|aqua terra|santos|pelagos|black bay|murph|khaki field|skx007|alpinist|presage|prospex|necklace|chain|ring|bracelet|pendant|earrings?|pocket square|wallet|billfold)\b/.test(t)) out.category = 'accessory';
       else if (/\b(bag|sling|slingbag|tote|backpack|crossbody|messenger|duffel|duffle|weekender|briefcase|rover pack|daypack|rucksack|pouch|satchel|cap|hat|beanie)\b/.test(t)) out.category = 'bag';
-      else if (/\b(perfume|parfum|eau de|cologne|fragrance|elixir|edt|edp|mist|hawas|armaf|lattafa|kahf|bleu de chanel|allure homme|egoiste|creed|aventus|green irish tweed|silver mountain water|tom ford|oud wood|tobacco vanille|ombre leather|acqua di gio|stronger with you|versace|dylan blue|sauvage|maison margiela|replica|byredo|le labo|santal 33)\b/.test(t)) out.category = 'fragrance';
+      else if (/\b(perfume|parfum|eau de|cologne|fragrance|elixir|edt|edp|mist|rasasi|hawas|armaf|lattafa|kahf|bleu de chanel|allure homme|egoiste|creed|aventus|green irish tweed|silver mountain water|tom ford|oud wood|tobacco vanille|ombre leather|acqua di gio|stronger with you|versace|dylan blue|sauvage|maison margiela|replica|byredo|le labo|santal 33)\b/.test(t)) out.category = 'fragrance';
       else if (/\b(shoes?|sneakers?|runners?|trainers?|boots?|slippers?|derb(?:y|ies)|loafers?|mules?|slides?|sandals?|birkenstocks?|clogs?|wallabees?|samba|gazelle|campus|spezial|club c|reebok|martens|1460|1461|salomon|xt-quest|xt-6|new balance|990v\d|1906r|asics|gel-kayano|gel-1130|converse|chuck 70|vans|old skool|air force 1|af1|jordan|dunk|vomero|p-6000|cortez|killshot|pegasus|stan smith|superstar|ultraboost|forum low|yeezy|cloud 5|cloudmonster|on running|onitsuka tiger|mexico 66)\b/.test(t) || (/\bblazer\s+(mid|low|77|vintage)\b/.test(t))) out.category = 'footwear';
       else if (/\b(flannel|jacket|overshirt|shacket|track top|hoodie|hoody|hooded sweatshirt|zip[- ]?up|cardigan|coat|overcoat|trench|trenchcoat|peacoat|waistcoat|puffer|nuptse|windbreaker|anorak|shell|parka|blouson|vest|gilet|trucker|chore|blazer)\b/.test(t)) out.category = 'outerwear';
       else if (/\b(jeans?|pants?|trousers?|slacks|trunks|sweatpants?|joggers?|cargos?|chinos?|jorts|bermudas?|sweatshorts?|13mwz|denim)\b/.test(t) || (/\bkhakis?\b/.test(t) && !/\b(shirt|tee|t-shirt|tshirt|polo)\b/.test(t)) || (/\bshorts?\b/.test(t) && !/\bshort[- ]?sleeve\b/.test(t))) out.category = 'bottom';
@@ -1655,7 +1655,7 @@
       else if (out.category) out.climate = 'all';
 
       if (/\b(paint|splatter|distressed|ripped|acid|faded)\b/.test(t)) out.detail = 'distressed';
-      else if (/\b(flannel|plaid|check|striped|stripe|graphic|harley|print)\b/.test(t)) out.detail = 'patterned';
+      else if (/\b(flannel|plaid|checked|check|striped|stripe|graphic|harley|printed|print)\b/.test(t)) out.detail = 'patterned';
       else if (/\b(pique|woven|webbing|suede|corduroy|ribbed|knit|waffle)\b/.test(t)) out.detail = 'textured';
       else out.detail = 'solid';
 
@@ -1727,6 +1727,111 @@
      ['olive',/\b(olive|moss green|lincoln green|green)\b/],
      ['brown',/\b(brown|chestnut|bark|mocha)\b/],
      ['silver',/\b(silver|steel|metallic)\b/]];
+
+    // ==================== LEARNED TAG MEMORY (LOCAL) ====================
+    const LEARNED_TAGS_KEY = 'fitlab_learned_tags_v1';
+    const LEARNED_STOPWORDS = new Set([
+      'the','and','for','with','from','new','mens','womens','unisex','edition','original','classic',
+      'size','small','medium','large','xl','xxl','xs','100ml','50ml','75ml','90ml','200ml','ml','oz',
+      'black','white','offwhite','grey','gray','charcoal','navy','blue','lightblue','indigo','red',
+      'green','olive','forest','sage','brown','tan','khaki','beige','cream','ivory','stone','taupe',
+      'pink','purple','yellow','mustard','orange','silver','gold','rosegold','bronze','copper','clear',
+      'dark','light','mid','washed','vintage','retro','heavy','slim','relaxed','wide','baggy','cropped',
+      'oversized','regular','straight','tapered','fitted','boxy','soft','cotton','linen','wool','denim',
+      'leather','suede','nylon','fleece','silk','canvas','knit','ribbed','matte','gloss','solid',
+      'shirt','tee','tshirt','top','blouse','polo','pants','jeans','shorts','hoodie','jacket','coat',
+      'sweater','cardigan','shoes','sneakers','boots','sandals','loafers','bag','tote','belt','watch',
+      'socks','scarf','ring','chain','glasses','sunglasses','perfume','cologne','fragrance','edp','edt',
+      'piece','item','fav','favorite','daily','everyday','summer','winter','spring','fall','hot','cool'
+    ]);
+    let learnedTags = {};
+    try {
+      const rawLearned = typeof localStorage !== 'undefined' ? localStorage.getItem(LEARNED_TAGS_KEY) : null;
+      if (rawLearned) learnedTags = JSON.parse(rawLearned) || {};
+    } catch (e) { learnedTags = {}; }
+
+    function saveLearnedTags() {
+      try { if (typeof localStorage !== 'undefined') localStorage.setItem(LEARNED_TAGS_KEY, JSON.stringify(learnedTags)); } catch (e) {}
+    }
+
+    function extractLearnableTerms(name) {
+      const clean = String(name || '').toLowerCase().replace(/[^a-z0-9\s-]/g, ' ').replace(/\s+/g, ' ').trim();
+      if (!clean) return [];
+      const tokens = clean.split(' ').filter(tok => tok.length >= 4 && !LEARNED_STOPWORDS.has(tok) && !/^\d+$/.test(tok));
+      const terms = [];
+      if (tokens.length >= 2) terms.push(tokens.slice(0, 2).join(' '));
+      if (tokens.length >= 1) terms.push(tokens[0]);
+      return [...new Set(terms)];
+    }
+
+    const MULTI_CATEGORY_BRANDS = new Set([
+      'uniqlo','zara','nike','adidas','puma','reebok','under','armour','lululemon','gymshark',
+      'cotton','hm','mango','muji','padini','zalora','shopee','shein','bershka','pull','bear',
+      'stradivarius','massimo','dutti','cos','arket','carhartt','dickies','stussy','supreme',
+      'palace','patagonia','north','face','arcteryx','columbia','levis','wrangler','lee','gap',
+      'abercrombie','hollister','ralph','lauren','lacoste','fred','perry','tommy','hilfiger',
+      'calvin','klein','armani','gucci','prada','dior','versace','balenciaga','fendi','celine',
+      'loewe','bottega','champion','vans','converse','timberland','brandy','melville','target'
+    ]);
+
+    function isSafeLearnedTerm(term) {
+      if (!term || term.length < 4) return false;
+      // Single-word multi-category brands must never be mapped to one category
+      if (!term.includes(' ') && MULTI_CATEGORY_BRANDS.has(term)) return false;
+      return true;
+    }
+
+    function learnFromItem(item) {
+      if (!item || !item.name || !item.category) return;
+      const terms = extractLearnableTerms(item.name).filter(isSafeLearnedTerm);
+      if (!terms.length) return;
+      const entry = {
+        category: item.category,
+        climate: item.climate || undefined,
+        vibes: Array.isArray(item.vibes) && item.vibes.length ? item.vibes.slice(0, 2) : undefined,
+        updatedAt: Date.now()
+      };
+      learnedTags[terms[0]] = entry;
+      if (terms.length > 1 && terms[1].length >= 4) {
+        if (!learnedTags[terms[1]] || learnedTags[terms[1]].category === item.category) {
+          learnedTags[terms[1]] = entry;
+        }
+      }
+      saveLearnedTags();
+    }
+
+    function lookupLearnedTags(normalizedText) {
+      const t = String(normalizedText || '').toLowerCase();
+      let bestKey = null;
+      for (const key of Object.keys(learnedTags)) {
+        if (key.length < 4) continue;
+        const re = new RegExp('\\b' + key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b');
+        if (re.test(t) && (!bestKey || key.length > bestKey.length)) bestKey = key;
+      }
+      return bestKey ? { term: bestKey, ...learnedTags[bestKey] } : null;
+    }
+
+    function seedLearnedTagsFromCloset() {
+      if (!Array.isArray(state.closet)) return;
+      let changed = false;
+      for (const item of state.closet) {
+        if (!item?.name || !item?.category) continue;
+        const terms = extractLearnableTerms(item.name).filter(isSafeLearnedTerm);
+        for (const term of terms) {
+          if (term.length >= 4 && !learnedTags[term]) {
+            learnedTags[term] = {
+              category: item.category,
+              climate: item.climate || undefined,
+              vibes: Array.isArray(item.vibes) && item.vibes.length ? item.vibes.slice(0, 2) : undefined,
+              updatedAt: Date.now()
+            };
+            changed = true;
+          }
+        }
+      }
+      if (changed) saveLearnedTags();
+    }
+
     function predictTagsFromText(raw){
       let t=String(raw||'').toLowerCase().replace(/_+/g,' ');
       t=t.replace(/\bjean[- ]paul\b/g,' jpg ').replace(/\bsilver ridge\b/g,' ').replace(/\bwatch (hat|cap)\b/g,'beanie').replace(/\bbody spray\b/g,'perfume')
@@ -1734,7 +1839,7 @@
          .replace(/\bblk\b/g,'black').replace(/\bgry\b/g,'grey').replace(/\bwht\b/g,'white').replace(/\bnvy\b/g,'navy')
          .replace(/\bjkt\b/g,'jacket').replace(/\bcard[- ]?holder\b/g,'wallet').replace(/\bturtle[- ]+neck\b/g,'turtleneck')
          .replace(/\b(?:blue|bleu)\s+de\s+chanel\b/g,'perfume').replace(/\bcrocs\b/g,'crocs sandals')
-         .replace(/\b(?:red\s+wing|iron\s+ranger)\b/g,'boots').replace(/\b(blouses?|kebaya)\b/g,'shirt').replace(/\bculottes?\b/g,'wide pants');
+         .replace(/\b(?:red\s+wing|iron\s+ranger)\b/g,'boots').replace(/\b(blouses?|kebaya)\b/g,'shirt').replace(/\bculottes?\b/g,'wide pants').replace(/\bskirts?\b/g,'pants').replace(/\bflats?\b/g,'shoes').replace(/\bmizuno\b/g,'mizuno sneakers').replace(/\bextrait\b/g,'perfume').replace(/\bshrugs?\b/g,'cardigan').replace(/\bhalf[- ]?zip\s+fleece\b/g,'fleece jacket');
       // 1) Malay vocab -> English (longest first)
       [[/\bseluar pendek\b/g,'shorts'],[/\bjam tangan\b/g,'watch'],[/\bcermin mata hitam\b/g,'sunglasses'],[/\bcermin mata\b/g,'sunglasses'],[/\bminyak wangi\b/g,'perfume'],[/\btali pinggang\b/g,'belt'],
        [/\bkemeja\b/g,'button down shirt'],[/\bjaket\b/g,'jacket'],[/\bselipar\b/g,'sandals'],[/\bstokin\b/g,'socks'],[/\bdompet\b/g,'wallet'],
@@ -1820,6 +1925,7 @@
       if(out.category==='footwear'&&!out.fit&&/\bgel[- ]?kayano\b/.test(t))out.fit='chunky';
       if(out.category==='eyewear'&&/\b(sunglasses|shades|aviator|sutro)\b/.test(t))out.climate='hot';
       if(out.category==='top'&&out.weight==='heavy'&&out.climate==='hot'&&/\b(wool|fleece|flannel|knit)\b/.test(t))out.climate='cool';
+      if(!out.category&&typeof lookupLearnedTags==='function'){const learned=lookupLearnedTags(raw);if(learned&&learned.category){out.category=learned.category;out._learnedTerm=learned.term;if(!out.climate&&learned.climate)out.climate=learned.climate;if((!out.vibes||!out.vibes.length)&&learned.vibes)out.vibes=learned.vibes;}}
       return out;
     }
 
@@ -1937,11 +2043,38 @@
     function updateAdvancedTagsSummary() {
       const el = document.getElementById('advanced-tags-summary');
       if (!el) return;
+      const cat = document.getElementById('input-piece-category')?.value || 'top';
       const fit = document.getElementById('input-piece-fit').value;
       const wt = document.getElementById('input-piece-weight').value;
+      const climate = document.getElementById('input-piece-climate')?.value || 'all';
       const vibes = [...document.querySelectorAll('#vibe-checkboxes input:checked')].map(c => c.value);
-      el.textContent = `${fit} · ${wt} · ${vibes.length ? vibes.slice(0, 2).join(', ') : 'basics'}`;
+      const vibeStr = vibes.length ? vibes.slice(0, 2).join(', ') : 'basics';
+      if (cat === 'fragrance' || cat === 'eyewear' || cat === 'belt' || cat === 'bag' || cat === 'accessory') {
+        el.textContent = `${climate} · ${vibeStr}`;
+      } else {
+        el.textContent = `${fit} · ${wt} · ${vibeStr}`;
+      }
     }
+    function updateCategoryFieldVisibility() {
+      const catEl = document.getElementById('input-piece-category');
+      if (!catEl) return;
+      const cat = catEl.value;
+      const hideMap = {
+        fragrance: ['fit', 'weight', 'detail', 'collar'],
+        eyewear:   ['fit', 'weight', 'collar'],
+        belt:      ['fit', 'collar'],
+        bag:       ['fit', 'collar'],
+        accessory: ['fit', 'collar'],
+        footwear:  ['collar']
+      };
+      const hiddenFields = new Set(hideMap[cat] || []);
+      for (const f of ['fit', 'weight', 'detail', 'collar']) {
+        const input = document.getElementById(`input-piece-${f}`);
+        if (input && input.parentElement) input.parentElement.classList.toggle('hidden', hiddenFields.has(f));
+      }
+      updateAdvancedTagsSummary();
+    }
+
 
     function showDetectedHex(hex) {
       const chip = document.getElementById('detected-hex-chip');
@@ -3147,6 +3280,7 @@
       document.getElementById('form-add-piece').reset();
       document.getElementById('input-piece-fit').value = 'regular';
       document.getElementById('input-piece-weight').value = 'mid';
+      updateCategoryFieldVisibility();
       document.getElementById('smart-predict-badge').classList.add('hidden');
       document.getElementById('preview-piece-photo').classList.add('hidden');
       document.getElementById('btn-remove-photo').classList.add('hidden');
@@ -3188,7 +3322,7 @@
       lastPredSnapshot = lastTypedName.length >= 3 ? predictTagsFromText(`${lastTypedName} ${item.notes || ''}`) : {};
       const normVibes = normalizeVibesList(item.vibes, ['basics']);
       document.querySelectorAll('#vibe-checkboxes input').forEach(cb => { cb.checked = normVibes.includes(cb.value); });
-      updateAdvancedTagsSummary();
+      updateCategoryFieldVisibility();
       const preview = document.getElementById('preview-piece-photo');
       if (item.photo) {
         const isLocalData = item.photo.startsWith('data:');
@@ -3602,7 +3736,7 @@
           lastTypedName = '';
           lastPredSnapshot = {};
           badge.classList.add('hidden');
-          updateAdvancedTagsSummary();
+          updateCategoryFieldVisibility();
           return;
         }
         if (val.length < 3) {
@@ -3610,7 +3744,7 @@
           lastTypedName = val;
           lastPredSnapshot = {};
           badge.classList.add('hidden');
-          updateAdvancedTagsSummary();
+          updateCategoryFieldVisibility();
           return;
         }
         let replacedTitle = false;
@@ -3728,6 +3862,9 @@
         }
       });
 
+      document.getElementById('input-piece-category').addEventListener('change', () => {
+        updateCategoryFieldVisibility();
+      });
       document.getElementById('input-piece-color').addEventListener('change', () => {
         state.pendingHex = null;
         showDetectedHex(null);
@@ -3934,7 +4071,7 @@
             showToast('Storage full — remove some photos or export a backup.');
             return;
           }
-          if (updatedPiece) upsertClosetItemToCloud(updatedPiece, state.removedPhotoPath);
+          if (updatedPiece) { learnFromItem(updatedPiece); upsertClosetItemToCloud(updatedPiece, state.removedPhotoPath); }
           renderTripCapsuleBar();
           renderClosetGrid();
           renderAnchorDropdown();
@@ -3949,6 +4086,7 @@
             showToast('Storage full — remove some photos or export a backup.');
             return;
           }
+          learnFromItem(newPiece);
           upsertClosetItemToCloud(newPiece);
           renderClosetGrid();
           renderAnchorDropdown();
@@ -4356,6 +4494,7 @@
     setupEvents();
     initSupabaseClient();
     updateAiStatusUi();
+    seedLearnedTagsFromCloset();
     renderTripCapsuleBar();
     renderAnchorDropdown();
     renderClosetGrid();
