@@ -1,8 +1,8 @@
 // Cloudflare Pages Function: /functions/api/import-url.js
 // Route: POST /api/import-url
 // Fetches a brand product page server-side (bypassing browser CORS), extracts
-// og:title / og:image metadata, and optionally returns a base64 data URL so
-// FitLab's client-side AI background remover can process it.
+// og:* / twitter:* / JSON-LD Product metadata, cleans titles, and optionally
+// returns a base64 image data URL for FitLab's client-side background remover.
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
@@ -11,6 +11,9 @@ const CORS_HEADERS = {
 };
 
 const MAX_IMAGE_BYTES = 4 * 1024 * 1024; // 4 MB safety cap
+const FETCH_TIMEOUT_MS = 7000;
+const BROWSER_UA =
+  'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -23,9 +26,7 @@ function isSafeHttpUrl(raw) {
   try {
     const u = new URL(raw);
     if (u.protocol !== 'https:' && u.protocol !== 'http:') return false;
-    const host = u.hostname.toLowerCase();
-    // Block obvious internal/private addresses
-    const bareHost = host.replace(/^\[|\]$/g, '');
+    const bareHost = u.hostname.toLowerCase().replace(/^\[|\]$/g, '');
     if (
       bareHost === 'localhost' ||
       bareHost === '0.0.0.0' ||
@@ -44,6 +45,67 @@ function isSafeHttpUrl(raw) {
   } catch {
     return false;
   }
+}
+
+async function fetchWithTimeout(url, options = {}, timeoutMs = FETCH_TIMEOUT_MS) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function decodeHtmlEntities(str) {
+  return String(str || '')
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
+    .replace(/&#(\d+);/g, (_, dec) => String.fromCodePoint(parseInt(dec, 10)))
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&ndash;/gi, '-')
+    .replace(/&mdash;/gi, '—')
+    .replace(/&amp;/gi, '&')
+    .replace(/&quot;/gi, '"')
+    .replace(/&apos;/gi, "'")
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>');
+}
+
+function cleanTitle(raw) {
+  let t = decodeHtmlEntities(raw).replace(/\s+/g, ' ').trim();
+  if (!t) return '';
+  // Remove leading/inline promo brackets like [Ready Stock], [MY], (New Arrival)
+  t = t
+    .replace(/\[(ready stock|pre[- ]?order|new|sale|hot|my|malaysia|free shipping|authentic|original)[^\]]*\]/gi, ' ')
+    .replace(/\((ready stock|pre[- ]?order|new arrival|sale|free shipping)\)/gi, ' ');
+  // Strip trailing store suffixes after |, —, or " - "
+  t = t.replace(/\s*(\||—|–)\s*[^|—–]{2,45}$/, '');
+  if (/\s-\s/.test(t)) {
+    const parts = t.split(/\s-\s/);
+    const last = parts[parts.length - 1].trim();
+    if (
+      parts.length >= 2 &&
+      last.length <= 32 &&
+      /(uniqlo|zara|h&m|zalora|shopee|lazada|nike|adidas|cos|pull\s*&?\s*bear|cotton on|carhartt|official|store|shop|malaysia|\bmy\b|online)/i.test(last)
+    ) {
+      parts.pop();
+      t = parts.join(' - ');
+    }
+  }
+  return t.replace(/\s+/g, ' ').replace(/^[\s\-–—|:,]+|[\s\-–—|:,]+$/g, '').trim();
+}
+
+function extractColorHintFromUrl(rawUrl) {
+  try {
+    const u = new URL(rawUrl);
+    for (const key of ['color', 'colour', 'shade', 'variant']) {
+      const val = u.searchParams.get(key);
+      if (val && /^[a-z0-9 _-]{2,24}$/i.test(val.trim())) {
+        return val.replace(/[-_]+/g, ' ').trim();
+      }
+    }
+  } catch {}
+  return '';
 }
 
 function extractMeta(html, property) {
@@ -71,26 +133,18 @@ function extractJsonLdProduct(html) {
             title: typeof node.name === 'string' ? decodeHtmlEntities(node.name.trim()) : '',
             description: typeof node.description === 'string' ? decodeHtmlEntities(node.description.trim()) : '',
             image: typeof img === 'string' ? img.trim() : '',
+            color: typeof node.color === 'string' ? decodeHtmlEntities(node.color.trim()) : '',
           };
         }
       }
     } catch {}
   }
-  return { title: '', description: '', image: '' };
+  return { title: '', description: '', image: '', color: '' };
 }
 
 function extractTitle(html) {
   const m = html.match(/<title[^>]*>([^<]+)<\/title>/i);
   return m ? decodeHtmlEntities(m[1].trim()) : null;
-}
-
-function decodeHtmlEntities(str) {
-  return str
-    .replace(/&amp;/g, '&')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;|&apos;/g, "'")
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>');
 }
 
 function resolveUrl(candidate, baseUrl) {
@@ -110,6 +164,37 @@ function arrayBufferToBase64(buffer) {
     binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
   }
   return btoa(binary);
+}
+
+async function fetchImageDataUrl(imageUrl, referer) {
+  if (!imageUrl || !isSafeHttpUrl(imageUrl)) return { imageDataUrl: null, imageBlocked: Boolean(imageUrl) };
+  try {
+    const imgResp = await fetchWithTimeout(imageUrl, {
+      redirect: 'follow',
+      headers: {
+        'User-Agent': BROWSER_UA,
+        'Referer': referer,
+      },
+    });
+    if (!imgResp.ok || (imgResp.url && !isSafeHttpUrl(imgResp.url))) {
+      return { imageDataUrl: null, imageBlocked: true };
+    }
+    const contentType = (imgResp.headers.get('content-type') || 'image/jpeg').split(';')[0].trim();
+    const contentLength = Number(imgResp.headers.get('content-length') || 0);
+    if (!contentType.startsWith('image/') || (contentLength && contentLength > MAX_IMAGE_BYTES)) {
+      return { imageDataUrl: null, imageBlocked: true };
+    }
+    const buf = await imgResp.arrayBuffer();
+    if (buf.byteLength > MAX_IMAGE_BYTES) {
+      return { imageDataUrl: null, imageBlocked: true };
+    }
+    return {
+      imageDataUrl: `data:${contentType};base64,${arrayBufferToBase64(buf)}`,
+      imageBlocked: false,
+    };
+  } catch {
+    return { imageDataUrl: null, imageBlocked: true };
+  }
 }
 
 export async function onRequestOptions() {
@@ -132,69 +217,93 @@ export async function onRequestPost({ request }) {
   }
 
   try {
-    const pageResp = await fetch(targetUrl, {
+    const pageResp = await fetchWithTimeout(targetUrl, {
       redirect: 'follow',
       headers: {
-        'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1',
-        'Accept': 'text/html,application/xhtml+xml',
+        'User-Agent': BROWSER_UA,
+        'Accept': 'text/html,application/xhtml+xml,image/*;q=0.9',
       },
     });
+
+    const finalUrl = pageResp.url || targetUrl;
+    if (!isSafeHttpUrl(finalUrl)) {
+      return json({ error: 'Redirect target is not a valid public URL.' }, 400);
+    }
 
     if (!pageResp.ok) {
       return json({ error: `Remote site returned HTTP ${pageResp.status}.` }, 502);
     }
 
+    // Handle direct image URLs cleanly without calling pageResp.text()
+    const respType = (pageResp.headers.get('content-type') || '').toLowerCase();
+    if (respType.startsWith('image/')) {
+      let imageDataUrl = null;
+      let imageBlocked = false;
+      if (includeImageData) {
+        const contentLength = Number(pageResp.headers.get('content-length') || 0);
+        if (!contentLength || contentLength <= MAX_IMAGE_BYTES) {
+          const buf = await pageResp.arrayBuffer();
+          if (buf.byteLength <= MAX_IMAGE_BYTES) {
+            imageDataUrl = `data:${respType.split(';')[0].trim()};base64,${arrayBufferToBase64(buf)}`;
+          } else {
+            imageBlocked = true;
+          }
+        } else {
+          imageBlocked = true;
+        }
+      }
+      return json({
+        sourceUrl: finalUrl,
+        title: '',
+        description: '',
+        colorHint: '',
+        imageUrl: finalUrl,
+        imageDataUrl,
+        imageBlocked,
+      });
+    }
+
     const html = await pageResp.text();
     const ld = extractJsonLdProduct(html);
-    const title =
+    const rawTitle =
       extractMeta(html, 'og:title') ||
       extractMeta(html, 'twitter:title') ||
       ld.title ||
       extractTitle(html) ||
       '';
-    const description =
+    const title = cleanTitle(rawTitle);
+    const colorHint = ld.color || extractColorHintFromUrl(finalUrl) || '';
+    const baseDesc =
       extractMeta(html, 'og:description') ||
       extractMeta(html, 'description') ||
       ld.description ||
       '';
+    const description = colorHint && !new RegExp(`\\b${colorHint.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(`${title} ${baseDesc}`)
+      ? `${baseDesc} ${colorHint}`.trim()
+      : baseDesc;
+
     const rawImage =
       extractMeta(html, 'og:image:secure_url') ||
       extractMeta(html, 'og:image') ||
       extractMeta(html, 'twitter:image') ||
       ld.image;
+    const imageUrl = resolveUrl(rawImage, finalUrl);
 
-    const imageUrl = resolveUrl(rawImage, pageResp.url || targetUrl);
-
-    let imageDataUrl = null;
-    if (includeImageData && imageUrl && isSafeHttpUrl(imageUrl)) {
-      try {
-        const imgResp = await fetch(imageUrl, {
-          headers: {
-            'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1',
-            'Referer': targetUrl,
-          },
-        });
-        if (imgResp.ok) {
-          const contentType = imgResp.headers.get('content-type') || 'image/jpeg';
-          const contentLength = Number(imgResp.headers.get('content-length') || 0);
-          if (contentType.startsWith('image/') && (!contentLength || contentLength <= MAX_IMAGE_BYTES)) {
-            const buf = await imgResp.arrayBuffer();
-            if (buf.byteLength <= MAX_IMAGE_BYTES) {
-              imageDataUrl = `data:${contentType.split(';')[0]};base64,${arrayBufferToBase64(buf)}`;
-            }
-          }
-        }
-      } catch {}
-    }
+    const { imageDataUrl, imageBlocked } = includeImageData
+      ? await fetchImageDataUrl(imageUrl, finalUrl)
+      : { imageDataUrl: null, imageBlocked: false };
 
     return json({
-      sourceUrl: pageResp.url || targetUrl,
+      sourceUrl: finalUrl,
       title,
       description,
+      colorHint,
       imageUrl,
       imageDataUrl,
+      imageBlocked,
     });
   } catch (err) {
-    return json({ error: err?.message || 'Failed to fetch product page.' }, 502);
+    const isAbort = err?.name === 'AbortError';
+    return json({ error: isAbort ? 'Store took too long to respond (timeout).' : (err?.message || 'Failed to fetch product page.') }, isAbort ? 504 : 502);
   }
 }
