@@ -207,6 +207,10 @@
           </div>
         </details>
 
+        <!-- Secondary Panels: Alternatives & Gap Finder -->
+        <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+
+        </div>
       </div>
     </section>
 
@@ -1135,7 +1139,7 @@
       if (!supabaseClient || !state.user) return;
       setCloudStatus('Syncing...');
       try {
-        if (!item.photo && removedPhotoPath && !removedPhotoPath.startsWith('http')) {
+        if (removedPhotoPath && !removedPhotoPath.startsWith('http') && removedPhotoPath !== item.photoPath) {
           await supabaseClient.storage.from('closet-photos').remove([removedPhotoPath]);
         }
         const photoPath = await uploadItemPhotoIfNeeded(item);
@@ -1163,6 +1167,7 @@
       } catch (err) {
         setCloudStatus('Sync Error', false);
         console.warn('upsertClosetItemToCloud:', err);
+        showToast('Cloud sync failed — saved locally only.');
       }
     }
 
@@ -1578,7 +1583,7 @@
         ['offwhite', /\b(off[- ]?white|natural white|ecru|cream|sail|ivory|chalk)\b/],
         ['lightgrey', /\b(light gr[ae]y|heather gr[ae]y|ash gr[ae]y)\b/],
         ['charcoal', /\b(dark gr[ae]y|charcoal gr[ae]y|charcoal|graphite|slate)\b/],
-        ['rawindigo', /\b(dark blue|raw indigo|deep indigo|dark wash|rinse wash|raw denim)\b/],
+        ['rawindigo', /\b(dark blue|dark indigo|raw indigo|deep indigo|dark wash|rinse wash|raw denim)\b/],
         ['lightblue', /\b(light blue|light wash|ice blue|sky blue|pale blue|bleached)\b/],
         ['midblue', /\b(mid blue|mid wash|medium wash|vintage blue)\b/],
         ['forest', /\b(forest green|dark green|deep olive|hunter green)\b/],
@@ -1587,7 +1592,7 @@
         ['stone', /\b(stone|beige|sand|oatmeal|taupe)\b/],
         ['khaki', /\b(khaki)\b/],
         ['tan', /\b(tan|camel|tobacco|cognac)\b/],
-        ['navy', /\b(navy blue|navy|midnight blue)\b/]
+        ['navy', /\b(navy blue|blue navy|navy|midnight blue)\b/]
       ];
       let matchedMulti = false;
       for (const [cName, regex] of multiColorRules) {
@@ -1620,7 +1625,7 @@
         if (!out.color && /\b(denim|washed)\b/.test(t)) out.color = 'indigo';
       }
 
-      if (/\b(crop|cropped)\b/.test(t)) out.fit = 'cropped';
+      if (/\b(crop|cropped|baby[- ]?tee|mini[- ]?tee)\b/.test(t)) out.fit = 'cropped';
       else if (/\b(flared|flare|bootcut)\b/.test(t)) out.fit = 'flared';
       else if (/\b(tapered|taper|jogger|joggers)\b/.test(t)) out.fit = 'tapered';
       else if (/\b(barrel|horseshoe|curved)\b/.test(t)) out.fit = 'wide';
@@ -1692,7 +1697,7 @@
      ['offwhite',/\b(off[- ]?white|natural white|ecru|cream|sail|ivory|chalk|vanilla)\b/],
      ['lightgrey',/\b(light gr[ae]y|heather gr[ae]y|ash gr[ae]y|marl gr[ae]y)\b/],
      ['charcoal',/\b(dark gr[ae]y|charcoal gr[ae]y|charcoal|graphite|slate)\b/],
-     ['rawindigo',/\b(dark blue|raw indigo|deep indigo|dark wash|rinse wash|raw denim)\b/],
+     ['rawindigo',/\b(dark blue|dark indigo|raw indigo|deep indigo|dark wash|rinse wash|raw denim)\b/],
      ['lightblue',/\b(light blue|light wash|ice blue|sky blue|pale blue|baby blue|university blue|bleached)\b/],
      ['royalblue',/\b(royal blue|cobalt|sapphire)\b/],
      ['teal',/\b(teal|turquoise|aqua)\b/],
@@ -1705,7 +1710,7 @@
      ['stone',/\b(stone|beige|sand|oatmeal|taupe|latte)\b/],
      ['khaki',/\bkhakis?\b/],
      ['tan',/\b(tan|camel|tobacco|cognac|honey)\b/],
-     ['navy',/\b(navy blue|navy|midnight blue)\b/],
+     ['navy',/\b(navy blue|blue navy|navy|midnight blue)\b/],
      ['rust',/\b(rust|terracotta)\b/],
      ['coral',/\b(coral|salmon)\b/],
      ['orange',/\b(burnt orange|orange)\b/],
@@ -1724,6 +1729,12 @@
      ['silver',/\b(silver|steel|metallic)\b/]];
     function predictTagsFromText(raw){
       let t=String(raw||'').toLowerCase().replace(/_+/g,' ');
+      t=t.replace(/\bjean[- ]paul\b/g,' jpg ').replace(/\bsilver ridge\b/g,' ').replace(/\bwatch (hat|cap)\b/g,'beanie').replace(/\bbody spray\b/g,'perfume')
+         .replace(/\bloose fit\b/g,'relaxed fit').replace(/\btudung\b/g,'scarf').replace(/\bkurung\b/g,'shirt').replace(/\bsamping\b/g,'scarf').replace(/\bskechers\b/g,'skechers sneakers')
+         .replace(/\bblk\b/g,'black').replace(/\bgry\b/g,'grey').replace(/\bwht\b/g,'white').replace(/\bnvy\b/g,'navy')
+         .replace(/\bjkt\b/g,'jacket').replace(/\bcard[- ]?holder\b/g,'wallet').replace(/\bturtle[- ]+neck\b/g,'turtleneck')
+         .replace(/\b(?:blue|bleu)\s+de\s+chanel\b/g,'perfume').replace(/\bcrocs\b/g,'crocs sandals')
+         .replace(/\b(?:red\s+wing|iron\s+ranger)\b/g,'boots').replace(/\b(blouses?|kebaya)\b/g,'shirt').replace(/\bculottes?\b/g,'wide pants');
       // 1) Malay vocab -> English (longest first)
       [[/\bseluar pendek\b/g,'shorts'],[/\bjam tangan\b/g,'watch'],[/\bcermin mata hitam\b/g,'sunglasses'],[/\bcermin mata\b/g,'sunglasses'],[/\bminyak wangi\b/g,'perfume'],[/\btali pinggang\b/g,'belt'],
        [/\bkemeja\b/g,'button down shirt'],[/\bjaket\b/g,'jacket'],[/\bselipar\b/g,'sandals'],[/\bstokin\b/g,'socks'],[/\bdompet\b/g,'wallet'],
@@ -1731,6 +1742,8 @@
        [/\btopi\b/g,'cap'],[/\bbeg\b/g,'bag'],[/\bkelabu muda\b/g,'light grey'],[/\bbiru gelap\b/g,'navy'],[/\bbiru muda\b/g,'light blue'],[/\bkurta\b/g,'shirt'],[/\bsongkok\b/g,'cap'],
        [/\bhitam\b/g,'black'],[/\bputih\b/g,'white'],[/\bbiru\b/g,'blue'],[/\bmerah\b/g,'red'],[/\bhijau\b/g,'green'],
        [/\b(kelabu|kelabu gelap)\b/g,'grey'],[/\bcoklat\b/g,'brown']].forEach(([r,s])=>t=t.replace(r,s));
+      // Strip brand "Off-White" when another color word appears alongside it
+      if(/\boff[- ]white\b/.test(t)&&/\b(black|white|cream|ivory|beige|grey|gray|charcoal|navy|blue|red|green|olive|brown|tan|pink|purple|yellow|orange|silver|gold)\b/.test(t.replace(/\boff[- ]white\b/g,' '))) t=t.replace(/\boff[- ]white\b/g,' ');
       // 2) neutralise phrases that mislead keyword rules
       t=t.replace(/\b(stone|sand|enzyme)[- ]?wash(ed)?\b/g,' ').replace(/\b(light|dark|mid|medium)-wash\b/g,'$1 wash')
          .replace(/\bring[- ]?spun\b/g,' ').replace(/\bchain[- ]?stitch(ed)?\b/g,' ').replace(/\bcap[- ]?sleeves?\b/g,' short sleeve ')
@@ -1751,7 +1764,7 @@
       if(GARMENT_RE.test(t)) t=t.replace(SHOE_BRAND_RE,' ');          // brand word must not beat a garment word
       const isWatchCap=/\bwatch[- ]+(cap|beanie)\b/.test(t);
       const isBottomWithFlannel=/\b(trousers?|pants?|slacks|shorts?)\b/.test(t)&&/\bflannel\b/.test(t)&&!/\b(jacket|overshirt|coat|shacket)\b/.test(t);
-      const isButtonUpTop=/\b(button[- ]?down|button[- ]?up|oxford)\b/.test(t)&&!/\b(pants?|jeans?|trousers?|shorts?|jacket|overshirt|coat|shoes?|boots?|loafers?|derb(?:y|ies)|sneakers?|trainers?|runners?)\b/.test(t);
+      const isButtonUpTop=/\b(button[- ]?down|button[- ]?up|oxford(?!\s+(?:gr[ae]y|blue)))\b/.test(t)&&!/\b(pants?|jeans?|trousers?|shorts?|joggers?|sweatpants?|leggings?|chinos?|cargos?|jacket|overshirt|coat|shoes?|boots?|loafers?|derb(?:y|ies)|sneakers?|trainers?|runners?)\b/.test(t);
       const isShirtLike=/\b(shirt|tee|t-shirt|tshirt|top)\b/.test(t)&&/\b(denim|cargo)\b/.test(t)&&!/\b(pants|jeans|trousers|jacket|overshirt)\b/.test(t)&&!/\bshorts?\b/.test(t.replace(/\bshort[- ]?sleeve\b/g,' '));
       const isFlannelShirt=/\bflannel\b/.test(t)&&/\b(shirt|polo)\b/.test(t)&&!/\b(jacket|overshirt|coat|shacket|vest)\b/.test(t);
       const isTieAcc=/\bties?\b/.test(t)&&!/\btie[- ]?(dye|waist|front|back|strap)\b/.test(t)&&!/\b(tee|t-shirt|tshirt|shirt|polo|hoodie|jacket|coat|pants|jeans|shorts?)\b/.test(t);
@@ -1820,6 +1833,27 @@
           ctx.drawImage(img, 0, 0, 48, 48);
           const data = ctx.getImageData(0, 0, 48, 48).data;
 
+          // Background mask: flood-fill from the border over pixels close to the corner colour,
+          // so a white studio backdrop (or a bedroom wall) isn't averaged into the garment colour.
+          const bgMask = (() => {
+            const N = 48, TOL2 = 40 * 40;
+            const px = i => [data[i * 4], data[i * 4 + 1], data[i * 4 + 2]];
+            const cs = [px(0), px(N - 1), px(N * (N - 1)), px(N * N - 1)];
+            const bg = [0, 1, 2].map(k => cs.reduce((a, c) => a + c[k], 0) / 4);
+            const isBg = new Uint8Array(N * N), stack = [];
+            const push = (x, y) => {
+              if (x < 0 || y < 0 || x >= N || y >= N) return;
+              const p = y * N + x;
+              if (isBg[p]) return;
+              const o = p * 4;
+              if (data[o + 3] < 128 || (data[o] - bg[0]) ** 2 + (data[o + 1] - bg[1]) ** 2 + (data[o + 2] - bg[2]) ** 2 <= TOL2) { isBg[p] = 1; stack.push(x, y); }
+            };
+            for (let k = 0; k < N; k++) { push(k, 0); push(k, N - 1); push(0, k); push(N - 1, k); }
+            while (stack.length) { const y = stack.pop(), x = stack.pop(); push(x + 1, y); push(x - 1, y); push(x, y + 1); push(x, y - 1); }
+            let kept = 0; for (let p = 0; p < N * N; p++) if (!isBg[p]) kept++;
+            return kept < N * N * 0.04 ? null : isBg;   // garment ~ background colour: fall back to using every pixel
+          })();
+
           let rSum = 0, gSum = 0, bSum = 0, count = 0;
           let minX = 48, maxX = 0, minY = 48, maxY = 0;
           const rowWidths = new Array(48).fill(0);
@@ -1829,6 +1863,7 @@
             for (let x = 0; x < 48; x++) {
               const i = (y * 48 + x) * 4;
               if (data[i + 3] < 128) continue;
+              if (bgMask && bgMask[y * 48 + x]) continue;
               rSum += data[i]; gSum += data[i + 1]; bSum += data[i + 2]; count++;
               if (x < minX) minX = x;
               if (x > maxX) maxX = x;
@@ -1842,12 +1877,16 @@
 
           let color = 'black';
           let detectedHex = null;
+          let colorUncertain = false;   // photo colour is far from every palette swatch (e.g. sky blue, lavender, peach)
           if (count > 0) {
             const r = Math.round(rSum / count), g = Math.round(gSum / count), b = Math.round(bSum / count);
             detectedHex = '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
             const sHsl = hexToHsl(detectedHex);
             let bestDist = Infinity;
+            // Materials / patterns are never guessed from pixels (a white tee is not "Clear"); only the name text can set them.
+            const PHOTO_SKIP_COLORS = new Set(['clear', 'camo', 'tortoiseshell', 'pearl']);
             for (const [name, hex] of Object.entries(COLOR_HEX)) {
+              if (PHOTO_SKIP_COLORS.has(name)) continue;
               const tHsl = hexToHsl(hex);
               const dh = Math.min(Math.abs(sHsl.h - tHsl.h), 360 - Math.abs(sHsl.h - tHsl.h)) / 180;
               const ds = Math.abs(sHsl.s - tHsl.s) / 100;
@@ -1855,6 +1894,7 @@
               const d = (dh * (sHsl.s < 12 && tHsl.s < 12 ? 0.1 : 1.4)) ** 2 + (ds * 0.8) ** 2 + (dl * 1.6) ** 2;
               if (d < bestDist) { bestDist = d; color = name; }
             }
+            colorUncertain = bestDist > 0.04;
           }
 
           const boxW = Math.max(1, maxX - minX + 1);
@@ -1867,6 +1907,7 @@
 
           resolve({
             color,
+            colorUncertain,
             hex: detectedHex,
             suggestedCategory: aspect > 2.4 ? 'belt' : null,
             suggestedFit: isWideLeg ? 'wide' : null
@@ -2019,6 +2060,17 @@
         else if (brownFamily.has(item.color) && brownFamily.has(context.footwear.color)) score += 16;
         else if (item.color === 'black' || item.color === 'brown') score += 8;
         else score -= 18;
+      }
+      if ((item.category === 'accessory' || item.category === 'belt') && (context.accessory || context.belt)) {
+        const warmMetals = new Set(['gold', 'rosegold', 'bronze', 'copper', 'champagne']);
+        const coolMetals = new Set(['silver', 'gunmetal', 'titanium']);
+        const other = item.category === 'belt' ? context.accessory : context.belt;
+        if (other && other.color) {
+          const itemWarm = warmMetals.has(item.color), itemCool = coolMetals.has(item.color);
+          const otherWarm = warmMetals.has(other.color), otherCool = coolMetals.has(other.color);
+          if ((itemWarm && otherWarm) || (itemCool && otherCool)) score += 8;
+          else if ((itemWarm && otherCool) || (itemCool && otherWarm)) score -= 6;
+        }
       }
 
       if (anchorItem) {
@@ -2256,9 +2308,10 @@
           return anchorItem;
         }
         const lockedItem = state.lockedSlots[cat] && state.currentFit?.[cat];
-        if (lockedItem && !state.mutedIds.has(lockedItem.id) && (!packedSet || packedSet.has(lockedItem.id))) {
+        if (lockedItem && activePool.some(i => i.id === lockedItem.id) && !state.mutedIds.has(lockedItem.id) && (!packedSet || packedSet.has(lockedItem.id))) {
           return lockedItem;
         }
+        if (state.lockedSlots[cat] && !activePool.some(i => i.id === lockedItem?.id)) state.lockedSlots[cat] = false;
         return pickRanked(cat, occasion, weather, anchorItem, targetVibes, defaultOff, ctx);
       };
 
@@ -2269,7 +2322,7 @@
       const footwear = pickSlot('footwear', slotOff(3, 1), { bottom, top });
 
       const hasBreezyLayer = weather === 'breezy' && activePool.some(i => i.category === 'outerwear' && !state.mutedIds.has(i.id) && i.weight !== 'heavy' && i.climate !== 'cool');
-      const needsLayer = weather === 'cool' || (occasion === 'smart' && weather !== 'hot') || hasBreezyLayer || (anchorItem?.category === 'outerwear') || (state.lockedSlots.outerwear && state.currentFit?.outerwear);
+      const needsLayer = weather === 'cool' || (occasion === 'smart' && weather !== 'hot') || hasBreezyLayer || (anchorItem?.category === 'outerwear') || (state.lockedSlots.outerwear && state.currentFit?.outerwear && activePool.some(i => i.id === state.currentFit.outerwear.id));
       let outerwear = needsLayer ? pickSlot('outerwear', slotOff(3, 0), { bottom, top }) : null;
       if (outerwear && weather === 'breezy' && !state.lockedSlots.outerwear && anchorItem?.category !== 'outerwear' && (outerwear.weight === 'heavy' || outerwear.climate === 'cool')) {
         const lightLayers = activePool.filter(i => i.category === 'outerwear' && !state.mutedIds.has(i.id) && i.weight !== 'heavy' && i.climate !== 'cool');
@@ -2286,7 +2339,7 @@
 
       const skipBeltForElastic = isElasticOrDrawstringBottom(bottom) && anchorItem?.category !== 'belt' && !state.lockedSlots.belt;
       const belt = ((showAcc && !skipBeltForElastic) || anchorItem?.category === 'belt')
-        ? pickSlot('belt', slotOff(0, 0), { bottom, footwear })
+        ? pickSlot('belt', slotOff(0, 0), { bottom, footwear, accessory })
         : null;
 
       const skipEyewearForContext = weather === 'cool' && anchorItem?.category !== 'eyewear' && !state.lockedSlots.eyewear;
@@ -2310,11 +2363,11 @@
       const targetVibes = getTargetVibes(state.occasion);
       const pool = activePool.filter(i => i.category === category && !state.mutedIds.has(i.id));
       if (pool.length <= 1) {
-        showToast(`Only 1 active ${CATEGORY_LABELS[category].toLowerCase()} available${state.tripCapsule.active ? ' in your packed bag' : ''}.`);
+        showToast(`${pool.length === 0 ? 'No' : 'Only 1'} active ${CATEGORY_LABELS[category].toLowerCase()} available${state.tripCapsule.active ? ' in your packed bag' : ''}.`);
         return;
       }
       state.slotOffsets[category] = (state.slotOffsets[category] || 0) + 1;
-      const ctx = { bottom: state.currentFit.bottom, footwear: state.currentFit.footwear };
+      const ctx = { top: state.currentFit.top, bottom: state.currentFit.bottom, footwear: state.currentFit.footwear };
       let nextItem = pickRanked(category, state.occasion, state.weather, anchorItem, targetVibes, state.slotOffsets[category], ctx);
       if (nextItem?.id === state.currentFit[category]?.id) {
         state.slotOffsets[category] += 1;
@@ -2950,8 +3003,13 @@
         fit: textPred.fit || imgInfo.suggestedFit,
         weight: textPred.weight,
         climate: textPred.climate,
+        detail: textPred.detail,
+        collar: textPred.collar,
         vibes: textPred.vibes
       });
+      if (!textPred.color && imgInfo.colorUncertain && typeof showToast === 'function') {
+        showToast('Photo colour is between palette swatches: picked the closest one. Please check it.');
+      }
 
       if (onStatus) onStatus('AI analyzing garment, color & fit...');
       const aiRes = await callTagEndpointOrFallback(dataUrl);
@@ -3026,7 +3084,7 @@
                 ${Object.entries(CATEGORY_LABELS).map(([k, v]) => `<option value="${k}" ${item.category === k ? 'selected' : ''}>${v}</option>`).join('')}
               </select>
               <select data-idx="${idx}" data-field="color" class="batch-field rounded-lg border border-white/10 bg-zinc-950 px-2 py-1.5 text-xs text-white focus:border-zinc-400 focus:outline-none capitalize">
-                ${Object.keys(COLOR_HEX).map(c => `<option value="${c}" ${item.color === c ? 'selected' : ''}>${c}</option>`).join('')}
+                ${Object.keys(COLOR_HEX).map(c => `<option value="${c}" ${item.color === c ? 'selected' : ''}>${COLOR_LABELS[c] || c}</option>`).join('')}
               </select>
             </div>
             <div class="grid grid-cols-3 gap-2">
@@ -3262,6 +3320,7 @@
       document.getElementById('select-trip-days').addEventListener('change', e => {
         state.tripCapsule.days = Number(e.target.value) || 7;
         saveTripCapsule();
+        renderTripCapsuleBar();
       });
 
       document.getElementById('btn-auto-pack').addEventListener('click', () => {
@@ -3442,14 +3501,24 @@
           if (!resp.ok || data.error) throw new Error(data?.error || `HTTP ${resp.status}`);
           state.pendingSourceUrl = data.sourceUrl || url;
           if (data.title && !document.getElementById('input-piece-name').value.trim()) {
-            document.getElementById('input-piece-name').value = data.title.slice(0, 80);
+            const importedName = data.title.slice(0, 80);
+            document.getElementById('input-piece-name').value = importedName;
+            lastTypedName = importedName.trim();
+            lastPredSnapshot = lastTypedName.length >= 3 ? predictTagsFromText(lastTypedName) : {};
           }
           if (data.description && !document.getElementById('input-piece-notes').value.trim()) {
             document.getElementById('input-piece-notes').value = data.description.slice(0, 120);
           }
           const img = document.getElementById('preview-piece-photo');
           if (data.imageDataUrl) {
-            const compressed = await compressImageBlob(await dataUrlToBlob(data.imageDataUrl), false);
+            if (state.pendingPhotoPath) state.removedPhotoPath = state.pendingPhotoPath;
+            state.pendingPhotoPath = null;
+            state.pendingHex = null;
+            showDetectedHex(null);
+            state.preBgPhotoDataUrl = null;
+            document.getElementById('btn-undo-bg-photo').classList.add('hidden');
+            const isImportedPngOrWebp = /^data:image\/(png|webp)/i.test(data.imageDataUrl);
+            const compressed = await compressImageBlob(await dataUrlToBlob(data.imageDataUrl), isImportedPngOrWebp);
             state.pendingPhotoDataUrl = compressed;
             img.src = compressed;
             img.classList.remove('hidden');
@@ -3460,14 +3529,21 @@
             document.getElementById('smart-predict-badge').classList.remove('hidden');
             hintEl.textContent = usedAi ? 'Imported & auto-tagged!' : 'Imported image — review & save!';
           } else if (data.imageUrl) {
+            if (state.pendingPhotoPath) state.removedPhotoPath = state.pendingPhotoPath;
+            state.pendingPhotoPath = null;
+            state.pendingHex = null;
+            showDetectedHex(null);
+            state.preBgPhotoDataUrl = null;
+            document.getElementById('btn-undo-bg-photo').classList.add('hidden');
             state.pendingPhotoDataUrl = data.imageUrl;
             img.src = data.imageUrl;
             img.classList.remove('hidden');
             document.getElementById('btn-remove-photo').classList.remove('hidden');
-            document.getElementById('btn-auto-tag-photo').classList.remove('hidden');
-            document.getElementById('btn-strip-bg-photo').classList.remove('hidden');
+            document.getElementById('btn-auto-tag-photo').classList.add('hidden');
+            document.getElementById('btn-strip-bg-photo').classList.add('hidden');
             const pred = predictTagsFromText(`${data.title || ''} ${data.description || ''}`);
             applyFormPredictions(pred);
+            lastPredSnapshot = pred || {};
             document.getElementById('smart-predict-badge').classList.remove('hidden');
             hintEl.textContent = 'Imported product details & image URL!';
           } else {
@@ -3618,10 +3694,15 @@
         const img = document.getElementById('preview-piece-photo');
         const useBgRemoval = document.getElementById('toggle-remove-bg').checked;
         try {
-          const rawCompressed = useBgRemoval ? await compressImageBlob(file, false) : null;
+          const isPngOrWebp = /image\/(png|webp)/i.test(file.type);
+          const rawCompressed = useBgRemoval ? await compressImageBlob(file, isPngOrWebp) : null;
           let dataUrl = useBgRemoval
             ? await removeBgInBrowser(file, msg => { hintEl.textContent = msg; })
-            : await compressImageBlob(file, false);
+            : await compressImageBlob(file, isPngOrWebp);
+          if (state.pendingPhotoPath) state.removedPhotoPath = state.pendingPhotoPath;
+          state.pendingPhotoPath = null;
+          state.pendingHex = null;
+          showDetectedHex(null);
           state.preBgPhotoDataUrl = useBgRemoval ? rawCompressed : null;
           hintEl.textContent = useBgRemoval ? 'Background removed — click to replace' : 'Photo ready — click to replace';
           state.pendingPhotoDataUrl = dataUrl;
@@ -3647,10 +3728,16 @@
         }
       });
 
+      document.getElementById('input-piece-color').addEventListener('change', () => {
+        state.pendingHex = null;
+        showDetectedHex(null);
+      });
       document.getElementById('btn-remove-photo').addEventListener('click', () => {
         if (state.pendingPhotoPath) state.removedPhotoPath = state.pendingPhotoPath;
         state.pendingPhotoDataUrl = null;
         state.pendingPhotoPath = null;
+        state.pendingHex = null;
+        showDetectedHex(null);
         const img = document.getElementById('preview-piece-photo');
         img.src = '';
         img.classList.add('hidden');
@@ -3712,6 +3799,10 @@
           const dataUrl = useBgRemoval
             ? await removeBgInBrowser(file, msg => { hintEl.textContent = msg; })
             : await compressImageBlob(file, isPngOrWebp);
+          if (state.pendingPhotoPath) state.removedPhotoPath = state.pendingPhotoPath;
+          state.pendingPhotoPath = null;
+          state.pendingHex = null;
+          showDetectedHex(null);
           state.preBgPhotoDataUrl = useBgRemoval ? rawCompressed : null;
           hintEl.textContent = isPngOrWebp ? 'Cutout photo pasted — click to replace' : 'Photo ready — click to replace';
           state.pendingPhotoDataUrl = dataUrl;
@@ -3797,8 +3888,14 @@
       document.getElementById('form-add-piece').addEventListener('submit', async e => {
         e.preventDefault();
         const vibes = [...document.querySelectorAll('#vibe-checkboxes input:checked')].map(c => c.value);
+        const trimmedName = document.getElementById('input-piece-name').value.trim();
+        if (!trimmedName) {
+          showToast('Please enter a piece name.');
+          document.getElementById('input-piece-name').focus();
+          return;
+        }
         const payload = {
-          name: document.getElementById('input-piece-name').value.trim(),
+          name: trimmedName,
           category: document.getElementById('input-piece-category').value,
           color: document.getElementById('input-piece-color').value,
           fit: document.getElementById('input-piece-fit').value,
@@ -3822,11 +3919,21 @@
           });
           if (state.currentFit) {
             ['top','outerwear','bottom','footwear','accessory','belt','bag','eyewear','fragrance'].forEach(slot => {
-              if (state.currentFit[slot]?.id === state.editingId) state.currentFit[slot] = { ...state.currentFit[slot], ...payload };
+              if (state.currentFit[slot]?.id === state.editingId) {
+                if (payload.category && payload.category !== slot) {
+                  state.currentFit[slot] = null;
+                  state.lockedSlots[slot] = false;
+                } else {
+                  state.currentFit[slot] = { ...state.currentFit[slot], ...payload };
+                }
+              }
             });
             renderOutfitGrid(state.currentFit);
           }
-          safeSave(STORAGE_KEYS.closet, state.closet);
+          if (!safeSave(STORAGE_KEYS.closet, state.closet)) {
+            showToast('Storage full — remove some photos or export a backup.');
+            return;
+          }
           if (updatedPiece) upsertClosetItemToCloud(updatedPiece, state.removedPhotoPath);
           renderTripCapsuleBar();
           renderClosetGrid();
@@ -3837,7 +3944,11 @@
         } else {
           const newPiece = { id: 'item_' + Date.now(), ...payload };
           state.closet.unshift(newPiece);
-          safeSave(STORAGE_KEYS.closet, state.closet);
+          if (!safeSave(STORAGE_KEYS.closet, state.closet)) {
+            state.closet.shift();
+            showToast('Storage full — remove some photos or export a backup.');
+            return;
+          }
           upsertClosetItemToCloud(newPiece);
           renderClosetGrid();
           renderAnchorDropdown();
@@ -3906,6 +4017,14 @@
         const removed = state.closet.filter(i => idSet.has(i.id));
         state.closet = state.closet.filter(i => !idSet.has(i.id));
         ids.forEach(id => state.mutedIds.delete(id));
+        if (state.currentFit) {
+          ['top','outerwear','bottom','footwear','accessory','belt','bag','eyewear','fragrance'].forEach(slot => {
+            if (state.currentFit[slot] && idSet.has(state.currentFit[slot].id)) {
+              state.currentFit[slot] = null;
+              state.lockedSlots[slot] = false;
+            }
+          });
+        }
         state.tripCapsule.packedIds = state.tripCapsule.packedIds.filter(pid => !idSet.has(pid));
         if (state.tripCapsule.packedIds.length === 0) state.tripCapsule.active = false;
         saveTripCapsule();
@@ -3946,6 +4065,14 @@
           if (!window.confirm(`Delete "${target.name}" from your closet?`)) return;
           state.closet = state.closet.filter(i => i.id !== id);
           state.mutedIds.delete(id);
+          if (state.currentFit) {
+            ['top','outerwear','bottom','footwear','accessory','belt','bag','eyewear','fragrance'].forEach(slot => {
+              if (state.currentFit[slot]?.id === id) {
+                state.currentFit[slot] = null;
+                state.lockedSlots[slot] = false;
+              }
+            });
+          }
           state.tripCapsule.packedIds = state.tripCapsule.packedIds.filter(pid => pid !== id);
           if (state.tripCapsule.packedIds.length === 0) state.tripCapsule.active = false;
           saveTripCapsule();
@@ -3983,7 +4110,21 @@
           state.occasion = normalizeVibeKey(fit.occasion) || 'basics';
           state.weather = fit.weather || 'hot';
           state.lockedSlots = {};
-          state.currentFit = { ...fit };
+          const resolvedFit = { ...fit };
+          let missingFromCloset = 0;
+          ['top','outerwear','bottom','footwear','accessory','belt','bag','eyewear','fragrance'].forEach(slot => {
+            const snap = fit[slot];
+            if (!snap) return;
+            const live = state.closet.find(i => i.id === snap.id);
+            if (live) {
+              resolvedFit[slot] = live;
+            } else {
+              resolvedFit[slot] = null;
+              missingFromCloset += 1;
+            }
+          });
+          state.currentFit = resolvedFit;
+          if (missingFromCloset > 0) showToast(`Loaded fit (${missingFromCloset} deleted piece${missingFromCloset === 1 ? '' : 's'} skipped).`);
           document.querySelectorAll('.vibe-pill').forEach(p => {
             const active = p.dataset.occasion === state.occasion;
             p.className = `vibe-pill rounded-lg px-3 py-1.5 text-xs font-medium transition ${active ? 'bg-zinc-100 text-zinc-950' : 'bg-zinc-900 text-zinc-400 border border-white/5 hover:text-zinc-100'}`;
@@ -4031,9 +4172,10 @@
         for (let i = 0; i < files.length; i++) {
           statusEl.textContent = `Processing ${i + 1} of ${files.length}...`;
           try {
+            const isPngOrWebp = /image\/(png|webp)/i.test(files[i].type);
             const dataUrl = useBg
               ? await removeBgInBrowser(files[i], msg => { statusEl.textContent = `[${i + 1}/${files.length}] ${msg}`; })
-              : await compressImageBlob(files[i], false);
+              : await compressImageBlob(files[i], isPngOrWebp);
             statusEl.textContent = `[${i + 1}/${files.length}] Smart-tagging...`;
             state.batchItems.push(await analyzeDataUrlForBatch(dataUrl, files[i].name));
             renderBatchReviewList();
@@ -4045,7 +4187,11 @@
 
       document.getElementById('batch-review-list').addEventListener('input', e => {
         const el = e.target.closest('.batch-field');
-        if (el && state.batchItems[Number(el.dataset.idx)]) state.batchItems[Number(el.dataset.idx)][el.dataset.field] = el.value;
+        if (el && state.batchItems[Number(el.dataset.idx)]) {
+          const item = state.batchItems[Number(el.dataset.idx)];
+          item[el.dataset.field] = el.value;
+          if (el.dataset.field === 'color') item.hex = COLOR_HEX[el.value] || null;
+        }
       });
       document.getElementById('batch-review-list').addEventListener('click', e => {
         const vibeBtn = e.target.closest('.btn-batch-vibe');
@@ -4069,11 +4215,17 @@
         if (!state.batchItems.length) return;
         const count = state.batchItems.length;
         const newItems = [...state.batchItems];
+        const prevCloset = state.closet;
         state.closet = [...newItems, ...state.closet];
-        safeSave(STORAGE_KEYS.closet, state.closet);
+        if (!safeSave(STORAGE_KEYS.closet, state.closet)) {
+          state.closet = prevCloset;
+          showToast('Storage full — batch not saved. Try fewer photos or export a backup.');
+          return;
+        }
         newItems.forEach(item => upsertClosetItemToCloud(item));
         renderClosetGrid();
         renderAnchorDropdown();
+        generateOutfit(false);
         closeBatchModal();
         showToast(`Added ${count} piece(s) to your closet!`);
       });
@@ -4143,12 +4295,23 @@
       document.getElementById('btn-import-json').addEventListener('click', () => {
         try {
           const parsed = JSON.parse(document.getElementById('textarea-io-json').value);
-          if (!Array.isArray(parsed)) throw new Error('Must be a JSON array');
+          const rawList = Array.isArray(parsed)
+            ? parsed
+            : (parsed && typeof parsed === 'object' && Array.isArray(parsed.items))
+              ? parsed.items
+              : (parsed && typeof parsed === 'object' && Array.isArray(parsed.closet))
+                ? parsed.closet
+                : (parsed && typeof parsed === 'object' && (parsed.name || parsed.category))
+                  ? [parsed]
+                  : null;
+          if (!rawList) throw new Error('Must be a JSON array or { items: [...] }');
           let updatedCount = 0;
           let addedCount = 0;
+          let skippedCount = 0;
           const nextCloset = [...state.closet];
           const touched = [];
-          parsed.forEach((rawImp, idx) => {
+          rawList.forEach((rawImp, idx) => {
+            if (!rawImp || typeof rawImp !== 'object' || Array.isArray(rawImp)) { skippedCount += 1; return; }
             const imp = normalizeItem(rawImp, idx);
             const matchIdx = nextCloset.findIndex(existing =>
               (rawImp.id && existing.id === rawImp.id) ||
@@ -4169,6 +4332,10 @@
               addedCount += 1;
             }
           });
+          if (updatedCount === 0 && addedCount === 0) {
+            showToast(skippedCount > 0 ? `No valid items found (${skippedCount} skipped).` : 'No items found in JSON.');
+            return;
+          }
           state.closet = nextCloset;
           if (!safeSave(STORAGE_KEYS.closet, state.closet)) return;
           touched.forEach(it => upsertClosetItemToCloud(it));
@@ -4178,10 +4345,12 @@
           generateOutfit(false);
           document.getElementById('modal-import-export').classList.add('hidden');
           document.getElementById('modal-import-export').classList.remove('flex');
-          showToast(`Updated ${updatedCount}, added ${addedCount} item(s)!`);
+          showToast(`Updated ${updatedCount}, added ${addedCount} item(s)${skippedCount ? ` (${skippedCount} skipped)` : ''}!`);
         } catch (err) { showToast('Invalid JSON format.'); }
       });
     }
+
+
 
     initState();
     setupEvents();
