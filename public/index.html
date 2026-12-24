@@ -37,6 +37,38 @@
       textarea {
         font-size: 16px !important;
       }
+      #primary-nav {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 35;
+        gap: 6px;
+        border-radius: 0;
+        border: 0;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        background: rgba(9, 9, 11, 0.96);
+        padding: 6px 12px calc(6px + env(safe-area-inset-bottom, 0px));
+        justify-content: space-around;
+      }
+      #primary-nav .nav-tab {
+        flex: 1 1 0%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 38px;
+        font-size: 13px;
+        border-radius: 10px;
+      }
+      main {
+        padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px)) !important;
+      }
+      #toast {
+        left: 16px;
+        right: 16px;
+        bottom: calc(64px + env(safe-area-inset-bottom, 0px)) !important;
+        text-align: center;
+      }
     }
     .glass-card {
       background: #121215;
@@ -45,6 +77,54 @@
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #09090b; }
     ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 9999px; }
+
+    /* === GPU-only Micro-Animations (transform + opacity) === */
+    @keyframes flViewIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes flModalIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes flFitSwap {
+      from { opacity: 0.35; transform: translateY(4px) scale(0.992); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .fl-view-enter { animation: flViewIn 180ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .fl-fit-swap   { animation: flFitSwap 200ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+    #modal-add-piece:not(.hidden) > div,
+    #modal-auth:not(.hidden) > div,
+    #modal-io:not(.hidden) > div,
+    #modal-batch:not(.hidden) > div,
+    #touchup-modal:not(.hidden) > div {
+      animation: flModalIn 190ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .vibe-pill:active,
+    .weather-pill:active,
+    .nav-tab:active,
+    .closet-cat-filter:active,
+    .closet-vibe-filter:active,
+    #btn-generate:active,
+    #btn-alt:active,
+    #btn-save-fit:active,
+    #btn-touchup-apply:active {
+      transform: scale(0.96);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .fl-view-enter,
+      .fl-fit-swap,
+      #modal-add-piece:not(.hidden) > div,
+      #modal-auth:not(.hidden) > div,
+      #modal-io:not(.hidden) > div,
+      #modal-batch:not(.hidden) > div,
+      #touchup-modal:not(.hidden) > div {
+        animation: none !important;
+      }
+      * {
+        transition-duration: 0.01ms !important;
+      }
+    }
   </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-zinc-200 selection:text-zinc-950">
@@ -63,7 +143,7 @@
         </div>
       </div>
 
-      <nav class="flex items-center gap-1 rounded-xl bg-zinc-900 p-1 border border-white/5" aria-label="Primary">
+      <nav id="primary-nav" class="flex items-center gap-1 rounded-xl bg-zinc-900 p-1 border border-white/5" aria-label="Primary">
         <button id="tab-studio" class="nav-tab rounded-lg px-2 py-1 text-[11px] font-medium transition sm:px-3 sm:py-1.5 sm:text-sm bg-zinc-800 text-zinc-100" data-tab="studio">
           Studio
         </button>
@@ -404,6 +484,7 @@
           <div class="flex flex-wrap items-center justify-center gap-1.5">
             <button type="button" id="btn-strip-bg-photo" class="hidden whitespace-nowrap rounded-lg bg-zinc-800 px-2.5 py-1 text-[11px] font-medium text-zinc-200 hover:bg-zinc-700 transition">Remove BG</button>
             <button type="button" id="btn-undo-bg-photo" class="hidden whitespace-nowrap rounded-lg bg-zinc-800 px-2.5 py-1 text-[11px] font-medium text-amber-300 hover:bg-zinc-700 transition">Undo BG</button>
+            <button type="button" id="btn-touchup-bg-photo" class="hidden whitespace-nowrap rounded-lg bg-zinc-800 px-2.5 py-1 text-[11px] font-medium text-emerald-300 hover:bg-zinc-700 transition">Touch Up</button>
             <button type="button" id="btn-auto-tag-photo" class="hidden whitespace-nowrap rounded-lg bg-zinc-800 px-2.5 py-1 text-[11px] font-medium text-zinc-200 hover:bg-zinc-700 transition">Auto-Tag</button>
             <button type="button" id="btn-remove-photo" class="hidden whitespace-nowrap rounded-lg bg-rose-500/15 px-2.5 py-1 text-[11px] font-medium text-rose-300 hover:bg-rose-500/25 transition">Remove</button>
           </div>
@@ -666,6 +747,49 @@
   </div>
 
   <div id="toast" class="pointer-events-none fixed bottom-5 right-5 z-50 translate-y-4 rounded-xl border border-white/10 bg-zinc-900/95 px-4 py-2.5 text-xs font-medium text-zinc-100 opacity-0 shadow-xl transition-all duration-200"></div>
+
+    <!-- Manual Background Touch-Up Modal (Erase / Restore Brush) -->
+  <div id="touchup-modal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/85 p-3 sm:p-4">
+    <div class="w-full max-w-lg rounded-2xl border border-white/10 bg-zinc-950 p-4 sm:p-5 shadow-2xl space-y-3" style="max-height:92dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h3 class="text-sm font-semibold text-white">Touch Up Cutout</h3>
+          <p class="text-[11px] text-zinc-400">Erase leftover background or restore clipped edges.</p>
+        </div>
+        <button type="button" id="btn-touchup-close" class="rounded-lg p-1.5 text-zinc-400 hover:bg-zinc-800 hover:text-white">&times;</button>
+      </div>
+
+      <div class="flex items-center justify-center overflow-hidden rounded-xl border border-white/10 p-2" style="background-color:#18181b;background-image:linear-gradient(45deg,#27272a 25%,transparent 25%),linear-gradient(-45deg,#27272a 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#27272a 75%),linear-gradient(-45deg,transparent 75%,#27272a 75%);background-size:16px 16px;background-position:0 0,0 8px,8px -8px,-8px 0;">
+        <div class="relative inline-flex items-center justify-center max-w-full">
+          <canvas id="touchup-canvas" class="max-h-[52dvh] max-w-full cursor-none rounded-lg" style="touch-action:none;"></canvas>
+          <div id="touchup-brush-cursor" class="pointer-events-none hidden rounded-full border-2" style="position:absolute;transform:translate(-50%,-50%);box-shadow:0 0 0 1px rgba(0,0,0,0.65);z-index:10;"></div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="btn-touchup-erase" class="rounded-lg px-3 py-1.5 text-xs font-medium bg-zinc-100 text-zinc-950 transition">Erase</button>
+          <button type="button" id="btn-touchup-restore" class="rounded-lg px-3 py-1.5 text-xs font-medium bg-zinc-900 text-zinc-300 border border-white/10 hover:bg-zinc-800 transition">Restore</button>
+        </div>
+        <div class="flex items-center gap-2 text-[11px] text-zinc-400">
+          <label for="touchup-brush-size">Size</label>
+          <input id="touchup-brush-size" type="range" min="8" max="64" value="24" class="w-24 accent-zinc-200" />
+          <span id="touchup-brush-val" class="w-6 text-right tabular-nums text-zinc-300">24</span>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 border-t border-white/5 pt-3">
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="btn-touchup-undo" class="rounded-lg bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-300 border border-white/10 hover:bg-zinc-800 disabled:opacity-40" disabled>Undo</button>
+          <button type="button" id="btn-touchup-reset" class="rounded-lg bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-300 border border-white/10 hover:bg-zinc-800">Reset</button>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" id="btn-touchup-cancel" class="rounded-lg bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-300 hover:bg-zinc-800">Cancel</button>
+          <button type="button" id="btn-touchup-apply" class="rounded-lg bg-zinc-100 px-3.5 py-1.5 text-xs font-semibold text-zinc-950 hover:bg-white">Apply</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <script>
     const COLOR_HEX = {
@@ -1392,11 +1516,12 @@
         return;
       }
 
+      const outerQuota = weather === 'hot' ? 0 : 1;
       const quotas = days <= 4
-        ? { top: 3, bottom: 2, footwear: 2, outerwear: 1 }
+        ? { top: 3, bottom: 2, footwear: 2, outerwear: outerQuota }
         : days >= 10
-        ? { top: 6, bottom: 3, footwear: 2, outerwear: 1 }
-        : { top: 5, bottom: 3, footwear: 2, outerwear: 1 };
+        ? { top: 6, bottom: 3, footwear: 2, outerwear: outerQuota }
+        : { top: 5, bottom: 3, footwear: 2, outerwear: outerQuota };
 
       const versatileColors = ['black', 'white', 'charcoal', 'navy', 'indigo', 'olive', 'brown'];
 
@@ -1405,11 +1530,15 @@
         if (weather === 'hot') {
           if (item.climate === 'hot') s += 16;
           else if (item.climate === 'all') s += 10;
+          else s -= 16;
           if (item.weight === 'light') s += 8;
+          else if (item.weight === 'heavy') s -= 10;
         } else if (weather === 'cool') {
           if (item.climate === 'cool') s += 16;
           else if (item.climate === 'all') s += 10;
+          else s -= 16;
           if (item.weight === 'heavy') s += 8;
+          else if (item.weight === 'light') s -= 8;
         } else {
           s += item.climate === 'all' ? 14 : 10;
         }
@@ -1443,7 +1572,7 @@
       const packedAcc = pickTopN('accessory', 1);
       const packedBag = pickTopN('bag', 1);
       const packedScent = pickTopN('fragrance', 1);
-      const packedEyewear = state.includeEyewear ? pickTopN('eyewear', 1) : [];
+      const packedEyewear = (state.includeEyewear && weather !== 'cool') ? pickTopN('eyewear', 1) : [];
 
       const allPacked = [
         ...packedTops,
@@ -2146,11 +2275,13 @@
       const cA = (itemA.color || '').toLowerCase();
       const cB = (itemB.color || '').toLowerCase();
       if (!cA || !cB) return 0;
-      if (cA === cB) return 2;
       const aNeutral = NEUTRAL_COLORS.has(cA);
       const bNeutral = NEUTRAL_COLORS.has(cB);
       if (((cA === 'black' || cA === 'washedblack') && cB === 'navy') || (cA === 'navy' && (cB === 'black' || cB === 'washedblack'))) return -4;
-      if (aNeutral || bNeutral) return 4;
+      if (cA === cB) return aNeutral ? 5 : 2;
+      if (aNeutral && bNeutral) return 6;
+      if (cA === 'neon' || cB === 'neon') return -2;
+      if (aNeutral || bNeutral) return 3;
 
       const hslA = hexToHsl(itemA.hex || COLOR_HEX[cA] || '#3f3f46');
       const hslB = hexToHsl(itemB.hex || COLOR_HEX[cB] || '#3f3f46');
@@ -2165,13 +2296,14 @@
     function scoreItem(item, occasion, weather, anchorItem, targetVibes, context = {}) {
       let score = 0;
       const sharedVibes = (item.vibes || []).filter(v => targetVibes.includes(v));
-      score += sharedVibes.length * 14;
+      score += sharedVibes.length > 0 ? 14 + Math.min(sharedVibes.length - 1, 1) * 4 : 0;
 
       if (weather === 'hot') {
         if (item.climate === 'hot') score += 20;
         else if (item.climate === 'all') score += 8;
         else score -= 16;
         if (item.weight === 'light') score += 10;
+        else if (item.weight === 'heavy') score -= 12;
       } else if (weather === 'cool') {
         if (item.climate === 'cool') score += 18;
         else if (item.climate === 'all') score += 10;
@@ -2189,6 +2321,9 @@
         if (item.vibes?.includes('smart') || item.fit === 'structured' || item.fit === 'straight' || item.fit === 'slim' || item.category === 'outerwear') score += 14;
         if (item.collar === 'polo' || item.collar === 'button') score += 12;
         if (item.detail === 'distressed') score -= 18;
+        if (item.fit === 'baggy') score -= 22;
+        const itemLow = String(item.name || '').toLowerCase();
+        if (/\b(slide|slides|flip[- ]?flop|sweatpant|jogger|athletic short|gym short)\b/.test(itemLow)) score -= 18;
       }
 
       if (context.bottom) {
@@ -2214,6 +2349,30 @@
         const itemLoud = item.detail === 'patterned' || item.detail === 'distressed';
         if (bottomLoud && itemLoud) score -= 16;
         else if (bottomLoud && item.detail === 'solid') score += 8;
+      }
+
+      if (context.bottom && item.category === 'footwear') {
+        score += getColorPairScore(item, context.bottom);
+      }
+
+      if (context.top && item.category === 'bottom') {
+        const tL = hexToHsl(context.top.hex || COLOR_HEX[context.top.color] || '#3f3f46').l;
+        const bL = hexToHsl(item.hex || COLOR_HEX[item.color] || '#3f3f46').l;
+        const diffL = Math.abs(tL - bL);
+        if (diffL >= 35) score += 8;
+        else if (diffL <= 8) score += 4;
+        score += getColorPairScore(item, context.top);
+        if (context.top.fit === 'cropped' && (item.fit === 'wide' || item.fit === 'baggy' || item.fit === 'flared')) score += 14;
+        else if ((context.top.fit === 'oversized' || context.top.fit === 'relaxed') && (item.fit === 'tapered' || item.fit === 'straight')) score += 10;
+        const topLoud = context.top.detail === 'patterned' || context.top.detail === 'distressed';
+        const botLoud = item.detail === 'patterned' || item.detail === 'distressed';
+        if (topLoud && botLoud) score -= 16;
+        else if (topLoud && item.detail === 'solid') score += 8;
+      }
+
+      if ((item.category === 'bag' || item.category === 'eyewear') && (context.top || context.bottom)) {
+        if (context.top) score += Math.round(getColorPairScore(item, context.top) * 0.7);
+        if (context.bottom) score += Math.round(getColorPairScore(item, context.bottom) * 0.7);
       }
 
       if (context.top && item.category === 'outerwear') {
@@ -2256,9 +2415,20 @@
         if (item.id === anchorItem.id) score += 1000;
         const anchorVibes = anchorItem.vibes || [];
         const overlap = (item.vibes || []).filter(v => anchorVibes.includes(v)).length;
-        score += overlap * 10;
+        score += overlap > 0 ? 10 + Math.min(overlap - 1, 1) * 4 : 0;
         if (anchorItem.fit === 'chunky' && (item.fit === 'oversized' || item.fit === 'relaxed' || item.fit === 'straight' || item.fit === 'wide')) score += 12;
         if (anchorItem.fit === 'structured' && (item.fit === 'relaxed' || item.fit === 'straight')) score += 12;
+      }
+
+      if (Array.isArray(state.savedFits) && state.savedFits.length && item.id) {
+        const ctxIds = Object.values(context).filter(x => x && x.id).map(x => x.id);
+        if (ctxIds.length) {
+          const pairedBefore = state.savedFits.some(f => {
+            const fitIds = Object.values(f).filter(v => v && typeof v === 'object' && v.id).map(v => v.id);
+            return fitIds.includes(item.id) && ctxIds.some(cid => fitIds.includes(cid));
+          });
+          if (pairedBefore) score += 6;
+        }
       }
       return score;
     }
@@ -2513,8 +2683,8 @@
       }
 
       const showAcc = state.includeAccessories;
-      const accessory = (showAcc || anchorItem?.category === 'accessory') ? pickSlot('accessory', slotOff(0, 0)) : null;
-      const bag = (showAcc || anchorItem?.category === 'bag') ? pickSlot('bag', slotOff(2, 0)) : null;
+      const accessory = (showAcc || anchorItem?.category === 'accessory') ? pickSlot('accessory', slotOff(0, 0), { bottom, top }) : null;
+      const bag = (showAcc || anchorItem?.category === 'bag') ? pickSlot('bag', slotOff(2, 0), { bottom, top, footwear }) : null;
 
       const skipBeltForElastic = isElasticOrDrawstringBottom(bottom) && anchorItem?.category !== 'belt' && !state.lockedSlots.belt;
       const belt = ((showAcc && !skipBeltForElastic) || anchorItem?.category === 'belt')
@@ -2522,7 +2692,7 @@
         : null;
 
       const skipEyewearForContext = weather === 'cool' && anchorItem?.category !== 'eyewear' && !state.lockedSlots.eyewear;
-      const eyewear = ((state.includeEyewear && !skipEyewearForContext) || anchorItem?.category === 'eyewear') ? pickSlot('eyewear', slotOff(2, 1)) : null;
+      const eyewear = ((state.includeEyewear && !skipEyewearForContext) || anchorItem?.category === 'eyewear') ? pickSlot('eyewear', slotOff(2, 1), { bottom, top }) : null;
 
       const fragrance = pickSlot('fragrance', slotOff(0, 0));
 
@@ -2778,6 +2948,11 @@
 
     function renderOutfitGrid(fit) {
       const grid = document.getElementById('outfit-pieces-grid');
+      if (grid) {
+        grid.classList.remove('fl-fit-swap');
+        void grid.offsetWidth;
+        grid.classList.add('fl-fit-swap');
+      }
       const paletteEl = document.getElementById('palette-strip');
       const silEl = document.getElementById('silhouette-strip');
       const slots = [fit.top, fit.outerwear, fit.bottom, fit.footwear, fit.accessory, fit.belt, fit.bag, fit.eyewear, fit.fragrance].filter(Boolean);
@@ -3043,9 +3218,7 @@
           try { imgData = ctx.getImageData(0, 0, w, h); } catch (e) { return resolve(dataUrl); }
           const d = imgData.data;
           const corners = [0, (w - 1) * 4, ((h - 1) * w) * 4, ((h - 1) * w + (w - 1)) * 4];
-          let bgR = 0, bgG = 0, bgB = 0;
-          corners.forEach(idx => { bgR += d[idx]; bgG += d[idx + 1]; bgB += d[idx + 2]; });
-          bgR /= 4; bgG /= 4; bgB /= 4;
+          const cornerSeeds = corners.map(idx => [d[idx], d[idx + 1], d[idx + 2]]);
           const visited = new Uint8Array(w * h);
           const queue = new Int32Array(w * h);
           let head = 0, tail = 0;
@@ -3054,9 +3227,14 @@
             const p = y * w + x;
             if (visited[p]) return;
             const i = p * 4;
-            if ((d[i] - bgR) ** 2 + (d[i + 1] - bgG) ** 2 + (d[i + 2] - bgB) ** 2 <= tolSq) {
-              visited[p] = 1;
-              queue[tail++] = p;
+            const r = d[i], g = d[i + 1], b = d[i + 2];
+            for (let s = 0; s < cornerSeeds.length; s++) {
+              const seed = cornerSeeds[s];
+              if ((r - seed[0]) ** 2 + (g - seed[1]) ** 2 + (b - seed[2]) ** 2 <= tolSq) {
+                visited[p] = 1;
+                queue[tail++] = p;
+                break;
+              }
             }
           };
           for (let x = 0; x < w; x++) { pushIfBg(x, 0); pushIfBg(x, h - 1); }
@@ -3293,7 +3471,13 @@
     function switchTab(tab) {
       state.activeTab = tab;
       ['studio', 'closet', 'saved'].forEach(t => {
-        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+        const viewEl = document.getElementById(`view-${t}`);
+        viewEl.classList.toggle('hidden', t !== tab);
+        if (t === tab) {
+          viewEl.classList.remove('fl-view-enter');
+          void viewEl.offsetWidth;
+          viewEl.classList.add('fl-view-enter');
+        }
         const btn = document.getElementById(`tab-${t}`);
         if (t === tab) { btn.classList.add('bg-zinc-800', 'text-zinc-100'); btn.classList.remove('text-zinc-400'); }
         else { btn.classList.remove('bg-zinc-800', 'text-zinc-100'); btn.classList.add('text-zinc-400'); }
@@ -3333,6 +3517,7 @@
       document.getElementById('btn-auto-tag-photo').classList.add('hidden');
       state.preBgPhotoDataUrl = null;
       document.getElementById('btn-strip-bg-photo').classList.add('hidden');
+      document.getElementById('btn-touchup-bg-photo')?.classList.add('hidden');
       document.getElementById('btn-undo-bg-photo').classList.add('hidden');
       document.getElementById('photo-upload-hint').textContent = 'Click to pick a photo from your device';
       resetNameTagState();
@@ -3386,6 +3571,7 @@
         document.getElementById('btn-auto-tag-photo').classList.add('hidden');
         state.preBgPhotoDataUrl = null;
         document.getElementById('btn-strip-bg-photo').classList.add('hidden');
+      document.getElementById('btn-touchup-bg-photo')?.classList.add('hidden');
         document.getElementById('btn-undo-bg-photo').classList.add('hidden');
         document.getElementById('photo-upload-hint').textContent = 'Click to pick a photo from your device';
       }
@@ -3705,6 +3891,7 @@
             document.getElementById('btn-remove-photo').classList.remove('hidden');
             document.getElementById('btn-auto-tag-photo').classList.remove('hidden');
             document.getElementById('btn-strip-bg-photo').classList.remove('hidden');
+      document.getElementById('btn-touchup-bg-photo')?.classList.remove('hidden');
             const usedAi = await autoTagPhotoSmart(compressed, msg => { hintEl.textContent = msg; });
             document.getElementById('smart-predict-badge').classList.remove('hidden');
             hintEl.textContent = usedAi ? 'Imported & auto-tagged!' : 'Imported image — review & save!';
@@ -3721,6 +3908,7 @@
             document.getElementById('btn-remove-photo').classList.remove('hidden');
             document.getElementById('btn-auto-tag-photo').classList.add('hidden');
             document.getElementById('btn-strip-bg-photo').classList.add('hidden');
+      document.getElementById('btn-touchup-bg-photo')?.classList.add('hidden');
             const pred = predictTagsFromText(`${data.title || ''} ${data.description || ''}`);
             applyFormPredictions(pred);
             lastPredSnapshot = pred || {};
@@ -3891,6 +4079,7 @@
           document.getElementById('btn-remove-photo').classList.remove('hidden');
           document.getElementById('btn-auto-tag-photo').classList.remove('hidden');
           document.getElementById('btn-strip-bg-photo').classList.remove('hidden');
+      document.getElementById('btn-touchup-bg-photo')?.classList.remove('hidden');
           document.getElementById('btn-undo-bg-photo').classList.toggle('hidden', !useBgRemoval);
           if (!state.editingId) {
             try {
@@ -3928,6 +4117,7 @@
         document.getElementById('btn-auto-tag-photo').classList.add('hidden');
         state.preBgPhotoDataUrl = null;
         document.getElementById('btn-strip-bg-photo').classList.add('hidden');
+      document.getElementById('btn-touchup-bg-photo')?.classList.add('hidden');
         document.getElementById('btn-undo-bg-photo').classList.add('hidden');
         document.getElementById('photo-upload-hint').textContent = 'Photo removed — click to pick a new photo or save without one';
       });
@@ -3950,6 +4140,7 @@
           state.pendingPhotoDataUrl = cutout;
           document.getElementById('preview-piece-photo').src = cutout;
           document.getElementById('btn-undo-bg-photo').classList.remove('hidden');
+          document.getElementById('btn-touchup-bg-photo')?.classList.remove('hidden');
           hintEl.textContent = 'AI background removed!';
           showToast('Background removed!');
         } catch (err) {
@@ -3994,6 +4185,7 @@
           document.getElementById('btn-remove-photo').classList.remove('hidden');
           document.getElementById('btn-auto-tag-photo').classList.remove('hidden');
           document.getElementById('btn-strip-bg-photo').classList.remove('hidden');
+      document.getElementById('btn-touchup-bg-photo')?.classList.remove('hidden');
           document.getElementById('btn-undo-bg-photo').classList.toggle('hidden', !useBgRemoval);
           if (!state.editingId) {
             try {
@@ -4546,6 +4738,251 @@
     renderClosetGrid();
     renderSavedFits();
     generateOutfit(false);
+  
+    // === Manual BG Touch-Up Brush Controller (Erase / Restore) ===
+    (function setupTouchUpController() {
+      const modal = document.getElementById('touchup-modal');
+      const canvas = document.getElementById('touchup-canvas');
+      if (!modal || !canvas) return;
+      const ctx = canvas.getContext('2d');
+      const btnOpen = document.getElementById('btn-touchup-bg-photo');
+      const btnClose = document.getElementById('btn-touchup-close');
+      const btnCancel = document.getElementById('btn-touchup-cancel');
+      const btnApply = document.getElementById('btn-touchup-apply');
+      const btnErase = document.getElementById('btn-touchup-erase');
+      const btnRestore = document.getElementById('btn-touchup-restore');
+      const btnUndo = document.getElementById('btn-touchup-undo');
+      const btnReset = document.getElementById('btn-touchup-reset');
+      const sizeInput = document.getElementById('touchup-brush-size');
+      const sizeVal = document.getElementById('touchup-brush-val');
+
+      const brushCursor = document.getElementById('touchup-brush-cursor');
+      let mode = 'erase';
+      let drawing = false;
+      let lastPt = null;
+      let lastClient = null;
+      let sizePreviewTimer = null;
+      let restoreCanvas = null;
+      let initialDataUrl = null;
+      let history = [];
+
+      const updateBrushCursorStyle = () => {
+        if (!brushCursor || !canvas.width) return;
+        const rect = canvas.getBoundingClientRect();
+        if (!rect.width) return;
+        const r = Number(sizeInput.value) || 24;
+        const scale = rect.width / canvas.width;
+        const diam = Math.max(6, Math.round(r * 2 * scale));
+        brushCursor.style.width = diam + 'px';
+        brushCursor.style.height = diam + 'px';
+        if (mode === 'erase') {
+          brushCursor.style.borderColor = 'rgba(251, 113, 133, 0.95)';
+          brushCursor.style.backgroundColor = 'rgba(244, 63, 94, 0.16)';
+        } else {
+          brushCursor.style.borderColor = 'rgba(52, 211, 153, 0.95)';
+          brushCursor.style.backgroundColor = 'rgba(16, 185, 129, 0.18)';
+        }
+      };
+
+      const positionBrushCursor = (e) => {
+        if (!brushCursor) return;
+        const rect = canvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        updateBrushCursorStyle();
+        brushCursor.style.left = (e.clientX - rect.left) + 'px';
+        brushCursor.style.top = (e.clientY - rect.top) + 'px';
+        brushCursor.classList.remove('hidden');
+      };
+
+      const hideBrushCursor = () => {
+        brushCursor?.classList.add('hidden');
+      };
+
+      const syncTouchUpBtn = () => {
+        const preview = document.getElementById('preview-piece-photo');
+        const hasLocalPhoto = !!(state.pendingPhotoDataUrl || (preview && !preview.classList.contains('hidden') && /^data:image\//i.test(preview.src || '')));
+        btnOpen?.classList.toggle('hidden', !hasLocalPhoto);
+      };
+      // Observe preview img src/class changes so Touch Up appears whenever a local photo is loaded
+      const previewEl = document.getElementById('preview-piece-photo');
+      if (previewEl && typeof MutationObserver !== 'undefined') {
+        new MutationObserver(syncTouchUpBtn).observe(previewEl, { attributes: true, attributeFilter: ['src', 'class'] });
+      syncTouchUpBtn();
+      }
+
+      const setMode = (m) => {
+        mode = m;
+        btnErase.className = m === 'erase'
+          ? 'rounded-lg px-3 py-1.5 text-xs font-medium bg-zinc-100 text-zinc-950 transition'
+          : 'rounded-lg px-3 py-1.5 text-xs font-medium bg-zinc-900 text-zinc-300 border border-white/10 hover:bg-zinc-800 transition';
+        updateBrushCursorStyle();
+        btnRestore.className = m === 'restore'
+          ? 'rounded-lg px-3 py-1.5 text-xs font-medium bg-zinc-100 text-zinc-950 transition'
+          : 'rounded-lg px-3 py-1.5 text-xs font-medium bg-zinc-900 text-zinc-300 border border-white/10 hover:bg-zinc-800 transition';
+      };
+
+      const pushHistory = () => {
+        if (!canvas.width || !canvas.height) return;
+        history.push(ctx.getImageData(0, 0, canvas.width, canvas.height));
+        if (history.length > 15) history.shift();
+        btnUndo.disabled = history.length === 0;
+      };
+
+      const getCanvasPoint = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: (e.clientX - rect.left) * (canvas.width / rect.width),
+          y: (e.clientY - rect.top) * (canvas.height / rect.height)
+        };
+      };
+
+      const paintAt = (pt) => {
+        const r = Number(sizeInput.value) || 24;
+        if (mode === 'erase') {
+          ctx.save();
+          ctx.globalCompositeOperation = 'destination-out';
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        } else if (restoreCanvas) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
+          ctx.clip();
+          ctx.drawImage(restoreCanvas, 0, 0, canvas.width, canvas.height);
+          ctx.restore();
+        }
+      };
+
+      const loadIntoCanvas = (currentUrl, origUrl) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 640;
+          const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          history = [];
+          btnUndo.disabled = true;
+
+          const origImg = new Image();
+          origImg.onload = () => {
+            restoreCanvas = document.createElement('canvas');
+            restoreCanvas.width = canvas.width;
+            restoreCanvas.height = canvas.height;
+            restoreCanvas.getContext('2d').drawImage(origImg, 0, 0, canvas.width, canvas.height);
+          };
+          origImg.src = origUrl || currentUrl;
+        };
+        img.src = currentUrl;
+      };
+
+      const closeModal = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      };
+
+      btnOpen?.addEventListener('click', () => {
+        const srcUrl = state.pendingPhotoDataUrl || previewEl?.src || '';
+        if (!srcUrl || !/^data:image\//i.test(srcUrl)) {
+          showToast('Touch Up works on local uploaded photos.');
+          return;
+        }
+        initialDataUrl = srcUrl;
+        setMode(state.preBgPhotoDataUrl ? 'restore' : 'erase');
+        loadIntoCanvas(srcUrl, state.preBgPhotoDataUrl || srcUrl);
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      });
+
+      btnErase?.addEventListener('click', () => setMode('erase'));
+      btnRestore?.addEventListener('click', () => setMode('restore'));
+      sizeInput?.addEventListener('input', () => {
+        sizeVal.textContent = sizeInput.value;
+        if (!brushCursor || !canvas.width) return;
+        const rect = canvas.getBoundingClientRect();
+        if (!rect.width) return;
+        updateBrushCursorStyle();
+        if (lastClient) {
+          brushCursor.style.left = (lastClient.x - rect.left) + 'px';
+          brushCursor.style.top = (lastClient.y - rect.top) + 'px';
+        } else {
+          brushCursor.style.left = (rect.width / 2) + 'px';
+          brushCursor.style.top = (rect.height / 2) + 'px';
+        }
+        brushCursor.classList.remove('hidden');
+        clearTimeout(sizePreviewTimer);
+        if (!drawing) sizePreviewTimer = setTimeout(hideBrushCursor, 700);
+      });
+
+      const paintStroke = (from, to) => {
+        const r = Number(sizeInput.value) || 24;
+        const dx = to.x - from.x, dy = to.y - from.y;
+        const dist = Math.hypot(dx, dy);
+        const step = Math.max(2, r * 0.25);
+        const steps = Math.max(1, Math.ceil(dist / step));
+        for (let i = 0; i <= steps; i++) {
+          paintAt({ x: from.x + (dx * i) / steps, y: from.y + (dy * i) / steps });
+        }
+      };
+
+      canvas.addEventListener('pointerenter', (e) => {
+        lastClient = { x: e.clientX, y: e.clientY };
+        positionBrushCursor(e);
+      });
+      canvas.addEventListener('pointerdown', (e) => {
+        drawing = true;
+        lastClient = { x: e.clientX, y: e.clientY };
+        const pt = getCanvasPoint(e);
+        lastPt = pt;
+        pushHistory();
+        canvas.setPointerCapture?.(e.pointerId);
+        positionBrushCursor(e);
+        paintAt(pt);
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        lastClient = { x: e.clientX, y: e.clientY };
+        positionBrushCursor(e);
+        if (!drawing) return;
+        const pt = getCanvasPoint(e);
+        paintStroke(lastPt || pt, pt);
+        lastPt = pt;
+      });
+      const stopDraw = (e) => {
+        drawing = false;
+        lastPt = null;
+        if (e && e.pointerType === 'touch') hideBrushCursor();
+      };
+      canvas.addEventListener('pointerup', stopDraw);
+      canvas.addEventListener('pointercancel', () => { drawing = false; lastPt = null; hideBrushCursor(); });
+      canvas.addEventListener('pointerleave', () => { drawing = false; lastPt = null; lastClient = null; hideBrushCursor(); });
+
+      btnUndo?.addEventListener('click', () => {
+        if (!history.length) return;
+        ctx.putImageData(history.pop(), 0, 0);
+        btnUndo.disabled = history.length === 0;
+      });
+      btnReset?.addEventListener('click', () => {
+        if (initialDataUrl) loadIntoCanvas(initialDataUrl, state.preBgPhotoDataUrl || initialDataUrl);
+      });
+      btnClose?.addEventListener('click', closeModal);
+      btnCancel?.addEventListener('click', closeModal);
+      btnApply?.addEventListener('click', () => {
+        const outUrl = canvas.toDataURL('image/png');
+        if (!state.preBgPhotoDataUrl && initialDataUrl) state.preBgPhotoDataUrl = initialDataUrl;
+        state.pendingPhotoDataUrl = outUrl;
+        if (previewEl) {
+          previewEl.src = outUrl;
+          previewEl.classList.remove('hidden');
+        }
+        document.getElementById('btn-undo-bg-photo')?.classList.remove('hidden');
+        closeModal();
+        showToast('Cutout touch-up applied.');
+      });
+    })();
   </script>
+
 </body>
 </html>
