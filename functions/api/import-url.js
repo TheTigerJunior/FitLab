@@ -1,8 +1,9 @@
 // Cloudflare Pages Function: /functions/api/import-url.js
 // Route: POST /api/import-url
 // Fetches a brand product page server-side (bypassing browser CORS), extracts
-// og:* / twitter:* / JSON-LD Product metadata, cleans titles, and optionally
-// returns a base64 image data URL for FitLab's client-side background remover.
+// JSON-LD Product schema, og:title / og:image metadata, and cleans store noise.
+// If a site blocks bots or renders purely via JS, falls back gracefully to
+// extracting the garment name from the URL slug so FitLab can still auto-tag it.
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
@@ -11,9 +12,13 @@ const CORS_HEADERS = {
 };
 
 const MAX_IMAGE_BYTES = 4 * 1024 * 1024; // 4 MB safety cap
-const FETCH_TIMEOUT_MS = 7000;
-const BROWSER_UA =
-  'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
+
+const BROWSER_HEADERS = {
+  'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',
+  'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+  'Accept-Language': 'en-MY,en-US;q=0.9,en;q=0.8',
+  'Cache-Control': 'no-cache',
+};
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -26,18 +31,14 @@ function isSafeHttpUrl(raw) {
   try {
     const u = new URL(raw);
     if (u.protocol !== 'https:' && u.protocol !== 'http:') return false;
-    const bareHost = u.hostname.toLowerCase().replace(/^\[|\]$/g, '');
+    const host = u.hostname.toLowerCase();
     if (
-      bareHost === 'localhost' ||
-      bareHost === '0.0.0.0' ||
-      bareHost === '::1' ||
-      bareHost.endsWith('.local') ||
-      bareHost.startsWith('127.') ||
-      bareHost.startsWith('10.') ||
-      bareHost.startsWith('192.168.') ||
-      bareHost.startsWith('169.254.') ||
-      /^172\.(1[6-9]|2\d|3[01])\./.test(bareHost) ||
-      /^(fc|fd|fe80:)/i.test(bareHost)
+      host === 'localhost' ||
+      host.endsWith('.local') ||
+      host.startsWith('127.') ||
+      host.startsWith('10.') ||
+      host.startsWith('192.168.') ||
+      host === '169.254.169.254'
     ) {
       return false;
     }
@@ -47,104 +48,140 @@ function isSafeHttpUrl(raw) {
   }
 }
 
-async function fetchWithTimeout(url, options = {}, timeoutMs = FETCH_TIMEOUT_MS) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
-  try {
-    return await fetch(url, { ...options, signal: controller.signal });
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
 function decodeHtmlEntities(str) {
   return String(str || '')
-    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
-    .replace(/&#(\d+);/g, (_, dec) => String.fromCodePoint(parseInt(dec, 10)))
-    .replace(/&nbsp;/gi, ' ')
-    .replace(/&ndash;/gi, '-')
-    .replace(/&mdash;/gi, '—')
-    .replace(/&amp;/gi, '&')
-    .replace(/&quot;/gi, '"')
-    .replace(/&apos;/gi, "'")
-    .replace(/&lt;/gi, '<')
-    .replace(/&gt;/gi, '>');
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => {
+      try { return String.fromCodePoint(parseInt(hex, 16)); } catch { return ''; }
+    })
+    .replace(/&#(\d+);/g, (_, dec) => {
+      try { return String.fromCodePoint(parseInt(dec, 10)); } catch { return ''; }
+    })
+    .replace(/&amp;/g, '&')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&nbsp;/g, ' ');
 }
 
-function cleanTitle(raw) {
+function cleanProductTitle(raw) {
+  if (!raw) return '';
   let t = decodeHtmlEntities(raw).replace(/\s+/g, ' ').trim();
-  if (!t) return '';
-  // Remove leading/inline promo brackets like [Ready Stock], [MY], (New Arrival)
-  t = t
-    .replace(/\[(ready stock|pre[- ]?order|new|sale|hot|my|malaysia|free shipping|authentic|original)[^\]]*\]/gi, ' ')
-    .replace(/\((ready stock|pre[- ]?order|new arrival|sale|free shipping)\)/gi, ' ');
-  // Strip trailing store suffixes after |, —, or " - "
-  t = t.replace(/\s*(\||—|–)\s*[^|—–]{2,45}$/, '');
-  if (/\s-\s/.test(t)) {
-    const parts = t.split(/\s-\s/);
-    const last = parts[parts.length - 1].trim();
-    if (
-      parts.length >= 2 &&
-      last.length <= 32 &&
-      /(uniqlo|zara|h&m|zalora|shopee|lazada|nike|adidas|cos|pull\s*&?\s*bear|cotton on|carhartt|official|store|shop|malaysia|\bmy\b|online)/i.test(last)
-    ) {
-      parts.pop();
-      t = parts.join(' - ');
-    }
+  // Strip trailing store suffixes like " | UNIQLO MY", " - Nike", " : Zara"
+  t = t.replace(/\s*[|•·]\s*[^|•·]{2,40}$/g, '').trim();
+  t = t.replace(/\s+[-–—]\s+(?:UNIQLO|ZARA|H&M|Nike|Adidas|Shopee|Lazada|Zalora|COS|Uniqlo MY|Official Store|Online Shop).*$/i, '').trim();
+  // Ignore generic anti-bot / empty titles
+  if (/^(just a moment|access denied|attention required|robot check|security check|403 forbidden|page not found|verify you are human|shopee|lazada|zara|nike)\.*$/i.test(t)) {
+    return '';
   }
-  return t.replace(/\s+/g, ' ').replace(/^[\s\-–—|:,]+|[\s\-–—|:,]+$/g, '').trim();
+  return t;
 }
 
-function extractColorHintFromUrl(rawUrl) {
+function extractTitleFromUrlSlug(rawUrl) {
   try {
     const u = new URL(rawUrl);
-    for (const key of ['color', 'colour', 'shade', 'variant']) {
-      const val = u.searchParams.get(key);
-      if (val && /^[a-z0-9 _-]{2,24}$/i.test(val.trim())) {
-        return val.replace(/[-_]+/g, ' ').trim();
+    const segments = u.pathname
+      .split('/')
+      .map(s => decodeURIComponent(s).trim())
+      .filter(Boolean);
+
+    // Common non-product path segments to skip
+    const skipSeg = new Set(['en', 'my', 'us', 'uk', 'sg', 'jp', 'p', 't', 'dp', 'product', 'products', 'item', 'items', 'shop', 'store', 'men', 'women', 'unisex', 'en_my', 'en-us', 'en-my', 'ms-my']);
+
+    const candidates = [];
+    for (const seg of segments) {
+      let s = seg.replace(/\.(html?|php|aspx)$/i, '');
+      // Shopee product suffix: -i.12345.67890
+      s = s.replace(/-i\.\d+\.\d+$/i, '');
+      // Zara product suffix: -p01234567
+      s = s.replace(/-p\d{5,}$/i, '');
+      // Trailing pure numeric IDs (e.g. Zalora -1234567) or Nike-style 6-char mixed-case hash (e.g. -WrLlWX)
+      s = s.replace(/-\d{5,}$/g, '').replace(/-(?=[A-Za-z0-9]*[a-z])(?=[A-Za-z0-9]*[A-Z][A-Za-z0-9]*[A-Z])[A-Za-z0-9]{5,8}$/, '');
+      // Pure numeric or SKU-only segments (e.g. productpage.123456789 or CW2288-111)
+      if (!s || /^productpage\.\d+$/i.test(s) || /^[\d._-]+$/.test(s) || /^[A-Z]{1,4}\d{3,}-\d+$/i.test(s)) continue;
+      if (skipSeg.has(s.toLowerCase())) continue;
+      // Skip short random hash segments like "WrLlWX"
+      if (!/[-_\s]/.test(s) && s.length < 10) continue;
+
+      const words = s.replace(/[-_]+/g, ' ').replace(/\s+/g, ' ').trim();
+      const wordCount = words.split(' ').filter(Boolean).length;
+      if (wordCount >= 2 && /[a-z]{2,}/i.test(words)) {
+        candidates.push({ words, score: wordCount * 10 + Math.min(words.length, 40) });
       }
     }
-  } catch {}
-  return '';
+
+    if (!candidates.length) return '';
+    candidates.sort((a, b) => b.score - a.score);
+    return candidates[0].words
+      .split(' ')
+      .map(w => (w === 't' || w === 'T' ? 'T' : (w.length <= 2 && /^(of|in|by|on|at|to|or|and)$/i.test(w) ? w.toLowerCase() : w[0].toUpperCase() + w.slice(1))))
+      .join(' ')
+      .replace(/^\w/, c => c.toUpperCase());
+  } catch {
+    return '';
+  }
 }
 
 function extractMeta(html, property) {
   const escaped = property.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const re1 = new RegExp(`<meta[^>]+(?:property|name)=["']${escaped}["'][^>]+content=["']([^"']+)["']`, 'i');
-  const re2 = new RegExp(`<meta[^>]+content=["']([^"']+)["'][^>]+(?:property|name)=["']${escaped}["']`, 'i');
+  const re1 = new RegExp(`<meta[^>]*?(?:property|name)=["']?${escaped}["']?[^>]*?content=["']([^"']+)["']`, 'is');
+  const re2 = new RegExp(`<meta[^>]*?content=["']([^"']+)["'][^>]*?(?:property|name)=["']?${escaped}["']?`, 'is');
   const m = html.match(re1) || html.match(re2);
   return m ? decodeHtmlEntities(m[1].trim()) : null;
 }
 
-function extractJsonLdProduct(html) {
-  const re = /<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;
-  let m;
-  while ((m = re.exec(html)) !== null) {
-    try {
-      const parsed = JSON.parse(m[1].trim());
-      const list = Array.isArray(parsed)
-        ? parsed
-        : Array.isArray(parsed?.['@graph']) ? parsed['@graph'] : [parsed];
-      for (const node of list) {
-        const t = node?.['@type'];
-        if (t === 'Product' || (Array.isArray(t) && t.includes('Product'))) {
-          const img = Array.isArray(node.image) ? node.image[0] : (node.image?.url || node.image);
-          return {
-            title: typeof node.name === 'string' ? decodeHtmlEntities(node.name.trim()) : '',
-            description: typeof node.description === 'string' ? decodeHtmlEntities(node.description.trim()) : '',
-            image: typeof img === 'string' ? img.trim() : '',
-            color: typeof node.color === 'string' ? decodeHtmlEntities(node.color.trim()) : '',
-          };
-        }
-      }
-    } catch {}
-  }
-  return { title: '', description: '', image: '', color: '' };
+function extractTitle(html) {
+  const m = html.match(/<title[^>]*>([^<]+)<\/title>/is);
+  return m ? decodeHtmlEntities(m[1].trim()) : null;
 }
 
-function extractTitle(html) {
-  const m = html.match(/<title[^>]*>([^<]+)<\/title>/i);
-  return m ? decodeHtmlEntities(m[1].trim()) : null;
+function findProductNode(node) {
+  if (!node || typeof node !== 'object') return null;
+  if (Array.isArray(node)) {
+    for (const item of node) {
+      const found = findProductNode(item);
+      if (found) return found;
+    }
+    return null;
+  }
+  const type = node['@type'];
+  if (type === 'Product' || (Array.isArray(type) && type.includes('Product'))) {
+    return node;
+  }
+  if (node['@graph']) return findProductNode(node['@graph']);
+  return null;
+}
+
+function extractJsonLdProduct(html) {
+  const matches = [...html.matchAll(/<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)];
+  for (const m of matches) {
+    try {
+      const parsed = JSON.parse(m[1].trim());
+      const prod = findProductNode(parsed);
+      if (!prod) continue;
+      let img = null;
+      if (typeof prod.image === 'string') img = prod.image;
+      else if (Array.isArray(prod.image) && prod.image.length) {
+        img = typeof prod.image[0] === 'string' ? prod.image[0] : prod.image[0]?.url || null;
+      } else if (prod.image?.url) {
+        img = prod.image.url;
+      }
+      const brand = typeof prod.brand === 'string' ? prod.brand : prod.brand?.name || '';
+      const rawName = prod.name || '';
+      const fullName = brand && rawName && !rawName.toLowerCase().includes(brand.toLowerCase())
+        ? `${brand} ${rawName}`
+        : rawName;
+      return {
+        title: cleanProductTitle(fullName),
+        description: decodeHtmlEntities(prod.description || '').slice(0, 280),
+        image: img,
+        color: typeof prod.color === 'string' ? decodeHtmlEntities(prod.color).trim() : '',
+      };
+    } catch {
+      // Skip malformed JSON-LD blocks
+    }
+  }
+  return null;
 }
 
 function resolveUrl(candidate, baseUrl) {
@@ -166,35 +203,9 @@ function arrayBufferToBase64(buffer) {
   return btoa(binary);
 }
 
-async function fetchImageDataUrl(imageUrl, referer) {
-  if (!imageUrl || !isSafeHttpUrl(imageUrl)) return { imageDataUrl: null, imageBlocked: Boolean(imageUrl) };
-  try {
-    const imgResp = await fetchWithTimeout(imageUrl, {
-      redirect: 'follow',
-      headers: {
-        'User-Agent': BROWSER_UA,
-        'Referer': referer,
-      },
-    });
-    if (!imgResp.ok || (imgResp.url && !isSafeHttpUrl(imgResp.url))) {
-      return { imageDataUrl: null, imageBlocked: true };
-    }
-    const contentType = (imgResp.headers.get('content-type') || 'image/jpeg').split(';')[0].trim();
-    const contentLength = Number(imgResp.headers.get('content-length') || 0);
-    if (!contentType.startsWith('image/') || (contentLength && contentLength > MAX_IMAGE_BYTES)) {
-      return { imageDataUrl: null, imageBlocked: true };
-    }
-    const buf = await imgResp.arrayBuffer();
-    if (buf.byteLength > MAX_IMAGE_BYTES) {
-      return { imageDataUrl: null, imageBlocked: true };
-    }
-    return {
-      imageDataUrl: `data:${contentType};base64,${arrayBufferToBase64(buf)}`,
-      imageBlocked: false,
-    };
-  } catch {
-    return { imageDataUrl: null, imageBlocked: true };
-  }
+function isLikelyBlockedHtml(html) {
+  if (!html || html.length < 400) return true;
+  return /cf-browser-verification|challenge-platform|just a moment\.\.\.|verify you are human|px-captcha|datadome/i.test(html.slice(0, 6000));
 }
 
 export async function onRequestOptions() {
@@ -216,94 +227,111 @@ export async function onRequestPost({ request }) {
     return json({ error: 'Please provide a valid public http(s) URL.' }, 400);
   }
 
+  const slugTitle = extractTitleFromUrlSlug(targetUrl);
+
   try {
-    const pageResp = await fetchWithTimeout(targetUrl, {
+    const pageResp = await fetch(targetUrl, {
       redirect: 'follow',
-      headers: {
-        'User-Agent': BROWSER_UA,
-        'Accept': 'text/html,application/xhtml+xml,image/*;q=0.9',
-      },
+      headers: BROWSER_HEADERS,
     });
 
-    const finalUrl = pageResp.url || targetUrl;
-    if (!isSafeHttpUrl(finalUrl)) {
-      return json({ error: 'Redirect target is not a valid public URL.' }, 400);
-    }
-
     if (!pageResp.ok) {
-      return json({ error: `Remote site returned HTTP ${pageResp.status}.` }, 502);
-    }
-
-    // Handle direct image URLs cleanly without calling pageResp.text()
-    const respType = (pageResp.headers.get('content-type') || '').toLowerCase();
-    if (respType.startsWith('image/')) {
-      let imageDataUrl = null;
-      let imageBlocked = false;
-      if (includeImageData) {
-        const contentLength = Number(pageResp.headers.get('content-length') || 0);
-        if (!contentLength || contentLength <= MAX_IMAGE_BYTES) {
-          const buf = await pageResp.arrayBuffer();
-          if (buf.byteLength <= MAX_IMAGE_BYTES) {
-            imageDataUrl = `data:${respType.split(';')[0].trim()};base64,${arrayBufferToBase64(buf)}`;
-          } else {
-            imageBlocked = true;
-          }
-        } else {
-          imageBlocked = true;
-        }
+      if (slugTitle) {
+        return json({
+          sourceUrl: targetUrl,
+          title: slugTitle,
+          description: '',
+          imageUrl: null,
+          imageDataUrl: null,
+          blocked: true,
+          warning: `Site blocked auto-fetch (HTTP ${pageResp.status}) — filled name from URL. Paste a photo if needed.`,
+        });
       }
-      return json({
-        sourceUrl: finalUrl,
-        title: '',
-        description: '',
-        colorHint: '',
-        imageUrl: finalUrl,
-        imageDataUrl,
-        imageBlocked,
-      });
+      return json({ error: `Remote site returned HTTP ${pageResp.status}. Try pasting a photo directly.` }, 502);
     }
 
     const html = await pageResp.text();
-    const ld = extractJsonLdProduct(html);
-    const rawTitle =
+    const ldProduct = extractJsonLdProduct(html);
+    const metaTitle = cleanProductTitle(
       extractMeta(html, 'og:title') ||
       extractMeta(html, 'twitter:title') ||
-      ld.title ||
       extractTitle(html) ||
-      '';
-    const title = cleanTitle(rawTitle);
-    const colorHint = ld.color || extractColorHintFromUrl(finalUrl) || '';
-    const baseDesc =
-      extractMeta(html, 'og:description') ||
-      extractMeta(html, 'description') ||
-      ld.description ||
-      '';
-    const description = colorHint && !new RegExp(`\\b${colorHint.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(`${title} ${baseDesc}`)
-      ? `${baseDesc} ${colorHint}`.trim()
-      : baseDesc;
+      ''
+    );
+
+    const title = (ldProduct?.title || metaTitle || slugTitle || '').trim();
+    const description =
+      ldProduct?.description ||
+      decodeHtmlEntities(extractMeta(html, 'og:description') || extractMeta(html, 'description') || '');
 
     const rawImage =
+      ldProduct?.image ||
       extractMeta(html, 'og:image:secure_url') ||
       extractMeta(html, 'og:image') ||
-      extractMeta(html, 'twitter:image') ||
-      ld.image;
-    const imageUrl = resolveUrl(rawImage, finalUrl);
+      extractMeta(html, 'twitter:image');
 
-    const { imageDataUrl, imageBlocked } = includeImageData
-      ? await fetchImageDataUrl(imageUrl, finalUrl)
-      : { imageDataUrl: null, imageBlocked: false };
+    const imageUrl = resolveUrl(rawImage, pageResp.url || targetUrl);
+
+    if (!imageUrl && isLikelyBlockedHtml(html)) {
+      if (title) {
+        return json({
+          sourceUrl: pageResp.url || targetUrl,
+          title,
+          description: '',
+          imageUrl: null,
+          imageDataUrl: null,
+          blocked: true,
+          warning: 'Site uses bot protection or JS-only rendering — filled name from URL. Paste a photo if needed.',
+        });
+      }
+      return json({ error: 'Site uses bot protection or JS-only rendering. Try pasting a photo directly.' }, 502);
+    }
+
+    let imageDataUrl = null;
+    if (includeImageData && imageUrl && isSafeHttpUrl(imageUrl)) {
+      try {
+        const imgResp = await fetch(imageUrl, {
+          headers: {
+            'User-Agent': BROWSER_HEADERS['User-Agent'],
+            'Referer': pageResp.url || targetUrl,
+          },
+        });
+        if (imgResp.ok) {
+          const contentType = imgResp.headers.get('content-type') || 'image/jpeg';
+          const contentLength = Number(imgResp.headers.get('content-length') || 0);
+          if (contentType.startsWith('image/') && (!contentLength || contentLength <= MAX_IMAGE_BYTES)) {
+            const buf = await imgResp.arrayBuffer();
+            if (buf.byteLength <= MAX_IMAGE_BYTES) {
+              imageDataUrl = `data:${contentType.split(';')[0]};base64,${arrayBufferToBase64(buf)}`;
+            }
+          }
+        }
+      } catch {
+        // Keep imageUrl even if downloading image bytes fails
+      }
+    }
 
     return json({
-      sourceUrl: finalUrl,
+      sourceUrl: pageResp.url || targetUrl,
       title,
       description,
-      colorHint,
+      color: ldProduct?.color || '',
       imageUrl,
       imageDataUrl,
-      imageBlocked,
+      blocked: false,
     });
   } catch (err) {
-    const isAbort = err?.name === 'AbortError';
-    return json({ error: isAbort ? 'Store took too long to respond (timeout).' : (err?.message || 'Failed to fetch product page.') }, isAbort ? 504 : 502);
+    if (slugTitle) {
+      return json({
+        sourceUrl: targetUrl,
+        title: slugTitle,
+        description: '',
+        imageUrl: null,
+        imageDataUrl: null,
+        blocked: true,
+        warning: 'Could not reach site — filled name from URL. Paste a photo if needed.',
+      });
+    }
+    return json({ error: err?.message || 'Failed to fetch product page.' }, 502);
   }
 }
