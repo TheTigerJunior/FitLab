@@ -2,7 +2,11 @@
 <html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="FitLab" />
+  <meta name="theme-color" content="#09090b" />
   <title>FitLab — Minimalist Closet &amp; Outfit Studio</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -14,6 +18,25 @@
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: #09090b;
       color: #f4f4f5;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    header {
+      padding-top: env(safe-area-inset-top);
+    }
+    button, a, select, summary {
+      touch-action: manipulation;
+    }
+    [id^="modal-"] > div {
+      max-height: 90dvh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    @media (max-width: 639px) {
+      input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+      select,
+      textarea {
+        font-size: 16px !important;
+      }
     }
     .glass-card {
       background: #121215;
@@ -26,7 +49,7 @@
 </head>
 <body class="min-h-screen antialiased selection:bg-zinc-200 selection:text-zinc-950">
   <!-- Top Navigation -->
-  <header class="sticky top-0 z-30 border-b border-white/10 bg-[#09090b]/90 backdrop-blur-md">
+  <header class="sticky top-0 z-30 border-b border-white/10 bg-[#09090b]/95">
     <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
       <div class="flex items-center gap-2.5">
         <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-100 text-zinc-950">
@@ -291,7 +314,7 @@
   </main>
 
   <!-- ==================== MODAL: ACCOUNT / AUTH ==================== -->
-  <div id="modal-auth" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+  <div id="modal-auth" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 p-4">
     <div class="glass-card w-full max-w-md rounded-2xl p-5 shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b border-white/10 pb-3">
         <h3 class="text-base font-semibold text-zinc-100">FitLab Account</h3>
@@ -351,7 +374,7 @@
   </div>
 
   <!-- ==================== MODAL: ADD / EDIT PIECE ==================== -->
-  <div id="modal-add-piece" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+  <div id="modal-add-piece" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 p-4">
     <div class="glass-card w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl p-5 shadow-2xl">
       <div class="flex items-center justify-between border-b border-white/10 pb-3 mb-4">
         <h3 id="modal-piece-title" class="text-base font-semibold text-zinc-100">Add Clothing Piece</h3>
@@ -569,7 +592,7 @@
   </div>
 
   <!-- ==================== MODAL: IMPORT / EXPORT JSON ==================== -->
-  <div id="modal-import-export" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+  <div id="modal-import-export" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 p-4">
     <div class="glass-card w-full max-w-lg rounded-2xl p-5 shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b border-white/10 pb-3">
         <h3 class="text-base font-semibold text-zinc-100">Import / Backup Closet</h3>
@@ -591,7 +614,7 @@
   </div>
 
   <!-- ==================== MODAL: BATCH MULTI-PHOTO UPLOAD ==================== -->
-  <div id="modal-batch-upload" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+  <div id="modal-batch-upload" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 p-4">
     <div class="glass-card w-full max-w-2xl max-h-[90vh] flex flex-col rounded-2xl p-5 shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b border-white/10 pb-3">
         <div>
@@ -626,7 +649,7 @@
 
   <!-- Toast Notification -->
   <!-- ==================== MODAL: EXPORT FIT CARD (4:5 PNG) ==================== -->
-  <div id="modal-export-card" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+  <div id="modal-export-card" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 p-4">
     <div class="glass-card w-full max-w-sm rounded-2xl p-4 space-y-3 shadow-2xl">
       <div class="flex items-center justify-between">
         <h3 class="text-sm font-semibold text-zinc-100">Shareable Fit Card (4:5)</h3>
@@ -1242,13 +1265,33 @@
         const rows = itemsRes.data || [];
         const localById = Object.fromEntries(state.closet.map(i => [i.id, i]));
         if (rows.length > 0) {
+          const storagePaths = [...new Set(
+            rows.map(r => r.photo_url).filter(p => p && !p.startsWith('http://') && !p.startsWith('https://') && !p.startsWith('data:'))
+          )];
+          const signedMap = {};
+          if (storagePaths.length > 0 && supabaseClient) {
+            try {
+              const { data: batchData, error: batchErr } = await supabaseClient.storage
+                .from('closet-photos')
+                .createSignedUrls(storagePaths, 60 * 60 * 24);
+              if (!batchErr && Array.isArray(batchData)) {
+                batchData.forEach((entry, i) => {
+                  const key = entry?.path || storagePaths[i];
+                  if (key && entry?.signedUrl) signedMap[key] = entry.signedUrl;
+                });
+              }
+            } catch (e) { console.warn('Batch sign failed, falling back:', e); }
+          }
           const resolved = await Promise.all(rows.map(async (row, idx) => {
-            const signedUrl = await resolvePhotoUrl(row.photo_url);
+            const p = row.photo_url;
+            const signedUrl = !p ? null
+              : (p.startsWith('http://') || p.startsWith('https://') || p.startsWith('data:')) ? p
+              : (signedMap[p] || await resolvePhotoUrl(p));
             const fallbackPhoto = localById[row.id]?.photo || null;
             return normalizeItem({
               ...row,
               photo: signedUrl || fallbackPhoto,
-              photoPath: row.photo_url || null,
+              photoPath: p || null,
               sourceUrl: row.source_url || null
             }, idx);
           }));
@@ -2639,7 +2682,7 @@
         if (!item) return '';
         const hex = item.hex || COLOR_HEX[item.color] || '#3f3f46';
         const inner = item.photo
-          ? `<img src="${item.photo}" alt="${escapeHtml(item.name)}" class="max-h-full max-w-full object-contain rounded-lg" />`
+          ? `<img loading="lazy" decoding="async" src="${item.photo}" alt="${escapeHtml(item.name)}" class="max-h-full max-w-full object-contain rounded-lg" />`
           : getGarmentSvg(item.category, hex, item.name);
         return `
           <div class="flex flex-col items-center text-center">
@@ -2771,7 +2814,7 @@
       grid.innerHTML = slots.map(item => {
         const hex = item.hex || COLOR_HEX[item.color] || '#3f3f46';
         const visual = item.photo
-          ? `<div class="flex h-28 w-full items-center justify-center rounded-xl bg-zinc-950/70 border border-white/5 p-1.5"><img src="${item.photo}" alt="${escapeHtml(item.name)}" class="max-h-full max-w-full object-contain rounded-lg" /></div>`
+          ? `<div class="flex h-28 w-full items-center justify-center rounded-xl bg-zinc-950/70 border border-white/5 p-1.5"><img loading="lazy" decoding="async" src="${item.photo}" alt="${escapeHtml(item.name)}" class="max-h-full max-w-full object-contain rounded-lg" /></div>`
           : `<div class="flex h-28 w-full items-center justify-center rounded-xl bg-zinc-950/70 border border-white/5">${getGarmentSvg(item.category, hex, item.name)}</div>`;
         const isLocked = !!state.lockedSlots[item.category];
         return `
@@ -2866,7 +2909,7 @@
         const isPacked = packedSet.has(item.id);
         const isSelected = state.closetSelectMode && state.selectedClosetIds.has(item.id);
         const visual = item.photo
-          ? `<div class="flex h-32 w-full items-center justify-center rounded-xl bg-zinc-950/70 border border-white/5 p-1.5"><img src="${item.photo}" alt="${escapeHtml(item.name)}" class="max-h-full max-w-full object-contain rounded-lg" /></div>`
+          ? `<div class="flex h-32 w-full items-center justify-center rounded-xl bg-zinc-950/70 border border-white/5 p-1.5"><img loading="lazy" decoding="async" src="${item.photo}" alt="${escapeHtml(item.name)}" class="max-h-full max-w-full object-contain rounded-lg" /></div>`
           : `<div class="flex h-32 w-full items-center justify-center rounded-xl bg-zinc-950/70 border border-white/5">${getGarmentSvg(item.category, hex, item.name)}</div>`;
 
         const vibeBadges = (item.vibes || ['basics'])
@@ -3211,7 +3254,7 @@
       list.innerHTML = state.batchItems.map((item, idx) => `
         <div class="flex flex-col sm:flex-row sm:items-start gap-3 rounded-xl border border-white/10 bg-zinc-900/70 p-3">
           <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg bg-zinc-950 p-1 border border-white/5">
-            <img src="${item.photo}" alt="${escapeHtml(item.name)}" class="max-h-full max-w-full object-contain" />
+            <img loading="lazy" decoding="async" src="${item.photo}" alt="${escapeHtml(item.name)}" class="max-h-full max-w-full object-contain" />
           </div>
           <div class="flex-1 space-y-2">
             <div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
