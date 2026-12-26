@@ -34,10 +34,15 @@ function isSafeHttpUrl(raw) {
     const host = u.hostname.toLowerCase();
     if (
       host === 'localhost' ||
+      host === '0.0.0.0' ||
+      host === '[::1]' ||
+      host === '::1' ||
       host.endsWith('.local') ||
       host.startsWith('127.') ||
       host.startsWith('10.') ||
       host.startsWith('192.168.') ||
+      /^172\.(1[6-9]|2\d|3[0-1])\./.test(host) ||
+      /^\[(?:fc|fd|fe80)/i.test(host) ||
       host === '169.254.169.254'
     ) {
       return false;
@@ -91,8 +96,10 @@ function extractTitleFromUrlSlug(rawUrl) {
     const candidates = [];
     for (const seg of segments) {
       let s = seg.replace(/\.(html?|php|aspx)$/i, '');
-      // Shopee product suffix: -i.12345.67890
-      s = s.replace(/-i\.\d+\.\d+$/i, '');
+      // Shopee (-i.12345.67890) and Lazada (-i123456789-s987654321) product suffixes
+      s = s.replace(/-i\.\d+\.\d+$/i, '').replace(/-i\d+-s\d+$/i, '');
+      // COS-style leading "product." and trailing ".1122334455"
+      s = s.replace(/^product\./i, '').replace(/\.\d{5,}$/, '');
       // Zara product suffix: -p01234567
       s = s.replace(/-p\d{5,}$/i, '');
       // Trailing pure numeric IDs (e.g. Zalora -1234567) or Nike-style 6-char mixed-case hash (e.g. -WrLlWX)
