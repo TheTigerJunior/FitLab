@@ -111,9 +111,64 @@
     #btn-touchup-apply:active {
       transform: scale(0.96);
     }
+    /* === Lively Tactile Micro-Animations (GPU-only, iOS-safe) === */
+    @keyframes flCardIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.975); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes flSlotPop {
+      0%   { opacity: 0.45; transform: scale(0.95); }
+      65%  { opacity: 1; transform: scale(1.02); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    @keyframes flBadgePop {
+      0%   { transform: scale(1); }
+      45%  { transform: scale(1.38); }
+      100% { transform: scale(1); }
+    }
+    @keyframes flImgReveal {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+    #outfit-pieces-grid.fl-fit-swap > div {
+      animation: flCardIn 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    #outfit-pieces-grid.fl-fit-swap > div:nth-child(2) { animation-delay: 28ms; }
+    #outfit-pieces-grid.fl-fit-swap > div:nth-child(3) { animation-delay: 56ms; }
+    #outfit-pieces-grid.fl-fit-swap > div:nth-child(4) { animation-delay: 84ms; }
+    #outfit-pieces-grid.fl-fit-swap > div:nth-child(5) { animation-delay: 112ms; }
+    #outfit-pieces-grid.fl-fit-swap > div:nth-child(6) { animation-delay: 140ms; }
+    #outfit-pieces-grid.fl-fit-swap > div:nth-child(7) { animation-delay: 168ms; }
+    #outfit-pieces-grid.fl-fit-swap > div:nth-child(8) { animation-delay: 196ms; }
+    #outfit-pieces-grid.fl-fit-swap > div:nth-child(9) { animation-delay: 224ms; }
+    .fl-slot-pop {
+      animation: flSlotPop 260ms cubic-bezier(0.34, 1.56, 0.64, 1) both !important;
+    }
+    .fl-badge-pop {
+      display: inline-block;
+      animation: flBadgePop 320ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+    .vibe-pill,
+    .weather-pill,
+    .nav-tab,
+    #btn-generate,
+    #btn-alt,
+    #btn-save-fit {
+      transition-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+      -webkit-tap-highlight-color: transparent;
+    }
+    #outfit-pieces-grid img,
+    #closet-grid img {
+      animation: flImgReveal 220ms ease-out both;
+    }
     @media (prefers-reduced-motion: reduce) {
       .fl-view-enter,
       .fl-fit-swap,
+      #outfit-pieces-grid.fl-fit-swap > div,
+      .fl-slot-pop,
+      .fl-badge-pop,
+      #outfit-pieces-grid img,
+      #closet-grid img,
       #modal-add-piece:not(.hidden) > div,
       #modal-auth:not(.hidden) > div,
       #modal-io:not(.hidden) > div,
@@ -1112,6 +1167,8 @@
         detail: VALID_DETAILS.includes(item.detail) ? item.detail : (predicted.detail || 'solid'),
         collar: VALID_COLLARS.includes(item.collar) ? item.collar : defaultCollar,
         vibes: hasRawVibes ? normalizeVibesList(item.vibes, predicted.vibes || ['basics']) : (predicted.vibes || ['basics']),
+        material: item.material || predicted.material || null,
+        formality: item.formality || predicted.formality || null,
         notes: item.notes || '',
         photo: item.photo || null,
         photoPath: item.photoPath || item.photo_url || null,
@@ -1161,8 +1218,11 @@
 
     function initState() {
       const storedCloset = safeLoad(STORAGE_KEYS.closet, null);
-      state.closet = Array.isArray(storedCloset) ? storedCloset.map((it, idx) => normalizeItem(it, idx)) : [];
-      state.savedFits = safeLoad(STORAGE_KEYS.saved, []);
+      state.closet = Array.isArray(storedCloset)
+        ? storedCloset.filter(it => it && typeof it === 'object' && !Array.isArray(it)).map((it, idx) => normalizeItem(it, idx))
+        : [];
+      const storedSaved = safeLoad(STORAGE_KEYS.saved, []);
+      state.savedFits = Array.isArray(storedSaved) ? storedSaved.filter(f => f && typeof f === 'object' && !Array.isArray(f)) : [];
       const storedCapsule = safeLoad(STORAGE_KEYS.tripCapsule, null);
       const validIds = new Set(state.closet.map(i => i.id));
       state.tripCapsule = {
@@ -2009,6 +2069,12 @@
 
     function predictTagsFromText(raw){
       let t=String(raw||'').toLowerCase().replace(/_+/g,' ');
+      t=t.replace(/\bboot[- ]cut\b/g,'bootcut').replace(/\bkain pelikat\b/g,'pants').replace(/\bwindcheater\b/g,'windbreaker').replace(/\bsweter\b/g,'sweater').replace(/\bsnekers\b/g,'sneakers').replace(/\bhoddie\b/g,'hoodie').replace(/\bjersi\b/g,'jersey').replace(/\bcardigens?\b/g,'cardigan').replace(/\bsandles?\b/g,'sandals');
+      // Guard numeric/model shortcuts so they never override explicit item types (e.g. "5.11 Tactical", "Dickies 874 Work Shirt", "2002R Crew Socks")
+      const _hasExplicitType = /\b(shirt|t-?shirt|tee|polo|hoodie|sweater|jacket|coat|vest|shorts?|socks?|cap|hat|beanie|bag|backpack|tote|sling|belt|watch|sunglasses|boots?|sandals?|loafers?)\b/.test(t);
+      if(!_hasExplicitType && !/\b5\.11\b/.test(t) && !/\brm\s*511\b/.test(t)) t=t.replace(/(?<!\.)\b511\b(?!\.)/g,'511 jeans');
+      if(!_hasExplicitType && !/\b(order|rm)\s*874\b/.test(t)) t=t.replace(/\b874\b/g,'874 pants');
+      if(!_hasExplicitType) t=t.replace(/\b2002r\b/g,'2002r sneakers');
       t=t.replace(/\bjean[- ]paul\b/g,' jpg ').replace(/\bsilver ridge\b/g,' ').replace(/\bwatch (hat|cap)\b/g,'beanie').replace(/\bbody spray\b/g,'perfume')
          .replace(/\bloose fit\b/g,'relaxed fit').replace(/\btudung\b/g,'scarf').replace(/\bkurung\b/g,'shirt').replace(/\bsamping\b/g,'scarf').replace(/\bskechers\b/g,'skechers sneakers')
          .replace(/\bblk\b/g,'black').replace(/\bgry\b/g,'grey').replace(/\bwht\b/g,'white').replace(/\bnvy\b/g,'navy')
@@ -2101,6 +2167,71 @@
       if(out.category==='eyewear'&&/\b(sunglasses|shades|aviator|sutro)\b/.test(t))out.climate='hot';
       if(out.category==='top'&&out.weight==='heavy'&&out.climate==='hot'&&/\b(wool|fleece|flannel|knit)\b/.test(t))out.climate='cool';
       if(!out.category&&typeof lookupLearnedTags==='function'){const learned=lookupLearnedTags(raw);if(learned&&learned.category){out.category=learned.category;out._learnedTerm=learned.term;if(!out.climate&&learned.climate)out.climate=learned.climate;if((!out.vibes||!out.vibes.length)&&learned.vibes)out.vibes=learned.vibes;}}
+      
+      // Stress-test edge-case guards (typos, compound phrases, shorthand models)
+      const _rawLow = String(raw || '').toLowerCase();
+      if (out.category === 'fragrance' && !/\b(perfume|parfum|eau de|cologne|fragrance|elixir|edt|edp|extrait|mist)\b/.test(_rawLow)) {
+        if (/\b(boots?|shoes?|sneakers?|trainers?|runners?|loafers?|sandals?|flats?|tabi)\b/.test(_rawLow)) out.category = 'footwear';
+        else if (/\b(jacket|coat|blazer|hoodie|parka|vest|cardigan)\b/.test(_rawLow)) out.category = 'outerwear';
+        else if (/\b(pants?|jeans?|trousers?|shorts?|slacks|chinos?)\b/.test(_rawLow)) out.category = 'bottom';
+        else if (/\b(shirt|tee|t-?shirt|polo|sweater|knit|top)\b/.test(_rawLow)) out.category = 'top';
+        else if (/\b(bag|tote|backpack|clutch|wallet|sling)\b/.test(_rawLow)) out.category = 'bag';
+      }
+      if (/\bboot[- ]?cut\b/.test(_rawLow)) {
+        out.category = 'bottom';
+        out.fit = 'flared';
+      }
+      if (/\bbag\s+of\s+socks\b/.test(_rawLow)) {
+        out.category = 'accessory';
+      }
+      if (!out.category && /\bbomber\b/.test(_rawLow)) {
+        out.category = 'outerwear';
+      }
+      if (!out.category && /\b(501|boxers?)\b/.test(_rawLow)) {
+        out.category = 'bottom';
+      }
+      if (!out.category && /\b(nb\s*530|docs?)\b/.test(_rawLow)) {
+        out.category = 'footwear';
+      }
+      if (!out.category && /\bcrew[- ]?neck\b/.test(_rawLow)) {
+        out.category = 'top';
+      }
+      if (!out.category && /\bcarhartt\b/.test(_rawLow) && /\bdetroit\b/.test(_rawLow)) {
+        out.category = 'outerwear';
+      }
+      if (!out.category && /\btshrit\b/.test(_rawLow)) {
+        out.category = 'top';
+      }
+      if (!out.color && /\bblak\b/.test(_rawLow)) {
+        out.color = 'black';
+      }
+
+      // Optional high-confidence material (null when unstated -> neutral in scorer)
+      if (!out.material) {
+        if (/\b(selvedge|denim|jeans?|trucker|501|13mwz)\b/.test(_rawLow)) out.material = 'denim';
+        else if (/\bsuede\b/.test(_rawLow)) out.material = 'suede';
+        else if (/\b(leather|calfskin|horsehide|chelsea|derby|derbies)\b/.test(_rawLow)) out.material = 'leather';
+        else if (/\blinen\b/.test(_rawLow)) out.material = 'linen';
+        else if (/\b(fleece|sherpa|polar)\b/.test(_rawLow)) out.material = 'fleece';
+        else if (/\b(merino|cashmere|wool)\b/.test(_rawLow)) out.material = 'wool';
+        else if (/\bcorduroy\b/.test(_rawLow)) out.material = 'corduroy';
+        else if (/\b(nylon|ripstop|gore[- ]?tex|pertex)\b/.test(_rawLow)) out.material = 'nylon';
+        else if (/\bcanvas\b/.test(_rawLow)) out.material = 'canvas';
+        else if (/\b(silk|satin)\b/.test(_rawLow)) out.material = 'silk';
+        else if (/\bcotton\b/.test(_rawLow)) out.material = 'cotton';
+        else if (/\b(knit|knitted|sweater|cardigan)\b/.test(_rawLow)) out.material = 'knit';
+      }
+
+      // Optional high-confidence formality (null when ambiguous -> neutral in scorer)
+      if (!out.formality) {
+        if (/\b(dri[- ]?fit|athletic|gym|workout|running|training|sport short|track pant|jersey|tech fleece)\b/.test(_rawLow)) {
+          out.formality = 'sport';
+        } else if (/\b(tuxedo|suit|blazer|dress shirt|oxford|button[- ]?down|tailored|pleated|loafers?|derby|derbies|chelsea|overcoat|trench|trousers?|slacks|chinos?|polo)\b/.test(_rawLow)) {
+          out.formality = 'smart';
+        } else if (/\b(sweatpant|hoodie|slide|slides|flip[- ]?flop|jorts|boxers?|cargo|graphic)\b/.test(_rawLow)) {
+          out.formality = 'casual';
+        }
+      }
       return out;
     }
 
@@ -2420,6 +2551,43 @@
         if (anchorItem.fit === 'structured' && (item.fit === 'relaxed' || item.fit === 'straight')) score += 12;
       }
 
+      // Optional material & formality rules (neutral 0 when null/unknown)
+      const itemMat = item.material || null;
+      const itemForm = item.formality || null;
+      if (itemMat) {
+        if (weather === 'hot') {
+          if (itemMat === 'linen') score += 6;
+          else if (itemMat === 'wool' || itemMat === 'fleece') score -= 8;
+        }
+        if ((item.category === 'belt' || item.category === 'footwear') && (context.footwear || context.belt)) {
+          const other = item.category === 'belt' ? context.footwear : context.belt;
+          const otherMat = other?.material || null;
+          if (otherMat && (itemMat === 'leather' || itemMat === 'suede') && (otherMat === 'leather' || otherMat === 'suede')) {
+            score += itemMat === otherMat ? 8 : -4;
+          }
+        }
+        if (itemMat === 'denim' && (item.category === 'top' || item.category === 'outerwear') && context.bottom?.material === 'denim') {
+          if (item.color && context.bottom.color && item.color === context.bottom.color) score -= 10;
+        }
+        if (itemMat === 'denim' && item.category === 'bottom' && (context.top?.material === 'denim' || context.outerwear?.material === 'denim')) {
+          const matchColor = (context.top?.material === 'denim' && context.top.color === item.color) || (context.outerwear?.material === 'denim' && context.outerwear.color === item.color);
+          if (matchColor) score -= 10;
+        }
+      }
+      if (itemForm) {
+        if (occasion === 'smart') {
+          if (itemForm === 'smart') score += 10;
+          else if (itemForm === 'sport') score -= 18;
+        }
+        const ctxItems = Object.values(context).filter(x => x && x.formality);
+        for (const other of ctxItems) {
+          if ((itemForm === 'sport' && other.formality === 'smart') || (itemForm === 'smart' && other.formality === 'sport')) {
+            score -= 10;
+            break;
+          }
+        }
+      }
+
       if (Array.isArray(state.savedFits) && state.savedFits.length && item.id) {
         const ctxIds = Object.values(context).filter(x => x && x.id).map(x => x.id);
         if (ctxIds.length) {
@@ -2452,8 +2620,14 @@
 
     function pickRanked(category, occasion, weather, anchorItem, targetVibes, altOffset, context = {}) {
       const basePool = getActiveClosetPool();
-      const pool = basePool.filter(i => i.category === category && !state.mutedIds.has(i.id));
-      if (pool.length === 0) return null;
+      const rawPool = basePool.filter(i => i.category === category && !state.mutedIds.has(i.id));
+      if (rawPool.length === 0) return null;
+      const weatherFiltered = weather === 'hot'
+        ? rawPool.filter(i => i.climate !== 'cool')
+        : weather === 'cool'
+        ? rawPool.filter(i => i.climate !== 'hot')
+        : rawPool;
+      const pool = weatherFiltered.length > 0 ? weatherFiltered : rawPool;
       const scored = pool
         .map(item => ({ item, score: scoreItem(item, occasion, weather, anchorItem, targetVibes, context) }))
         .sort((a, b) => b.score - a.score);
@@ -2704,7 +2878,9 @@
       renderReasoning(fit, occasion, weather);
     }
 
+    let _lastRerolledSlot = null;
     function rerollSingleSlot(category) {
+      _lastRerolledSlot = category;
       if (!state.currentFit) return;
       const activePool = getActiveClosetPool();
       const anchorId = document.getElementById('select-anchor').value;
@@ -2948,10 +3124,12 @@
 
     function renderOutfitGrid(fit) {
       const grid = document.getElementById('outfit-pieces-grid');
-      if (grid) {
+      if (grid && !_lastRerolledSlot) {
         grid.classList.remove('fl-fit-swap');
         void grid.offsetWidth;
         grid.classList.add('fl-fit-swap');
+      } else if (grid) {
+        grid.classList.remove('fl-fit-swap');
       }
       const paletteEl = document.getElementById('palette-strip');
       const silEl = document.getElementById('silhouette-strip');
@@ -2975,6 +3153,16 @@
         </span>
       `).join('<span class="text-zinc-700">&middot;</span>');
 
+      if (_lastRerolledSlot && grid) {
+        const rrBtn = grid.querySelector(`[data-cat="${_lastRerolledSlot}"]`);
+        const rrCard = rrBtn ? rrBtn.closest('div.glass-card, div.rounded-2xl') : null;
+        if (rrCard) {
+          rrCard.classList.remove('fl-slot-pop');
+          void rrCard.offsetWidth;
+          rrCard.classList.add('fl-slot-pop');
+        }
+        _lastRerolledSlot = null;
+      }
       renderGlanceStrip(fit);
       if (slots.length === 0) {
         const fv = document.getElementById('outfit-flatlay-view');
@@ -3130,7 +3318,14 @@
 
     function renderSavedFits() {
       const grid = document.getElementById('saved-fits-grid');
-      document.getElementById('saved-count-badge').textContent = state.savedFits.length;
+      const _savedBadge = document.getElementById('saved-count-badge');
+      const _prevSavedCount = Number(_savedBadge.textContent || 0);
+      _savedBadge.textContent = state.savedFits.length;
+      if (state.savedFits.length > _prevSavedCount) {
+        _savedBadge.classList.remove('fl-badge-pop');
+        void _savedBadge.offsetWidth;
+        _savedBadge.classList.add('fl-badge-pop');
+      }
       if (state.savedFits.length === 0) {
         grid.innerHTML = `<div class="col-span-full rounded-2xl border border-dashed border-white/10 p-10 text-center text-sm text-zinc-500">No saved fits yet.</div>`;
         return;
