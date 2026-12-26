@@ -161,6 +161,20 @@
     #closet-grid img {
       animation: flImgReveal 220ms ease-out both;
     }
+    .fl-no-scrollbar {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .fl-no-scrollbar::-webkit-scrollbar { display: none; }
+    #studio-options-drawer > summary { list-style: none; }
+    #studio-options-drawer > summary::-webkit-details-marker { display: none; }
+    #studio-options-drawer[open] .fl-drawer-chevron { transform: rotate(180deg); }
+    .fl-drawer-chevron { display: inline-block; transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1); }
+    #btn-shuffle-fit {
+      transition-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+      -webkit-tap-highlight-color: transparent;
+    }
     @media (prefers-reduced-motion: reduce) {
       .fl-view-enter,
       .fl-fit-swap,
@@ -245,60 +259,67 @@
           </div>
         </div>
 
-        <div class="flex flex-col gap-3 border-t border-white/5 pt-3.5 lg:flex-row lg:items-center lg:justify-between">
-          <div class="flex flex-wrap items-center gap-2">
-            <div class="flex items-center gap-2 sm:w-64">
-              <label for="select-anchor" class="text-[11px] font-medium text-zinc-500 shrink-0">Anchor:</label>
-              <select id="select-anchor" class="w-full rounded-lg border border-white/10 bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-200 focus:border-zinc-400 focus:outline-none">
-                <option value="auto">Auto-Pick Best Combo</option>
-              </select>
-            </div>
+        <details id="studio-options-drawer" class="border-t border-white/5 pt-3">
+          <summary class="flex cursor-pointer select-none items-center justify-between gap-3">
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-medium text-zinc-400 transition hover:text-zinc-200">
+              <span>Options &amp; Trip Capsule</span>
+              <span class="fl-drawer-chevron text-[10px] text-zinc-500" aria-hidden="true">&#9662;</span>
+            </span>
 
-            <button type="button" id="btn-toggle-accessories" class="rounded-lg border border-white/10 bg-zinc-800 px-2.5 py-1.5 text-[11px] font-medium text-zinc-100 transition hover:border-white/25" title="Toggle watch, belt &amp; bag slots">
-              Accessories: On
-            </button>
-            <button type="button" id="btn-toggle-eyewear" class="rounded-lg border border-white/5 bg-zinc-900 px-2.5 py-1.5 text-[11px] font-medium text-zinc-400 transition hover:border-white/20 hover:text-zinc-200" title="Toggle eyewear/shades slot (auto-skipped at night/AC)">
-              Eyewear: Off
-            </button>
-          </div>
-
-          <div class="flex items-center gap-2">
-            <button id="btn-shuffle-fit" class="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-zinc-100 px-4 py-2 text-xs font-semibold text-zinc-950 transition hover:bg-white sm:flex-none">
+            <button type="button" id="btn-shuffle-fit" class="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-zinc-100 px-4 py-2 text-xs font-semibold text-zinc-950 transition hover:bg-white">
               <span>Shuffle Fit</span>
             </button>
-          </div>
-        </div>
+          </summary>
 
-        <!-- Trip Capsule Bar -->
-        <div class="border-t border-white/5 pt-3.5 space-y-2.5">
-          <div class="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+          <div class="mt-3.5 space-y-3.5 border-t border-white/5 pt-3.5">
             <div class="flex flex-wrap items-center gap-2">
-              <button type="button" id="btn-toggle-trip-mode" class="rounded-lg border border-white/5 bg-zinc-900 px-2.5 py-1.5 text-[11px] font-medium text-zinc-400 transition hover:border-white/20 hover:text-zinc-200" title="Restrict outfit generation to items packed in your Trip Capsule">
-                Trip Mode: Off
+              <div class="flex items-center gap-2 w-full sm:w-64">
+                <label for="select-anchor" class="text-[11px] font-medium text-zinc-500 shrink-0">Anchor:</label>
+                <select id="select-anchor" class="w-full rounded-lg border border-white/10 bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-200 focus:border-zinc-400 focus:outline-none">
+                  <option value="auto">Auto-Pick Best Combo</option>
+                </select>
+              </div>
+
+              <button type="button" id="btn-toggle-accessories" class="rounded-lg border border-white/10 bg-zinc-800 px-2.5 py-1.5 text-[11px] font-medium text-zinc-100 transition hover:border-white/25" title="Toggle watch, belt &amp; bag slots">
+                Accessories: On
               </button>
-              <span id="trip-bag-count" class="text-[11px] text-zinc-500">0 items packed</span>
+              <button type="button" id="btn-toggle-eyewear" class="rounded-lg border border-white/5 bg-zinc-900 px-2.5 py-1.5 text-[11px] font-medium text-zinc-400 transition hover:border-white/20 hover:text-zinc-200" title="Toggle eyewear/shades slot (auto-skipped at night/AC)">
+                Eyewear: Off
+              </button>
             </div>
 
-            <div class="flex flex-wrap items-center gap-1.5">
-              <select id="select-trip-days" aria-label="Trip duration" class="rounded-lg border border-white/10 bg-zinc-900 px-2.5 py-1.5 text-[11px] text-zinc-200 focus:border-zinc-400 focus:outline-none">
-                <option value="3">3–4 Days (Weekend)</option>
-                <option value="7" selected>7 Days (1 Week)</option>
-                <option value="10">10 Days (Extended)</option>
-              </select>
-              <button type="button" id="btn-auto-pack" class="rounded-lg border border-white/15 bg-zinc-800 px-2.5 py-1.5 text-[11px] font-medium text-zinc-100 transition hover:bg-zinc-700">
-                Auto-Pack (5-3-2-1)
-              </button>
-              <button type="button" id="btn-edit-bag" class="rounded-lg border border-white/10 bg-zinc-900 px-2.5 py-1.5 text-[11px] font-medium text-zinc-300 transition hover:border-white/25 hover:text-white">
-                Edit Bag
-              </button>
-              <button type="button" id="btn-clear-bag" class="hidden rounded-lg px-2 py-1.5 text-[11px] text-zinc-500 transition hover:text-zinc-200">
-                Clear
-              </button>
+            <!-- Trip Capsule Bar -->
+            <div class="border-t border-white/5 pt-3.5 space-y-2.5">
+              <div class="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+                <div class="flex flex-wrap items-center gap-2">
+                  <button type="button" id="btn-toggle-trip-mode" class="rounded-lg border border-white/5 bg-zinc-900 px-2.5 py-1.5 text-[11px] font-medium text-zinc-400 transition hover:border-white/20 hover:text-zinc-200" title="Restrict outfit generation to items packed in your Trip Capsule">
+                    Trip Mode: Off
+                  </button>
+                  <span id="trip-bag-count" class="text-[11px] text-zinc-500">0 items packed</span>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <select id="select-trip-days" aria-label="Trip duration" class="rounded-lg border border-white/10 bg-zinc-900 px-2.5 py-1.5 text-[11px] text-zinc-200 focus:border-zinc-400 focus:outline-none">
+                    <option value="3">3–4 Days (Weekend)</option>
+                    <option value="7" selected>7 Days (1 Week)</option>
+                    <option value="10">10 Days (Extended)</option>
+                  </select>
+                  <button type="button" id="btn-auto-pack" class="rounded-lg border border-white/15 bg-zinc-800 px-2.5 py-1.5 text-[11px] font-medium text-zinc-100 transition hover:bg-zinc-700">
+                    Auto-Pack (5-3-2-1)
+                  </button>
+                  <button type="button" id="btn-edit-bag" class="rounded-lg border border-white/10 bg-zinc-900 px-2.5 py-1.5 text-[11px] font-medium text-zinc-300 transition hover:border-white/25 hover:text-white">
+                    Edit Bag
+                  </button>
+                  <button type="button" id="btn-clear-bag" class="hidden rounded-lg px-2 py-1.5 text-[11px] text-zinc-500 transition hover:text-zinc-200">
+                    Clear
+                  </button>
+                </div>
+              </div>
+
+              <div id="trip-capsule-summary" class="hidden rounded-xl border border-white/5 bg-zinc-950/70 px-3 py-2 text-[11px] text-zinc-400 space-y-1"></div>
             </div>
           </div>
-
-          <div id="trip-capsule-summary" class="hidden rounded-xl border border-white/5 bg-zinc-950/70 px-3 py-2 text-[11px] text-zinc-400 space-y-1"></div>
-        </div>
+        </details>
 
         <!-- Session Muted Chips Bar -->
         <div id="muted-items-bar" class="hidden flex-wrap items-center gap-1.5 border-t border-white/5 pt-3 text-[11px]">
@@ -376,41 +397,41 @@
     <section id="view-closet" class="hidden space-y-5">
       <div class="space-y-3">
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div class="flex flex-wrap gap-1.5" id="closet-filter-bar">
-            <button class="closet-filter rounded-lg px-3 py-1.5 text-xs font-medium bg-zinc-100 text-zinc-950" data-cat="all">All</button>
-            <button class="closet-filter rounded-lg px-3 py-1.5 text-xs font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-100" data-cat="top">Tops</button>
-            <button class="closet-filter rounded-lg px-3 py-1.5 text-xs font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-100" data-cat="outerwear">Layers</button>
-            <button class="closet-filter rounded-lg px-3 py-1.5 text-xs font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-100" data-cat="bottom">Bottoms</button>
-            <button class="closet-filter rounded-lg px-3 py-1.5 text-xs font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-100" data-cat="footwear">Footwear</button>
-            <button class="closet-filter rounded-lg px-3 py-1.5 text-xs font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-100" data-cat="accessory">Accessories</button>
-            <button class="closet-filter rounded-lg px-3 py-1.5 text-xs font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-100" data-cat="belt">Belts</button>
-            <button class="closet-filter rounded-lg px-3 py-1.5 text-xs font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-100" data-cat="bag">Bags &amp; Caps</button>
-            <button class="closet-filter rounded-lg px-3 py-1.5 text-xs font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-100" data-cat="eyewear">Eyewear</button>
-            <button class="closet-filter rounded-lg px-3 py-1.5 text-xs font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-100" data-cat="fragrance">Scents</button>
+          <div class="flex flex-nowrap overflow-x-auto fl-no-scrollbar gap-1.5 pb-0.5 sm:flex-wrap sm:overflow-visible sm:pb-0" id="closet-filter-bar">
+            <button class="closet-filter shrink-0 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium bg-zinc-100 text-zinc-950" data-cat="all">All</button>
+            <button class="closet-filter shrink-0 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-100" data-cat="top">Tops</button>
+            <button class="closet-filter shrink-0 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-100" data-cat="outerwear">Layers</button>
+            <button class="closet-filter shrink-0 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-100" data-cat="bottom">Bottoms</button>
+            <button class="closet-filter shrink-0 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-100" data-cat="footwear">Footwear</button>
+            <button class="closet-filter shrink-0 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-100" data-cat="accessory">Accessories</button>
+            <button class="closet-filter shrink-0 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-100" data-cat="belt">Belts</button>
+            <button class="closet-filter shrink-0 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-100" data-cat="bag">Bags &amp; Caps</button>
+            <button class="closet-filter shrink-0 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-100" data-cat="eyewear">Eyewear</button>
+            <button class="closet-filter shrink-0 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-100" data-cat="fragrance">Scents</button>
           </div>
 
-          <div class="flex items-center gap-2 shrink-0">
-            <button id="btn-open-import-export" class="rounded-lg border border-white/10 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-300 transition hover:bg-zinc-800">
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="btn-open-import-export" class="whitespace-nowrap rounded-lg border border-white/5 bg-transparent px-2.5 py-1.5 text-xs font-medium text-zinc-400 transition hover:border-white/10 hover:bg-zinc-900 hover:text-zinc-200">
               Import / Backup
             </button>
-            <button id="btn-open-batch" class="rounded-lg border border-white/15 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:bg-zinc-800">
+            <button id="btn-open-batch" class="whitespace-nowrap rounded-lg border border-white/10 bg-zinc-900/60 px-2.5 py-1.5 text-xs font-medium text-zinc-300 transition hover:bg-zinc-800 hover:text-zinc-100">
               Batch Upload
             </button>
-            <button id="btn-closet-add" class="rounded-lg bg-zinc-100 px-3.5 py-1.5 text-xs font-semibold text-zinc-950 transition hover:bg-white">
+            <button id="btn-closet-add" class="shrink-0 whitespace-nowrap rounded-lg bg-zinc-100 px-3.5 py-1.5 text-xs font-semibold text-zinc-950 transition hover:bg-white">
               + Upload Piece
             </button>
           </div>
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex flex-wrap items-center gap-1.5" id="closet-vibe-filter-bar">
-            <span class="text-[10px] font-medium uppercase tracking-widest text-zinc-500 mr-1">Vibe:</span>
-            <button class="closet-vibe-filter rounded-md px-2.5 py-1 text-[11px] font-medium bg-zinc-800 text-zinc-100" data-vibe="all">All Vibes</button>
-            <button class="closet-vibe-filter rounded-md px-2.5 py-1 text-[11px] font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-100" data-vibe="basics">Basics</button>
-            <button class="closet-vibe-filter rounded-md px-2.5 py-1 text-[11px] font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-100" data-vibe="heritage">Heritage</button>
-            <button class="closet-vibe-filter rounded-md px-2.5 py-1 text-[11px] font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-100" data-vibe="street">Streetwear</button>
-            <button class="closet-vibe-filter rounded-md px-2.5 py-1 text-[11px] font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-100" data-vibe="gorpcore">Gorpcore</button>
-            <button class="closet-vibe-filter rounded-md px-2.5 py-1 text-[11px] font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-100" data-vibe="smart">Smart Casual</button>
+          <div class="flex flex-nowrap overflow-x-auto fl-no-scrollbar items-center gap-1.5 pb-0.5 max-w-full sm:flex-wrap sm:overflow-visible sm:pb-0" id="closet-vibe-filter-bar">
+            <span class="shrink-0 whitespace-nowrap text-[10px] font-medium uppercase tracking-widest text-zinc-500 mr-1">Vibe:</span>
+            <button class="closet-vibe-filter shrink-0 whitespace-nowrap rounded-md px-2.5 py-1 text-[11px] font-medium bg-zinc-800 text-zinc-100" data-vibe="all">All Vibes</button>
+            <button class="closet-vibe-filter shrink-0 whitespace-nowrap rounded-md px-2.5 py-1 text-[11px] font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-100" data-vibe="basics">Basics</button>
+            <button class="closet-vibe-filter shrink-0 whitespace-nowrap rounded-md px-2.5 py-1 text-[11px] font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-100" data-vibe="heritage">Heritage</button>
+            <button class="closet-vibe-filter shrink-0 whitespace-nowrap rounded-md px-2.5 py-1 text-[11px] font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-100" data-vibe="street">Streetwear</button>
+            <button class="closet-vibe-filter shrink-0 whitespace-nowrap rounded-md px-2.5 py-1 text-[11px] font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-100" data-vibe="gorpcore">Gorpcore</button>
+            <button class="closet-vibe-filter shrink-0 whitespace-nowrap rounded-md px-2.5 py-1 text-[11px] font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-100" data-vibe="smart">Smart Casual</button>
           </div>
 
           <div class="flex items-center gap-1.5">
@@ -3947,7 +3968,7 @@
       });
 
       document.getElementById('select-anchor').addEventListener('change', () => generateOutfit(false));
-      document.getElementById('btn-shuffle-fit').addEventListener('click', () => generateOutfit(true));
+      document.getElementById('btn-shuffle-fit').addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); generateOutfit(true); });
 
       document.getElementById('outfit-pieces-grid').addEventListener('click', e => {
         const lockBtn = e.target.closest('.btn-lock-slot');
