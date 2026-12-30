@@ -97,7 +97,8 @@
     #modal-auth:not(.hidden) > div,
     #modal-io:not(.hidden) > div,
     #modal-batch:not(.hidden) > div,
-    #touchup-modal:not(.hidden) > div {
+    #anchor-picker-modal:not(.hidden) > div,
+      #touchup-modal:not(.hidden) > div {
       animation: flModalIn 190ms cubic-bezier(0.22, 1, 0.36, 1) both;
     }
     .vibe-pill:active,
@@ -187,6 +188,7 @@
       #modal-auth:not(.hidden) > div,
       #modal-io:not(.hidden) > div,
       #modal-batch:not(.hidden) > div,
+      #anchor-picker-modal:not(.hidden) > div,
       #touchup-modal:not(.hidden) > div {
         animation: none !important;
       }
@@ -273,9 +275,16 @@
 
           <div class="mt-3.5 space-y-3.5 border-t border-white/5 pt-3.5">
             <div class="flex flex-wrap items-center gap-2">
-              <div class="flex items-center gap-2 w-full sm:w-64">
-                <label for="select-anchor" class="text-[11px] font-medium text-zinc-500 shrink-0">Anchor:</label>
-                <select id="select-anchor" class="w-full rounded-lg border border-white/10 bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-200 focus:border-zinc-400 focus:outline-none">
+              <div class="flex items-center gap-1.5 w-full sm:w-72">
+                <span class="text-[11px] font-medium text-zinc-500 shrink-0">Anchor:</span>
+                <button type="button" id="btn-open-anchor-picker" class="flex min-w-0 flex-1 items-center justify-between gap-2 rounded-lg border border-white/10 bg-zinc-900 px-2.5 py-1.5 text-left text-xs text-zinc-200 transition hover:border-white/25 hover:bg-zinc-800/80" aria-haspopup="dialog" aria-controls="anchor-picker-modal">
+                  <span id="anchor-picker-trigger-content" class="flex min-w-0 items-center gap-2 truncate">
+                    <span class="truncate text-zinc-300">Auto-Pick Best Combo</span>
+                  </span>
+                  <span class="shrink-0 text-[10px] text-zinc-500" aria-hidden="true">&#9662;</span>
+                </button>
+                <button type="button" id="btn-clear-anchor" class="hidden shrink-0 rounded-lg border border-white/10 bg-zinc-900 px-2 py-1.5 text-xs text-zinc-400 transition hover:border-white/25 hover:text-zinc-100" title="Clear anchor (Auto-Pick)" aria-label="Clear anchor piece">&times;</button>
+                <select id="select-anchor" class="sr-only" tabindex="-1" aria-hidden="true">
                   <option value="auto">Auto-Pick Best Combo</option>
                 </select>
               </div>
@@ -366,7 +375,7 @@
 
         <!-- Hero Outfit Views -->
         <div id="outfit-pieces-grid" class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4"></div>
-        <div id="outfit-flatlay-view" class="hidden flex-col items-center justify-center rounded-2xl border border-white/10 bg-zinc-950/60 py-8 px-4 gap-3"></div>
+        <div id="outfit-flatlay-view" class="hidden flex-col items-center justify-center rounded-2xl border border-white/10 bg-zinc-950/80 py-6 px-3 sm:py-8 sm:px-6 gap-5" style="background-image: radial-gradient(ellipse 70% 55% at 50% 18%, rgba(255,255,255,0.06), transparent 72%);"></div>
 
         <!-- Collapsed Stylist Notes Drawer (Progressive Disclosure) -->
         <details id="stylist-notes-drawer" class="glass-card rounded-2xl group">
@@ -863,6 +872,51 @@
           <button type="button" id="btn-touchup-cancel" class="rounded-lg bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-300 hover:bg-zinc-800">Cancel</button>
           <button type="button" id="btn-touchup-apply" class="rounded-lg bg-zinc-100 px-3.5 py-1.5 text-xs font-semibold text-zinc-950 hover:bg-white">Apply</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Visual Anchor Piece Picker (Bottom Sheet on Mobile) -->
+  <div id="anchor-picker-modal" class="fixed inset-0 z-[65] hidden items-end justify-center bg-black/80 backdrop-blur-sm sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="anchor-picker-title">
+    <div class="flex max-h-[84vh] w-full flex-col rounded-t-2xl border border-white/10 bg-zinc-950 shadow-2xl sm:max-w-lg sm:rounded-2xl" style="padding-bottom: env(safe-area-inset-bottom);">
+      <div class="flex items-center justify-between border-b border-white/5 px-4 py-3">
+        <div class="min-w-0">
+          <h3 id="anchor-picker-title" class="text-sm font-semibold text-zinc-100">Choose Anchor Piece</h3>
+          <p class="text-[11px] text-zinc-500">Build your outfit around one item</p>
+        </div>
+        <button type="button" id="btn-close-anchor-picker" class="rounded-lg p-1.5 text-zinc-400 transition hover:bg-zinc-900 hover:text-zinc-100" aria-label="Close anchor picker">&times;</button>
+      </div>
+
+      <div class="space-y-2.5 border-b border-white/5 px-4 py-3">
+        <div class="relative">
+          <input id="anchor-picker-search" type="search" placeholder="Search name, brand, or color..." autocomplete="off" class="w-full rounded-lg border border-white/10 bg-zinc-900 py-2 pl-3 pr-8 text-xs text-zinc-100 placeholder-zinc-500 focus:border-zinc-400 focus:outline-none" />
+          <button type="button" id="btn-anchor-search-clear" class="hidden absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-xs text-zinc-500 hover:text-zinc-200" aria-label="Clear search">&times;</button>
+        </div>
+
+        <div id="anchor-picker-cats" class="flex flex-nowrap gap-1.5 overflow-x-auto fl-no-scrollbar pb-0.5">
+          <button type="button" class="anchor-cat-pill shrink-0 whitespace-nowrap rounded-lg bg-zinc-100 px-2.5 py-1 text-[11px] font-medium text-zinc-950 transition" data-cat="all">All</button>
+          <button type="button" class="anchor-cat-pill shrink-0 whitespace-nowrap rounded-lg bg-zinc-900 px-2.5 py-1 text-[11px] font-medium text-zinc-400 transition hover:text-zinc-100" data-cat="top">Tops</button>
+          <button type="button" class="anchor-cat-pill shrink-0 whitespace-nowrap rounded-lg bg-zinc-900 px-2.5 py-1 text-[11px] font-medium text-zinc-400 transition hover:text-zinc-100" data-cat="outerwear">Layers</button>
+          <button type="button" class="anchor-cat-pill shrink-0 whitespace-nowrap rounded-lg bg-zinc-900 px-2.5 py-1 text-[11px] font-medium text-zinc-400 transition hover:text-zinc-100" data-cat="bottom">Bottoms</button>
+          <button type="button" class="anchor-cat-pill shrink-0 whitespace-nowrap rounded-lg bg-zinc-900 px-2.5 py-1 text-[11px] font-medium text-zinc-400 transition hover:text-zinc-100" data-cat="footwear">Footwear</button>
+          <button type="button" class="anchor-cat-pill shrink-0 whitespace-nowrap rounded-lg bg-zinc-900 px-2.5 py-1 text-[11px] font-medium text-zinc-400 transition hover:text-zinc-100" data-cat="accessory">Accessories</button>
+          <button type="button" class="anchor-cat-pill shrink-0 whitespace-nowrap rounded-lg bg-zinc-900 px-2.5 py-1 text-[11px] font-medium text-zinc-400 transition hover:text-zinc-100" data-cat="belt">Belts</button>
+          <button type="button" class="anchor-cat-pill shrink-0 whitespace-nowrap rounded-lg bg-zinc-900 px-2.5 py-1 text-[11px] font-medium text-zinc-400 transition hover:text-zinc-100" data-cat="bag">Bags &amp; Caps</button>
+          <button type="button" class="anchor-cat-pill shrink-0 whitespace-nowrap rounded-lg bg-zinc-900 px-2.5 py-1 text-[11px] font-medium text-zinc-400 transition hover:text-zinc-100" data-cat="eyewear">Eyewear</button>
+        </div>
+      </div>
+
+      <div class="flex-1 overflow-y-auto px-4 py-3 space-y-2.5">
+        <button type="button" id="btn-anchor-pick-auto" class="flex w-full items-center justify-between rounded-xl border border-white/10 bg-zinc-900 px-3 py-2.5 text-left transition hover:border-white/25 hover:bg-zinc-800">
+          <div>
+            <div class="text-xs font-semibold text-zinc-100">Auto-Pick Best Combo</div>
+            <div class="text-[11px] text-zinc-500">Let FitLab pick the strongest outfit</div>
+          </div>
+          <span id="anchor-auto-check" class="hidden text-xs font-bold text-zinc-100">&#10003;</span>
+        </button>
+
+        <div id="anchor-picker-grid" class="grid grid-cols-2 gap-2 sm:grid-cols-3"></div>
+        <div id="anchor-picker-empty" class="hidden py-8 text-center text-xs text-zinc-500">No matching pieces found.</div>
       </div>
     </div>
   </div>
@@ -3044,28 +3098,99 @@
 
     function renderFlatlayView(fit) {
       const container = document.getElementById('outfit-flatlay-view');
-      if (!container) return;
-      const itemNode = (item, sizeClass = 'h-28 w-28') => {
+      if (!container || !fit) return;
+
+      const flatItem = (item, opts = {}) => {
         if (!item) return '';
+        const {
+          size = 'h-32 w-32 sm:h-36 sm:w-36',
+          label = '',
+          maxText = 'max-w-[148px]',
+          compact = false
+        } = opts;
         const hex = item.hex || COLOR_HEX[item.color] || '#3f3f46';
         const inner = item.photo
-          ? `<img loading="lazy" decoding="async" src="${item.photo}" alt="${escapeHtml(item.name)}" class="max-h-full max-w-full object-contain rounded-lg" />`
-          : getGarmentSvg(item.category, hex, item.name);
+          ? `<img loading="lazy" decoding="async" src="${item.photo}" alt="${escapeHtml(item.name)}" class="max-h-full max-w-full object-contain drop-shadow-[0_14px_20px_rgba(0,0,0,0.55)]" />`
+          : `<div class="flex h-full w-full items-center justify-center drop-shadow-[0_10px_16px_rgba(0,0,0,0.45)]">${getGarmentSvg(item.category, hex, item.name)}</div>`;
         return `
           <div class="flex flex-col items-center text-center">
-            <div class="flex ${sizeClass} items-center justify-center rounded-xl bg-zinc-900/50 p-1.5 border border-white/5">${inner}</div>
-            <span class="mt-1 text-[11px] font-medium text-zinc-200 max-w-[144px] leading-tight line-clamp-2">${escapeHtml(item.name)}</span>
-            <span class="text-[10px] text-zinc-500 capitalize">${escapeHtml(item.fit || '')}</span>
+            <div class="flex ${size} items-center justify-center p-1 transition-transform duration-200 hover:scale-[1.03]">${inner}</div>
+            ${label ? `<span class="mt-0.5 text-[9px] font-semibold uppercase tracking-[0.14em] text-zinc-500">${escapeHtml(label)}</span>` : ''}
+            <span class="${compact ? 'mt-0.5 text-[10px]' : 'mt-0.5 text-[11px]'} font-medium text-zinc-200 ${maxText} leading-tight line-clamp-2">${escapeHtml(item.name)}</span>
           </div>
         `;
       };
-      const topRow = [fit.top, fit.outerwear, fit.accessory].filter(Boolean);
-      const bottomRow = [fit.bottom, fit.belt, fit.bag].filter(Boolean);
-      const footRow = [fit.footwear, fit.eyewear, fit.fragrance].filter(Boolean);
+
+      const upperRow = [
+        fit.top ? flatItem(fit.top, {
+          label: 'Top',
+          size: fit.top.fit === 'cropped' ? 'h-28 w-32 sm:h-32 sm:w-36' : 'h-32 w-32 sm:h-36 sm:w-36'
+        }) : '',
+        fit.outerwear ? flatItem(fit.outerwear, {
+          label: 'Layer',
+          size: fit.outerwear.fit === 'cropped' ? 'h-28 w-32 sm:h-32 sm:w-36' : 'h-32 w-32 sm:h-36 sm:w-36'
+        }) : ''
+      ].filter(Boolean).join('');
+
+      const sideItems = [
+        fit.accessory ? { item: fit.accessory, label: 'Watch' } : null,
+        fit.bag ? { item: fit.bag, label: 'Carry' } : null,
+        fit.fragrance ? { item: fit.fragrance, label: 'Scent' } : null
+      ].filter(Boolean);
+
+      const coreHtml = `
+        <div class="flex w-full flex-col items-center gap-3.5 sm:gap-4">
+          ${fit.eyewear ? `
+            <div class="flex items-center justify-center">
+              ${flatItem(fit.eyewear, { label: 'Eyewear', size: 'h-12 w-24 sm:h-14 sm:w-28', maxText: 'max-w-[132px]', compact: true })}
+            </div>
+          ` : ''}
+
+          ${upperRow ? `
+            <div class="flex flex-wrap items-end justify-center gap-4 sm:gap-6">
+              ${upperRow}
+            </div>
+          ` : ''}
+
+          ${fit.belt ? `
+            <div class="flex w-full max-w-[240px] flex-col items-center border-y border-white/5 py-1.5">
+              ${flatItem(fit.belt, { label: 'Belt', size: 'h-10 w-36 sm:h-11 sm:w-44', maxText: 'max-w-[168px]', compact: true })}
+            </div>
+          ` : ''}
+
+          ${fit.bottom ? `
+            <div class="flex items-center justify-center">
+              ${flatItem(fit.bottom, { label: 'Bottom', size: 'h-40 w-36 sm:h-48 sm:w-44', maxText: 'max-w-[168px]' })}
+            </div>
+          ` : ''}
+
+          ${fit.footwear ? `
+            <div class="flex items-center justify-center pt-0.5">
+              ${flatItem(fit.footwear, { label: 'Footwear', size: 'h-20 w-32 sm:h-24 sm:w-36', maxText: 'max-w-[156px]' })}
+            </div>
+          ` : ''}
+        </div>
+      `;
+
+      const sideHtml = sideItems.length ? `
+        <div class="flex w-full flex-col items-center gap-2.5 border-t border-white/5 pt-4 sm:w-40 sm:shrink-0 sm:border-l sm:border-t-0 sm:pl-5 sm:pt-2 sm:self-center">
+          <span class="text-[9px] font-semibold uppercase tracking-[0.16em] text-zinc-500">Details &amp; Carry</span>
+          <div class="flex w-full flex-wrap items-start justify-center gap-4 sm:flex-col sm:items-center sm:gap-4">
+            ${sideItems.map(({ item, label }) => flatItem(item, {
+              label,
+              size: item.category === 'bag' ? 'h-20 w-20 sm:h-24 sm:w-24' : 'h-16 w-16 sm:h-20 sm:w-20',
+              maxText: 'max-w-[116px]',
+              compact: true
+            })).join('')}
+          </div>
+        </div>
+      ` : '';
+
       container.innerHTML = `
-        ${topRow.length ? `<div class="flex flex-wrap items-end justify-center gap-5">${topRow.map(i => itemNode(i, i.category === 'accessory' ? 'h-16 w-16' : (i.fit === 'cropped' ? 'h-24 w-28 sm:h-28 sm:w-32' : 'h-28 w-28 sm:h-32 sm:w-32'))).join('')}</div>` : ''}
-        ${bottomRow.length ? `<div class="flex flex-wrap items-center justify-center gap-5">${bottomRow.map(i => itemNode(i, i.category === 'bottom' ? 'h-36 w-36 sm:h-40 sm:w-40' : 'h-20 w-20')).join('')}</div>` : ''}
-        ${footRow.length ? `<div class="flex flex-wrap items-center justify-center gap-5">${footRow.map(i => itemNode(i, i.category === 'footwear' ? 'h-20 w-28' : 'h-16 w-16')).join('')}</div>` : ''}
+        <div class="flex w-full max-w-2xl flex-col items-center gap-4 sm:flex-row sm:items-stretch sm:justify-center sm:gap-5">
+          ${coreHtml}
+          ${sideHtml}
+        </div>
       `;
     }
 
@@ -3229,6 +3354,114 @@
       }
     }
 
+    let anchorPickerState = { cat: 'all', query: '' };
+
+    function updateAnchorTriggerUI() {
+      const select = document.getElementById('select-anchor');
+      const content = document.getElementById('anchor-picker-trigger-content');
+      const clearBtn = document.getElementById('btn-clear-anchor');
+      if (!select || !content) return;
+      const id = select.value;
+      const pool = getActiveClosetPool();
+      const item = id && id !== 'auto' ? pool.find(i => i.id === id) : null;
+      if (!item) {
+        content.innerHTML = `<span class="truncate text-zinc-300">Auto-Pick Best Combo</span>`;
+        if (clearBtn) clearBtn.classList.add('hidden');
+        return;
+      }
+      const hex = item.hex || COLOR_HEX[item.color] || '#3f3f46';
+      const thumb = item.photo
+        ? `<img src="${item.photo}" alt="" class="h-5 w-5 shrink-0 rounded object-contain bg-zinc-950/80 border border-white/10" />`
+        : `<span class="h-3.5 w-3.5 shrink-0 rounded-full border border-white/20" style="background:${escapeHtml(hex)}"></span>`;
+      content.innerHTML = `${thumb}<span class="truncate font-medium text-zinc-100">${escapeHtml(item.name)}</span>`;
+      if (clearBtn) clearBtn.classList.remove('hidden');
+    }
+
+    function renderAnchorPickerGrid() {
+      const grid = document.getElementById('anchor-picker-grid');
+      const empty = document.getElementById('anchor-picker-empty');
+      const autoBtn = document.getElementById('btn-anchor-pick-auto');
+      const autoCheck = document.getElementById('anchor-auto-check');
+      const select = document.getElementById('select-anchor');
+      if (!grid || !select) return;
+
+      const selectedId = select.value || 'auto';
+      const isAuto = selectedId === 'auto';
+      if (autoBtn) {
+        autoBtn.classList.toggle('border-zinc-100', isAuto);
+        autoBtn.classList.toggle('border-white/10', !isAuto);
+        autoBtn.classList.toggle('bg-zinc-800/90', isAuto);
+      }
+      if (autoCheck) autoCheck.classList.toggle('hidden', !isAuto);
+
+      const q = (anchorPickerState.query || '').trim().toLowerCase();
+      const cat = anchorPickerState.cat || 'all';
+      const items = getActiveClosetPool()
+        .filter(i => i.category !== 'fragrance')
+        .filter(i => cat === 'all' || i.category === cat)
+        .filter(i => {
+          if (!q) return true;
+          const hay = `${i.name || ''} ${i.color || ''} ${i.category || ''} ${i.fit || ''}`.toLowerCase();
+          return hay.includes(q);
+        });
+
+      if (!items.length) {
+        grid.innerHTML = '';
+        if (empty) empty.classList.remove('hidden');
+        return;
+      }
+      if (empty) empty.classList.add('hidden');
+
+      const catLabels = {
+        top: 'Top', outerwear: 'Layer', bottom: 'Bottom', footwear: 'Footwear',
+        accessory: 'Accessory', belt: 'Belt', bag: 'Bag / Cap', eyewear: 'Eyewear'
+      };
+      grid.innerHTML = items.map(item => {
+        const isSelected = item.id === selectedId;
+        const hex = item.hex || COLOR_HEX[item.color] || '#3f3f46';
+        const thumb = item.photo
+          ? `<div class="flex h-20 w-full items-center justify-center rounded-lg bg-zinc-950/80 border border-white/5 p-1"><img loading="lazy" decoding="async" src="${item.photo}" alt="${escapeHtml(item.name)}" class="max-h-full max-w-full object-contain rounded" /></div>`
+          : `<div class="flex h-20 w-full items-center justify-center rounded-lg bg-zinc-950/80 border border-white/5">${getGarmentSvg(item.category, hex, item.name)}</div>`;
+        const sub = [catLabels[item.category] || item.category, item.color].filter(Boolean).join(' · ');
+        return `<button type="button" class="anchor-picker-item group relative flex flex-col gap-1.5 rounded-xl border p-2 text-left transition ${isSelected ? 'border-zinc-100 bg-zinc-800/90 ring-1 ring-zinc-100/60' : 'border-white/10 bg-zinc-900/70 hover:border-white/25 hover:bg-zinc-900'}" data-id="${escapeHtml(item.id)}">
+          ${isSelected ? '<span class="absolute right-2 top-2 flex h-4 w-4 items-center justify-center rounded-full bg-zinc-100 text-[10px] font-bold text-zinc-950 shadow">&#10003;</span>' : ''}
+          ${thumb}
+          <div class="min-w-0">
+            <div class="line-clamp-2 text-[11px] font-medium leading-tight text-zinc-100">${escapeHtml(item.name)}</div>
+            <div class="mt-0.5 truncate text-[10px] capitalize text-zinc-500">${escapeHtml(sub)}</div>
+          </div>
+        </button>`;
+      }).join('');
+    }
+
+    function openAnchorPicker() {
+      const modal = document.getElementById('anchor-picker-modal');
+      if (!modal) return;
+      anchorPickerState.query = '';
+      const search = document.getElementById('anchor-picker-search');
+      const clearSearch = document.getElementById('btn-anchor-search-clear');
+      if (search) search.value = '';
+      if (clearSearch) clearSearch.classList.add('hidden');
+      renderAnchorPickerGrid();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeAnchorPicker() {
+      const modal = document.getElementById('anchor-picker-modal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function setAnchorValue(id, triggerShuffle = false) {
+      const select = document.getElementById('select-anchor');
+      if (!select) return;
+      select.value = (id && [...select.options].some(o => o.value === id)) ? id : 'auto';
+      updateAnchorTriggerUI();
+      generateOutfit(triggerShuffle);
+    }
+
     function renderAnchorDropdown() {
       const select = document.getElementById('select-anchor');
       const current = select.value;
@@ -3240,6 +3473,7 @@
           .join('');
       if ([...select.options].some(o => o.value === current)) select.value = current;
       else select.value = 'auto';
+      updateAnchorTriggerUI();
     }
 
     function renderClosetGrid() {
@@ -3967,7 +4201,55 @@
         showToast('Restored all skipped pieces.');
       });
 
-      document.getElementById('select-anchor').addEventListener('change', () => generateOutfit(false));
+      document.getElementById('select-anchor').addEventListener('change', () => { updateAnchorTriggerUI(); generateOutfit(false); });
+      document.getElementById('btn-open-anchor-picker').addEventListener('click', openAnchorPicker);
+      document.getElementById('btn-clear-anchor').addEventListener('click', () => setAnchorValue('auto', false));
+      document.getElementById('btn-close-anchor-picker').addEventListener('click', closeAnchorPicker);
+      document.getElementById('anchor-picker-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'anchor-picker-modal') closeAnchorPicker();
+      });
+      document.getElementById('btn-anchor-pick-auto').addEventListener('click', () => {
+        setAnchorValue('auto', false);
+        closeAnchorPicker();
+      });
+      document.getElementById('anchor-picker-search').addEventListener('input', (e) => {
+        anchorPickerState.query = e.target.value;
+        document.getElementById('btn-anchor-search-clear').classList.toggle('hidden', !e.target.value);
+        renderAnchorPickerGrid();
+      });
+      document.getElementById('btn-anchor-search-clear').addEventListener('click', () => {
+        const search = document.getElementById('anchor-picker-search');
+        search.value = '';
+        anchorPickerState.query = '';
+        document.getElementById('btn-anchor-search-clear').classList.add('hidden');
+        renderAnchorPickerGrid();
+        search.focus();
+      });
+      document.getElementById('anchor-picker-cats').addEventListener('click', (e) => {
+        const pill = e.target.closest('.anchor-cat-pill');
+        if (!pill) return;
+        anchorPickerState.cat = pill.dataset.cat;
+        document.querySelectorAll('.anchor-cat-pill').forEach(btn => {
+          const active = btn.dataset.cat === anchorPickerState.cat;
+          btn.classList.toggle('bg-zinc-100', active);
+          btn.classList.toggle('text-zinc-950', active);
+          btn.classList.toggle('bg-zinc-900', !active);
+          btn.classList.toggle('text-zinc-400', !active);
+        });
+        renderAnchorPickerGrid();
+      });
+      document.getElementById('anchor-picker-grid').addEventListener('click', (e) => {
+        const card = e.target.closest('.anchor-picker-item');
+        if (!card) return;
+        setAnchorValue(card.dataset.id, false);
+        closeAnchorPicker();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          const m = document.getElementById('anchor-picker-modal');
+          if (m && !m.classList.contains('hidden')) closeAnchorPicker();
+        }
+      });
       document.getElementById('btn-shuffle-fit').addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); generateOutfit(true); });
 
       document.getElementById('outfit-pieces-grid').addEventListener('click', e => {
@@ -4690,6 +4972,7 @@
           switchTab('studio');
           const select = document.getElementById('select-anchor');
           if ([...select.options].some(o => o.value === id)) select.value = id;
+          updateAnchorTriggerUI();
           generateOutfit(false);
         }
       });
